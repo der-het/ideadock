@@ -1,0 +1,2824 @@
+{
+  "generatedAt": "2026-12-23T17:08:53.149Z",
+  "totals": {
+    "count": 106,
+    "raw": 9156437,
+    "gzip": 1611484,
+    "brotli": 1439610,
+    "compressedFileCount": 100
+  },
+  "categories": {
+    "javascript": {
+      "count": 72,
+      "raw": 4499521,
+      "gzip": 1527387,
+      "brotli": 1361106,
+      "compressedFileCount": 72
+    },
+    "css": {
+      "count": 25,
+      "raw": 373019,
+      "gzip": 78945,
+      "brotli": 73654,
+      "compressedFileCount": 25
+    },
+    "image": {
+      "count": 7,
+      "raw": 4258746,
+      "gzip": 1605,
+      "brotli": 1562,
+      "compressedFileCount": 1
+    },
+    "font": {
+      "count": 0,
+      "raw": 0,
+      "gzip": 0,
+      "brotli": 0,
+      "compressedFileCount": 0
+    },
+    "wasm": {
+      "count": 0,
+      "raw": 0,
+      "gzip": 0,
+      "brotli": 0,
+      "compressedFileCount": 0
+    },
+    "html": {
+      "count": 1,
+      "raw": 422,
+      "gzip": 284,
+      "brotli": 183,
+      "compressedFileCount": 1
+    },
+    "other": {
+      "count": 1,
+      "raw": 24729,
+      "gzip": 3263,
+      "brotli": 3105,
+      "compressedFileCount": 1
+    }
+  },
+  "loading": {
+    "available": true,
+    "complete": true,
+    "entryKeys": [
+      "index.html"
+    ],
+    "missingManifestEntries": [],
+    "missingFiles": [],
+    "initialFiles": [
+      "assets/index-DEn-PvH4.js",
+      "assets/index-CCRElGxR.css"
+    ],
+    "initialJavaScript": {
+      "count": 1,
+      "raw": 674847,
+      "gzip": 224388,
+      "brotli": 213114,
+      "compressedFileCount": 1
+    },
+    "initialCSS": {
+      "count": 1,
+      "raw": 96906,
+      "gzip": 18314,
+      "brotli": 17412,
+      "compressedFileCount": 1
+    },
+    "dynamicEntries": [
+      {
+        "source": "_PhysicsPlayground-Csilr73p.js",
+        "file": "assets/PhysicsPlayground-Csilr73p.js",
+        "additionalJavaScript": {
+          "count": 5,
+          "raw": 14999,
+          "gzip": 7053,
+          "brotli": 6577,
+          "compressedFileCount": 5
+        },
+        "additionalCSS": {
+          "count": 2,
+          "raw": 6258,
+          "gzip": 2215,
+          "brotli": 1977,
+          "compressedFileCount": 2
+        }
+      },
+      {
+        "source": "src/components/admin/AdminLayout/AdminLayout.jsx",
+        "file": "assets/AdminLayout-BJtH5nLE.js",
+        "additionalJavaScript": {
+          "count": 2,
+          "raw": 3177,
+          "gzip": 1483,
+          "brotli": 1379,
+          "compressedFileCount": 2
+        },
+        "additionalCSS": {
+          "count": 0,
+          "raw": 0,
+          "gzip": 0,
+          "brotli": 0,
+          "compressedFileCount": 0
+        }
+      },
+      {
+        "source": "src/components/layout/navigation/CinematicMenu.jsx",
+        "file": "assets/CinematicMenu-CQiEx4Az.js",
+        "additionalJavaScript": {
+          "count": 3,
+          "raw": 13966,
+          "gzip": 5770,
+          "brotli": 5430,
+          "compressedFileCount": 3
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 10064,
+          "gzip": 2460,
+          "brotli": 2250,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/components/three/models/IdeadockCore.jsx",
+        "file": "assets/IdeadockCore-CrlE-neq.js",
+        "additionalJavaScript": {
+          "count": 4,
+          "raw": 965068,
+          "gzip": 259664,
+          "brotli": 239027,
+          "compressedFileCount": 4
+        },
+        "additionalCSS": {
+          "count": 0,
+          "raw": 0,
+          "gzip": 0,
+          "brotli": 0,
+          "compressedFileCount": 0
+        }
+      },
+      {
+        "source": "src/components/three/models/PhysicsWorld.jsx",
+        "file": "assets/PhysicsWorld-DPFokLKe.js",
+        "additionalJavaScript": {
+          "count": 9,
+          "raw": 3350148,
+          "gzip": 1145605,
+          "brotli": 1000047,
+          "compressedFileCount": 9
+        },
+        "additionalCSS": {
+          "count": 2,
+          "raw": 6258,
+          "gzip": 2215,
+          "brotli": 1977,
+          "compressedFileCount": 2
+        }
+      },
+      {
+        "source": "src/components/three/models/SculptureModel.jsx",
+        "file": "assets/SculptureModel-BqTgHZIP.js",
+        "additionalJavaScript": {
+          "count": 2,
+          "raw": 953762,
+          "gzip": 256101,
+          "brotli": 235645,
+          "compressedFileCount": 2
+        },
+        "additionalCSS": {
+          "count": 0,
+          "raw": 0,
+          "gzip": 0,
+          "brotli": 0,
+          "compressedFileCount": 0
+        }
+      },
+      {
+        "source": "src/components/three/scenes/CoreScene.jsx",
+        "file": "assets/CoreScene-BkizYmNw.js",
+        "additionalJavaScript": {
+          "count": 4,
+          "raw": 6972,
+          "gzip": 3601,
+          "brotli": 3308,
+          "compressedFileCount": 4
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 2629,
+          "gzip": 990,
+          "brotli": 881,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/components/three/scenes/SceneRenderer.jsx",
+        "file": "assets/SceneRenderer-BQ7gKej4.js",
+        "additionalJavaScript": {
+          "count": 3,
+          "raw": 1026460,
+          "gzip": 281085,
+          "brotli": 259417,
+          "compressedFileCount": 3
+        },
+        "additionalCSS": {
+          "count": 0,
+          "raw": 0,
+          "gzip": 0,
+          "brotli": 0,
+          "compressedFileCount": 0
+        }
+      },
+      {
+        "source": "src/components/three/scenes/SculptureScene.jsx",
+        "file": "assets/SculptureScene-DTl3qMsJ.js",
+        "additionalJavaScript": {
+          "count": 4,
+          "raw": 12430,
+          "gzip": 5678,
+          "brotli": 5302,
+          "compressedFileCount": 4
+        },
+        "additionalCSS": {
+          "count": 2,
+          "raw": 5576,
+          "gzip": 1925,
+          "brotli": 1718,
+          "compressedFileCount": 2
+        }
+      },
+      {
+        "source": "src/pages/About/About.jsx",
+        "file": "assets/About-XvXemcwV.js",
+        "additionalJavaScript": {
+          "count": 3,
+          "raw": 16494,
+          "gzip": 5463,
+          "brotli": 5119,
+          "compressedFileCount": 3
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 23431,
+          "gzip": 4709,
+          "brotli": 4435,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/About/sections/AboutClosing.jsx",
+        "file": "assets/AboutClosing-0eaJrU_w.js",
+        "additionalJavaScript": {
+          "count": 3,
+          "raw": 17091,
+          "gzip": 6019,
+          "brotli": 5658,
+          "compressedFileCount": 3
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 18197,
+          "gzip": 3741,
+          "brotli": 3507,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/About/sections/AboutEngineeringExperience.jsx",
+        "file": "assets/AboutEngineeringExperience-BHrOeTJb.js",
+        "additionalJavaScript": {
+          "count": 6,
+          "raw": 28052,
+          "gzip": 9598,
+          "brotli": 8985,
+          "compressedFileCount": 6
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 24028,
+          "gzip": 4665,
+          "brotli": 4378,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/About/sections/AboutNarrative.jsx",
+        "file": "assets/AboutNarrative-YHL8LheQ.js",
+        "additionalJavaScript": {
+          "count": 9,
+          "raw": 26078,
+          "gzip": 10021,
+          "brotli": 9293,
+          "compressedFileCount": 9
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 23063,
+          "gzip": 4409,
+          "brotli": 4090,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/About/sections/AboutTeamExperience.jsx",
+        "file": "assets/AboutTeamExperience-q9hFC2GQ.js",
+        "additionalJavaScript": {
+          "count": 7,
+          "raw": 21587,
+          "gzip": 8589,
+          "brotli": 8050,
+          "compressedFileCount": 7
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 22795,
+          "gzip": 4406,
+          "brotli": 4153,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/Admin/ManageCategories/ManageCategories.jsx",
+        "file": "assets/ManageCategories-SutuHfqq.js",
+        "additionalJavaScript": {
+          "count": 1,
+          "raw": 7889,
+          "gzip": 2621,
+          "brotli": 2446,
+          "compressedFileCount": 1
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 7257,
+          "gzip": 1664,
+          "brotli": 1517,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/Admin/ManageCompanies.jsx",
+        "file": "assets/ManageCompanies-CUfjm_fG.js",
+        "additionalJavaScript": {
+          "count": 4,
+          "raw": 9346,
+          "gzip": 3568,
+          "brotli": 3325,
+          "compressedFileCount": 4
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 4229,
+          "gzip": 1247,
+          "brotli": 1113,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/Admin/ManageUsers/ManageUsers.jsx",
+        "file": "assets/ManageUsers-DNNoci6z.js",
+        "additionalJavaScript": {
+          "count": 1,
+          "raw": 11358,
+          "gzip": 3239,
+          "brotli": 3023,
+          "compressedFileCount": 1
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 7993,
+          "gzip": 1822,
+          "brotli": 1646,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/Admin/ManageWorkspaces.jsx",
+        "file": "assets/ManageWorkspaces-Mvi6Bi4K.js",
+        "additionalJavaScript": {
+          "count": 2,
+          "raw": 14186,
+          "gzip": 3957,
+          "brotli": 3711,
+          "compressedFileCount": 2
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 7940,
+          "gzip": 1909,
+          "brotli": 1713,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/Admin/Reports/Reports.jsx",
+        "file": "assets/Reports-13H1iqSw.js",
+        "additionalJavaScript": {
+          "count": 5,
+          "raw": 9078,
+          "gzip": 3799,
+          "brotli": 3484,
+          "compressedFileCount": 5
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 4218,
+          "gzip": 1139,
+          "brotli": 1013,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/Dashboard/Dashboard.jsx",
+        "file": "assets/Dashboard-BB7Tnp8r.js",
+        "additionalJavaScript": {
+          "count": 4,
+          "raw": 4019,
+          "gzip": 2107,
+          "brotli": 1932,
+          "compressedFileCount": 4
+        },
+        "additionalCSS": {
+          "count": 0,
+          "raw": 0,
+          "gzip": 0,
+          "brotli": 0,
+          "compressedFileCount": 0
+        }
+      },
+      {
+        "source": "src/pages/Landing/sections/LandingClosing.jsx",
+        "file": "assets/LandingClosing-KTGLUkXO.js",
+        "additionalJavaScript": {
+          "count": 11,
+          "raw": 25129,
+          "gzip": 10877,
+          "brotli": 10136,
+          "compressedFileCount": 11
+        },
+        "additionalCSS": {
+          "count": 2,
+          "raw": 19330,
+          "gzip": 4713,
+          "brotli": 4371,
+          "compressedFileCount": 2
+        }
+      },
+      {
+        "source": "src/pages/Landing/sections/LandingCollaboration.jsx",
+        "file": "assets/LandingCollaboration-BTkJR1Ra.js",
+        "additionalJavaScript": {
+          "count": 11,
+          "raw": 27789,
+          "gzip": 10256,
+          "brotli": 9583,
+          "compressedFileCount": 11
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 19869,
+          "gzip": 3988,
+          "brotli": 3753,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/Landing/sections/LandingFeatureStory.jsx",
+        "file": "assets/LandingFeatureStory-rIHiDhyj.js",
+        "additionalJavaScript": {
+          "count": 8,
+          "raw": 18473,
+          "gzip": 7808,
+          "brotli": 7252,
+          "compressedFileCount": 8
+        },
+        "additionalCSS": {
+          "count": 2,
+          "raw": 15243,
+          "gzip": 4060,
+          "brotli": 3746,
+          "compressedFileCount": 2
+        }
+      },
+      {
+        "source": "src/pages/Landing/sections/LandingJourneyExperience.jsx",
+        "file": "assets/LandingJourneyExperience-CoZ5Ygig.js",
+        "additionalJavaScript": {
+          "count": 6,
+          "raw": 22466,
+          "gzip": 8234,
+          "brotli": 7700,
+          "compressedFileCount": 6
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 23187,
+          "gzip": 5005,
+          "brotli": 4667,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/Login/Login.jsx",
+        "file": "assets/Login-BV2PiI1v.js",
+        "additionalJavaScript": {
+          "count": 5,
+          "raw": 7211,
+          "gzip": 3357,
+          "brotli": 3087,
+          "compressedFileCount": 5
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 0,
+          "gzip": 20,
+          "brotli": 1,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/Profile/Profile.jsx",
+        "file": "assets/Profile-f141RxDC.js",
+        "additionalJavaScript": {
+          "count": 8,
+          "raw": 23038,
+          "gzip": 8431,
+          "brotli": 7880,
+          "compressedFileCount": 8
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 167,
+          "gzip": 150,
+          "brotli": 105,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/Register/Register.jsx",
+        "file": "assets/Register-BN6Gfs-y.js",
+        "additionalJavaScript": {
+          "count": 6,
+          "raw": 9423,
+          "gzip": 4082,
+          "brotli": 3736,
+          "compressedFileCount": 6
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 0,
+          "gzip": 20,
+          "brotli": 1,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/Register/RegisterSelection.jsx",
+        "file": "assets/RegisterSelection-DkGkPyfB.js",
+        "additionalJavaScript": {
+          "count": 1,
+          "raw": 1651,
+          "gzip": 751,
+          "brotli": 669,
+          "compressedFileCount": 1
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 1841,
+          "gzip": 728,
+          "brotli": 645,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/company/CompanyDashboard.jsx",
+        "file": "assets/CompanyDashboard-BIgtiFe-.js",
+        "additionalJavaScript": {
+          "count": 8,
+          "raw": 29943,
+          "gzip": 10206,
+          "brotli": 9553,
+          "compressedFileCount": 8
+        },
+        "additionalCSS": {
+          "count": 2,
+          "raw": 15832,
+          "gzip": 4009,
+          "brotli": 3667,
+          "compressedFileCount": 2
+        }
+      },
+      {
+        "source": "src/pages/company/CompanyRegister.jsx",
+        "file": "assets/CompanyRegister-BMWyUEii.js",
+        "additionalJavaScript": {
+          "count": 1,
+          "raw": 4652,
+          "gzip": 1713,
+          "brotli": 1566,
+          "compressedFileCount": 1
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 8816,
+          "gzip": 2223,
+          "brotli": 2036,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/company/MyWorkspaces.jsx",
+        "file": "assets/MyWorkspaces-B11NV7BX.js",
+        "additionalJavaScript": {
+          "count": 2,
+          "raw": 5472,
+          "gzip": 1959,
+          "brotli": 1804,
+          "compressedFileCount": 2
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 7016,
+          "gzip": 1786,
+          "brotli": 1631,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/jobs/BrowseJobs.jsx",
+        "file": "assets/BrowseJobs-D11UNTgd.js",
+        "additionalJavaScript": {
+          "count": 3,
+          "raw": 7689,
+          "gzip": 2881,
+          "brotli": 2668,
+          "compressedFileCount": 3
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 8816,
+          "gzip": 2223,
+          "brotli": 2036,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/jobs/JobDetails.jsx",
+        "file": "assets/JobDetails-BWvO6uEf.js",
+        "additionalJavaScript": {
+          "count": 4,
+          "raw": 8658,
+          "gzip": 3336,
+          "brotli": 3093,
+          "compressedFileCount": 4
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 8816,
+          "gzip": 2223,
+          "brotli": 2036,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/jobs/MyApplications.jsx",
+        "file": "assets/MyApplications-DUTZJcAe.js",
+        "additionalJavaScript": {
+          "count": 3,
+          "raw": 7140,
+          "gzip": 2725,
+          "brotli": 2537,
+          "compressedFileCount": 3
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 8816,
+          "gzip": 2223,
+          "brotli": 2036,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/jobs/MyJobs.jsx",
+        "file": "assets/MyJobs-BtAGmDKU.js",
+        "additionalJavaScript": {
+          "count": 5,
+          "raw": 16170,
+          "gzip": 6230,
+          "brotli": 5801,
+          "compressedFileCount": 5
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 8816,
+          "gzip": 2223,
+          "brotli": 2036,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/jobs/ReceivedApplications.jsx",
+        "file": "assets/ReceivedApplications-CM7_cS2R.js",
+        "additionalJavaScript": {
+          "count": 4,
+          "raw": 11988,
+          "gzip": 4294,
+          "brotli": 4011,
+          "compressedFileCount": 4
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 8816,
+          "gzip": 2223,
+          "brotli": 2036,
+          "compressedFileCount": 1
+        }
+      },
+      {
+        "source": "src/pages/workspace/WorkspaceDashboard.jsx",
+        "file": "assets/WorkspaceDashboard-CsgR_tOP.js",
+        "additionalJavaScript": {
+          "count": 5,
+          "raw": 47660,
+          "gzip": 13273,
+          "brotli": 12622,
+          "compressedFileCount": 5
+        },
+        "additionalCSS": {
+          "count": 1,
+          "raw": 23482,
+          "gzip": 4617,
+          "brotli": 4420,
+          "compressedFileCount": 1
+        }
+      }
+    ]
+  },
+  "assets": [
+    {
+      "file": "assets/PhysicsWorld-DPFokLKe.js",
+      "category": "javascript",
+      "raw": 2385107,
+      "gzip": 883498,
+      "brotli": 758814
+    },
+    {
+      "file": "landing-page.png",
+      "category": "image",
+      "raw": 980054,
+      "gzip": null,
+      "brotli": null
+    },
+    {
+      "file": "assets/events-e51d7528.esm-DXN-EQX_.js",
+      "category": "javascript",
+      "raw": 946394,
+      "gzip": 253339,
+      "brotli": 233027
+    },
+    {
+      "file": "image.png",
+      "category": "image",
+      "raw": 801956,
+      "gzip": null,
+      "brotli": null
+    },
+    {
+      "file": "image copy.png",
+      "category": "image",
+      "raw": 798490,
+      "gzip": null,
+      "brotli": null
+    },
+    {
+      "file": "assets/rushank-BYBg9WGt.png",
+      "category": "image",
+      "raw": 725338,
+      "gzip": null,
+      "brotli": null
+    },
+    {
+      "file": "assets/index-DEn-PvH4.js",
+      "category": "javascript",
+      "raw": 674847,
+      "gzip": 224388,
+      "brotli": 213114
+    },
+    {
+      "file": "assets/swet-DGBpL1qz.png",
+      "category": "image",
+      "raw": 563535,
+      "gzip": null,
+      "brotli": null
+    },
+    {
+      "file": "assets/krishna-D8dFG7pS.png",
+      "category": "image",
+      "raw": 385989,
+      "gzip": null,
+      "brotli": null
+    },
+    {
+      "file": "assets/index-CCRElGxR.css",
+      "category": "css",
+      "raw": 96906,
+      "gzip": 18314,
+      "brotli": 17412
+    },
+    {
+      "file": "assets/SceneRenderer-BQ7gKej4.js",
+      "category": "javascript",
+      "raw": 79834,
+      "gzip": 27561,
+      "brotli": 26239
+    },
+    {
+      "file": "assets/WorkspaceDashboard-CsgR_tOP.js",
+      "category": "javascript",
+      "raw": 44539,
+      "gzip": 11810,
+      "brotli": 11286
+    },
+    {
+      "file": ".vite/manifest.json",
+      "category": "other",
+      "raw": 24729,
+      "gzip": 3263,
+      "brotli": 3105
+    },
+    {
+      "file": "assets/AboutEngineeringExperience-D4ge6VaL.css",
+      "category": "css",
+      "raw": 24028,
+      "gzip": 4665,
+      "brotli": 4378
+    },
+    {
+      "file": "assets/WorkspaceDashboard-BNgGzYfM.css",
+      "category": "css",
+      "raw": 23482,
+      "gzip": 4617,
+      "brotli": 4420
+    },
+    {
+      "file": "assets/About-D2qOQzGV.css",
+      "category": "css",
+      "raw": 23431,
+      "gzip": 4709,
+      "brotli": 4435
+    },
+    {
+      "file": "assets/LandingJourneyExperience-DT-0BOi9.css",
+      "category": "css",
+      "raw": 23187,
+      "gzip": 5005,
+      "brotli": 4667
+    },
+    {
+      "file": "assets/AboutNarrative-CtAYluRy.css",
+      "category": "css",
+      "raw": 23063,
+      "gzip": 4409,
+      "brotli": 4090
+    },
+    {
+      "file": "assets/AboutTeamExperience-DXVWXUa3.css",
+      "category": "css",
+      "raw": 22795,
+      "gzip": 4406,
+      "brotli": 4153
+    },
+    {
+      "file": "assets/AboutEngineeringExperience-BHrOeTJb.js",
+      "category": "javascript",
+      "raw": 22245,
+      "gzip": 6420,
+      "brotli": 6035
+    },
+    {
+      "file": "assets/LandingCollaboration-lyY4GJSy.css",
+      "category": "css",
+      "raw": 19869,
+      "gzip": 3988,
+      "brotli": 3753
+    },
+    {
+      "file": "assets/LandingCollaboration-BTkJR1Ra.js",
+      "category": "javascript",
+      "raw": 18943,
+      "gzip": 5185,
+      "brotli": 4905
+    },
+    {
+      "file": "assets/CompanyDashboard-BIgtiFe-.js",
+      "category": "javascript",
+      "raw": 18330,
+      "gzip": 5432,
+      "brotli": 5134
+    },
+    {
+      "file": "assets/AboutClosing-CogaBUMJ.css",
+      "category": "css",
+      "raw": 18197,
+      "gzip": 3741,
+      "brotli": 3507
+    },
+    {
+      "file": "assets/AboutNarrative-YHL8LheQ.js",
+      "category": "javascript",
+      "raw": 18187,
+      "gzip": 5547,
+      "brotli": 5165
+    },
+    {
+      "file": "assets/LandingClosing-Db2nsFI6.css",
+      "category": "css",
+      "raw": 16701,
+      "gzip": 3723,
+      "brotli": 3490
+    },
+    {
+      "file": "assets/LandingJourneyExperience-CoZ5Ygig.js",
+      "category": "javascript",
+      "raw": 16603,
+      "gzip": 5076,
+      "brotli": 4763
+    },
+    {
+      "file": "assets/Profile-f141RxDC.js",
+      "category": "javascript",
+      "raw": 16226,
+      "gzip": 4561,
+      "brotli": 4277
+    },
+    {
+      "file": "assets/LandingClosing-KTGLUkXO.js",
+      "category": "javascript",
+      "raw": 15685,
+      "gzip": 5549,
+      "brotli": 5240
+    },
+    {
+      "file": "assets/About-XvXemcwV.js",
+      "category": "javascript",
+      "raw": 15294,
+      "gzip": 4693,
+      "brotli": 4427
+    },
+    {
+      "file": "assets/AboutTeamExperience-q9hFC2GQ.js",
+      "category": "javascript",
+      "raw": 15239,
+      "gzip": 5022,
+      "brotli": 4754
+    },
+    {
+      "file": "assets/IdeadockCore-CrlE-neq.js",
+      "category": "javascript",
+      "raw": 15026,
+      "gzip": 4610,
+      "brotli": 4371
+    },
+    {
+      "file": "assets/ManageWorkspaces-Mvi6Bi4K.js",
+      "category": "javascript",
+      "raw": 13326,
+      "gzip": 3613,
+      "brotli": 3401
+    },
+    {
+      "file": "assets/LandingFeatureStory-Be1JuFax.css",
+      "category": "css",
+      "raw": 12614,
+      "gzip": 3070,
+      "brotli": 2865
+    },
+    {
+      "file": "assets/AboutClosing-0eaJrU_w.js",
+      "category": "javascript",
+      "raw": 12488,
+      "gzip": 3748,
+      "brotli": 3515
+    },
+    {
+      "file": "assets/ManageUsers-DNNoci6z.js",
+      "category": "javascript",
+      "raw": 11358,
+      "gzip": 3239,
+      "brotli": 3023
+    },
+    {
+      "file": "assets/LandingFeatureStory-rIHiDhyj.js",
+      "category": "javascript",
+      "raw": 10119,
+      "gzip": 3281,
+      "brotli": 3073
+    },
+    {
+      "file": "assets/CinematicMenu-onG7H54Z.css",
+      "category": "css",
+      "raw": 10064,
+      "gzip": 2460,
+      "brotli": 2250
+    },
+    {
+      "file": "assets/CinematicMenu-CQiEx4Az.js",
+      "category": "javascript",
+      "raw": 9363,
+      "gzip": 3499,
+      "brotli": 3287
+    },
+    {
+      "file": "assets/ReceivedApplications-CM7_cS2R.js",
+      "category": "javascript",
+      "raw": 9278,
+      "gzip": 3160,
+      "brotli": 2980
+    },
+    {
+      "file": "assets/IndependentCompany-hrpahwIA.css",
+      "category": "css",
+      "raw": 8816,
+      "gzip": 2223,
+      "brotli": 2036
+    },
+    {
+      "file": "assets/ManageUsers-Ji2gficq.css",
+      "category": "css",
+      "raw": 7993,
+      "gzip": 1822,
+      "brotli": 1646
+    },
+    {
+      "file": "assets/ManageCompanies-CUfjm_fG.js",
+      "category": "javascript",
+      "raw": 7968,
+      "gzip": 2674,
+      "brotli": 2516
+    },
+    {
+      "file": "assets/ManageWorkspaces-C7-8x50z.css",
+      "category": "css",
+      "raw": 7940,
+      "gzip": 1909,
+      "brotli": 1713
+    },
+    {
+      "file": "assets/ManageCategories-SutuHfqq.js",
+      "category": "javascript",
+      "raw": 7889,
+      "gzip": 2621,
+      "brotli": 2446
+    },
+    {
+      "file": "assets/Register-BN6Gfs-y.js",
+      "category": "javascript",
+      "raw": 7468,
+      "gzip": 2671,
+      "brotli": 2455
+    },
+    {
+      "file": "assets/JobForm-B9cbcxwU.js",
+      "category": "javascript",
+      "raw": 7425,
+      "gzip": 2736,
+      "brotli": 2570
+    },
+    {
+      "file": "assets/SculptureModel-BqTgHZIP.js",
+      "category": "javascript",
+      "raw": 7368,
+      "gzip": 2762,
+      "brotli": 2618
+    },
+    {
+      "file": "assets/Reports-13H1iqSw.js",
+      "category": "javascript",
+      "raw": 7338,
+      "gzip": 2605,
+      "brotli": 2419
+    },
+    {
+      "file": "assets/ManageCategories-DBoIdwkq.css",
+      "category": "css",
+      "raw": 7257,
+      "gzip": 1664,
+      "brotli": 1517
+    },
+    {
+      "file": "assets/Company-DUbyfuah.css",
+      "category": "css",
+      "raw": 7016,
+      "gzip": 1786,
+      "brotli": 1631
+    },
+    {
+      "file": "assets/SculptureScene-DTl3qMsJ.js",
+      "category": "javascript",
+      "raw": 6780,
+      "gzip": 2845,
+      "brotli": 2707
+    },
+    {
+      "file": "assets/MyJobs-BtAGmDKU.js",
+      "category": "javascript",
+      "raw": 6352,
+      "gzip": 2440,
+      "brotli": 2272
+    },
+    {
+      "file": "assets/JobDetails-BWvO6uEf.js",
+      "category": "javascript",
+      "raw": 6133,
+      "gzip": 2149,
+      "brotli": 2000
+    },
+    {
+      "file": "assets/BrowseJobs-D11UNTgd.js",
+      "category": "javascript",
+      "raw": 5831,
+      "gzip": 2063,
+      "brotli": 1912
+    },
+    {
+      "file": "assets/Login-BV2PiI1v.js",
+      "category": "javascript",
+      "raw": 5749,
+      "gzip": 2303,
+      "brotli": 2132
+    },
+    {
+      "file": "assets/MyApplications-DUTZJcAe.js",
+      "category": "javascript",
+      "raw": 5372,
+      "gzip": 1963,
+      "brotli": 1837
+    },
+    {
+      "file": "assets/PhysicsPlayground-Csilr73p.js",
+      "category": "javascript",
+      "raw": 5170,
+      "gzip": 2262,
+      "brotli": 2122
+    },
+    {
+      "file": "assets/CompanyRegister-BMWyUEii.js",
+      "category": "javascript",
+      "raw": 4652,
+      "gzip": 1713,
+      "brotli": 1566
+    },
+    {
+      "file": "assets/MyWorkspaces-B11NV7BX.js",
+      "category": "javascript",
+      "raw": 4612,
+      "gzip": 1615,
+      "brotli": 1494
+    },
+    {
+      "file": "assets/ManageCompanies-DWLX73qL.css",
+      "category": "css",
+      "raw": 4229,
+      "gzip": 1247,
+      "brotli": 1113
+    },
+    {
+      "file": "assets/Reports-Ce0A55YL.css",
+      "category": "css",
+      "raw": 4218,
+      "gzip": 1139,
+      "brotli": 1013
+    },
+    {
+      "file": "assets/index-PoFhuRCb.js",
+      "category": "javascript",
+      "raw": 4179,
+      "gzip": 1958,
+      "brotli": 1860
+    },
+    {
+      "file": "assets/SceneCanvas-DDZREJRF.js",
+      "category": "javascript",
+      "raw": 3634,
+      "gzip": 1715,
+      "brotli": 1593
+    },
+    {
+      "file": "assets/PhysicsPlayground-BE4OrOnO.css",
+      "category": "css",
+      "raw": 3629,
+      "gzip": 1225,
+      "brotli": 1096
+    },
+    {
+      "file": "assets/RoundedBox-PO2KdSPf.js",
+      "category": "javascript",
+      "raw": 3416,
+      "gzip": 1530,
+      "brotli": 1478
+    },
+    {
+      "file": "logo.svg",
+      "category": "image",
+      "raw": 3384,
+      "gzip": 1605,
+      "brotli": 1562
+    },
+    {
+      "file": "assets/SculptureScene-BrPlgd0a.css",
+      "category": "css",
+      "raw": 2947,
+      "gzip": 935,
+      "brotli": 837
+    },
+    {
+      "file": "assets/AdminLayout-BJtH5nLE.js",
+      "category": "javascript",
+      "raw": 2653,
+      "gzip": 1172,
+      "brotli": 1104
+    },
+    {
+      "file": "assets/SceneFallback-DgooGwEz.css",
+      "category": "css",
+      "raw": 2629,
+      "gzip": 990,
+      "brotli": 881
+    },
+    {
+      "file": "assets/Dashboard-BB7Tnp8r.js",
+      "category": "javascript",
+      "raw": 2596,
+      "gzip": 1173,
+      "brotli": 1101
+    },
+    {
+      "file": "assets/RegisterSelection-B_IzPvNZ.css",
+      "category": "css",
+      "raw": 1841,
+      "gzip": 728,
+      "brotli": 645
+    },
+    {
+      "file": "assets/RegisterSelection-DkGkPyfB.js",
+      "category": "javascript",
+      "raw": 1651,
+      "gzip": 751,
+      "brotli": 669
+    },
+    {
+      "file": "assets/SceneFallback-Dim8_u04.js",
+      "category": "javascript",
+      "raw": 1492,
+      "gzip": 736,
+      "brotli": 672
+    },
+    {
+      "file": "assets/jobService-DVd1Sis7.js",
+      "category": "javascript",
+      "raw": 1426,
+      "gzip": 489,
+      "brotli": 455
+    },
+    {
+      "file": "assets/CoreScene-BkizYmNw.js",
+      "category": "javascript",
+      "raw": 1322,
+      "gzip": 768,
+      "brotli": 713
+    },
+    {
+      "file": "assets/workspaceService-8oq_uwPL.js",
+      "category": "javascript",
+      "raw": 860,
+      "gzip": 344,
+      "brotli": 310
+    },
+    {
+      "file": "assets/ScrollTransform-CAXk-Qfn.js",
+      "category": "javascript",
+      "raw": 858,
+      "gzip": 501,
+      "brotli": 451
+    },
+    {
+      "file": "assets/calendar-days-DrVu2ItD.js",
+      "category": "javascript",
+      "raw": 667,
+      "gzip": 369,
+      "brotli": 337
+    },
+    {
+      "file": "assets/Parallax-CeNbeT5Z.js",
+      "category": "javascript",
+      "raw": 605,
+      "gzip": 425,
+      "brotli": 378
+    },
+    {
+      "file": "assets/eye-off-D5XsCo3i.js",
+      "category": "javascript",
+      "raw": 603,
+      "gzip": 380,
+      "brotli": 352
+    },
+    {
+      "file": "assets/independentCompanyService-B6GNmWRo.js",
+      "category": "javascript",
+      "raw": 543,
+      "gzip": 264,
+      "brotli": 238
+    },
+    {
+      "file": "assets/messages-square-CW94IeU0.js",
+      "category": "javascript",
+      "raw": 538,
+      "gzip": 356,
+      "brotli": 325
+    },
+    {
+      "file": "assets/layout-dashboard-pWWXhkKj.js",
+      "category": "javascript",
+      "raw": 524,
+      "gzip": 311,
+      "brotli": 275
+    },
+    {
+      "file": "assets/useWebGLSupport-DRd5rm4m.js",
+      "category": "javascript",
+      "raw": 524,
+      "gzip": 382,
+      "brotli": 330
+    },
+    {
+      "file": "assets/file-text-DS8wg2xi.js",
+      "category": "javascript",
+      "raw": 506,
+      "gzip": 322,
+      "brotli": 288
+    },
+    {
+      "file": "assets/shield-check-DPuRPkk1.js",
+      "category": "javascript",
+      "raw": 493,
+      "gzip": 357,
+      "brotli": 326
+    },
+    {
+      "file": "assets/list-checks-PZk3IWoU.js",
+      "category": "javascript",
+      "raw": 452,
+      "gzip": 295,
+      "brotli": 264
+    },
+    {
+      "file": "assets/map-pin-BQUYqrMU.js",
+      "category": "javascript",
+      "raw": 432,
+      "gzip": 329,
+      "brotli": 301
+    },
+    {
+      "file": "assets/monitor-DilNR0cv.js",
+      "category": "javascript",
+      "raw": 432,
+      "gzip": 312,
+      "brotli": 274
+    },
+    {
+      "file": "assets/file-check-2-DOTEqmCd.js",
+      "category": "javascript",
+      "raw": 430,
+      "gzip": 304,
+      "brotli": 275
+    },
+    {
+      "file": "assets/eye-B7HOzbvv.js",
+      "category": "javascript",
+      "raw": 429,
+      "gzip": 306,
+      "brotli": 279
+    },
+    {
+      "file": "assets/lock-keyhole-9BAYOS86.js",
+      "category": "javascript",
+      "raw": 428,
+      "gzip": 324,
+      "brotli": 294
+    },
+    {
+      "file": "assets/compass-BZ9Z5xwJ.js",
+      "category": "javascript",
+      "raw": 424,
+      "gzip": 313,
+      "brotli": 283
+    },
+    {
+      "file": "assets/external-link-D9LQBkPB.js",
+      "category": "javascript",
+      "raw": 424,
+      "gzip": 301,
+      "brotli": 266
+    },
+    {
+      "file": "index.html",
+      "category": "html",
+      "raw": 422,
+      "gzip": 284,
+      "brotli": 183
+    },
+    {
+      "file": "assets/message-square-BJx9WMtk.js",
+      "category": "javascript",
+      "raw": 406,
+      "gzip": 305,
+      "brotli": 273
+    },
+    {
+      "file": "assets/briefcase-BYgmCnKh.js",
+      "category": "javascript",
+      "raw": 393,
+      "gzip": 301,
+      "brotli": 268
+    },
+    {
+      "file": "assets/arrow-down-right-CyeGI8V4.js",
+      "category": "javascript",
+      "raw": 342,
+      "gzip": 269,
+      "brotli": 241
+    },
+    {
+      "file": "assets/clock-3-DKTd8LI6.js",
+      "category": "javascript",
+      "raw": 342,
+      "gzip": 273,
+      "brotli": 245
+    },
+    {
+      "file": "assets/loader-circle-D7Y3zwYO.js",
+      "category": "javascript",
+      "raw": 317,
+      "gzip": 260,
+      "brotli": 234
+    },
+    {
+      "file": "assets/check-CK3irnp6.js",
+      "category": "javascript",
+      "raw": 297,
+      "gzip": 246,
+      "brotli": 217
+    },
+    {
+      "file": "assets/extends-CF3RwP-h.js",
+      "category": "javascript",
+      "raw": 232,
+      "gzip": 185,
+      "brotli": 151
+    },
+    {
+      "file": "assets/Profile-CVD3t0vD.css",
+      "category": "css",
+      "raw": 167,
+      "gzip": 150,
+      "brotli": 105
+    },
+    {
+      "file": "assets/data-BK6C09rq.js",
+      "category": "javascript",
+      "raw": 113,
+      "gzip": 108,
+      "brotli": 90
+    },
+    {
+      "file": "assets/Login-tn0RQdqM.css",
+      "category": "css",
+      "raw": 0,
+      "gzip": 20,
+      "brotli": 1
+    }
+  ],
+  "budget": [
+    {
+      "name": "Initial JavaScript raw",
+      "actual": 674847,
+      "limit": 500000,
+      "difference": 174847,
+      "utilization": 134.97,
+      "status": "WARNING"
+    },
+    {
+      "name": "Initial CSS raw",
+      "actual": 96906,
+      "limit": 150000,
+      "difference": -53094,
+      "utilization": 64.6,
+      "status": "PASS"
+    },
+    {
+      "name": "Initial JavaScript gzip",
+      "actual": 224388,
+      "limit": 180000,
+      "difference": 44388,
+      "utilization": 124.66,
+      "status": "WARNING"
+    },
+    {
+      "name": "Initial CSS gzip",
+      "actual": 18314,
+      "limit": 30000,
+      "difference": -11686,
+      "utilization": 61.05,
+      "status": "PASS"
+    },
+    {
+      "name": "Initial JavaScript brotli",
+      "actual": 213114,
+      "limit": 150000,
+      "difference": 63114,
+      "utilization": 142.08,
+      "status": "WARNING"
+    },
+    {
+      "name": "Initial CSS brotli",
+      "actual": 17412,
+      "limit": 25000,
+      "difference": -7588,
+      "utilization": 69.65,
+      "status": "PASS"
+    },
+    {
+      "name": "Total production assets",
+      "actual": 9156437,
+      "limit": 8000000,
+      "difference": 1156437,
+      "utilization": 114.46,
+      "status": "WARNING"
+    },
+    {
+      "name": "assets/PhysicsWorld-DPFokLKe.js raw",
+      "actual": 2385107,
+      "limit": 500000,
+      "difference": 1885107,
+      "utilization": 477.02,
+      "status": "WARNING"
+    },
+    {
+      "name": "assets/PhysicsWorld-DPFokLKe.js gzip",
+      "actual": 883498,
+      "limit": 180000,
+      "difference": 703498,
+      "utilization": 490.83,
+      "status": "WARNING"
+    },
+    {
+      "name": "landing-page.png",
+      "actual": 980054,
+      "limit": 250000,
+      "difference": 730054,
+      "utilization": 392.02,
+      "status": "WARNING"
+    },
+    {
+      "name": "assets/events-e51d7528.esm-DXN-EQX_.js raw",
+      "actual": 946394,
+      "limit": 500000,
+      "difference": 446394,
+      "utilization": 189.28,
+      "status": "WARNING"
+    },
+    {
+      "name": "assets/events-e51d7528.esm-DXN-EQX_.js gzip",
+      "actual": 253339,
+      "limit": 180000,
+      "difference": 73339,
+      "utilization": 140.74,
+      "status": "WARNING"
+    },
+    {
+      "name": "image.png",
+      "actual": 801956,
+      "limit": 250000,
+      "difference": 551956,
+      "utilization": 320.78,
+      "status": "WARNING"
+    },
+    {
+      "name": "image copy.png",
+      "actual": 798490,
+      "limit": 250000,
+      "difference": 548490,
+      "utilization": 319.4,
+      "status": "WARNING"
+    },
+    {
+      "name": "assets/rushank-BYBg9WGt.png",
+      "actual": 725338,
+      "limit": 250000,
+      "difference": 475338,
+      "utilization": 290.14,
+      "status": "WARNING"
+    },
+    {
+      "name": "assets/index-DEn-PvH4.js raw",
+      "actual": 674847,
+      "limit": 500000,
+      "difference": 174847,
+      "utilization": 134.97,
+      "status": "WARNING"
+    },
+    {
+      "name": "assets/index-DEn-PvH4.js gzip",
+      "actual": 224388,
+      "limit": 180000,
+      "difference": 44388,
+      "utilization": 124.66,
+      "status": "WARNING"
+    },
+    {
+      "name": "assets/swet-DGBpL1qz.png",
+      "actual": 563535,
+      "limit": 250000,
+      "difference": 313535,
+      "utilization": 225.41,
+      "status": "WARNING"
+    },
+    {
+      "name": "assets/krishna-D8dFG7pS.png",
+      "actual": 385989,
+      "limit": 250000,
+      "difference": 135989,
+      "utilization": 154.4,
+      "status": "WARNING"
+    },
+    {
+      "name": "assets/SceneRenderer-BQ7gKej4.js raw",
+      "actual": 79834,
+      "limit": 500000,
+      "difference": -420166,
+      "utilization": 15.97,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/SceneRenderer-BQ7gKej4.js gzip",
+      "actual": 27561,
+      "limit": 180000,
+      "difference": -152439,
+      "utilization": 15.31,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/WorkspaceDashboard-CsgR_tOP.js raw",
+      "actual": 44539,
+      "limit": 500000,
+      "difference": -455461,
+      "utilization": 8.91,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/WorkspaceDashboard-CsgR_tOP.js gzip",
+      "actual": 11810,
+      "limit": 180000,
+      "difference": -168190,
+      "utilization": 6.56,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/AboutEngineeringExperience-BHrOeTJb.js raw",
+      "actual": 22245,
+      "limit": 500000,
+      "difference": -477755,
+      "utilization": 4.45,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/AboutEngineeringExperience-BHrOeTJb.js gzip",
+      "actual": 6420,
+      "limit": 180000,
+      "difference": -173580,
+      "utilization": 3.57,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/LandingCollaboration-BTkJR1Ra.js raw",
+      "actual": 18943,
+      "limit": 500000,
+      "difference": -481057,
+      "utilization": 3.79,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/LandingCollaboration-BTkJR1Ra.js gzip",
+      "actual": 5185,
+      "limit": 180000,
+      "difference": -174815,
+      "utilization": 2.88,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/CompanyDashboard-BIgtiFe-.js raw",
+      "actual": 18330,
+      "limit": 500000,
+      "difference": -481670,
+      "utilization": 3.67,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/CompanyDashboard-BIgtiFe-.js gzip",
+      "actual": 5432,
+      "limit": 180000,
+      "difference": -174568,
+      "utilization": 3.02,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/AboutNarrative-YHL8LheQ.js raw",
+      "actual": 18187,
+      "limit": 500000,
+      "difference": -481813,
+      "utilization": 3.64,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/AboutNarrative-YHL8LheQ.js gzip",
+      "actual": 5547,
+      "limit": 180000,
+      "difference": -174453,
+      "utilization": 3.08,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/LandingJourneyExperience-CoZ5Ygig.js raw",
+      "actual": 16603,
+      "limit": 500000,
+      "difference": -483397,
+      "utilization": 3.32,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/LandingJourneyExperience-CoZ5Ygig.js gzip",
+      "actual": 5076,
+      "limit": 180000,
+      "difference": -174924,
+      "utilization": 2.82,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/Profile-f141RxDC.js raw",
+      "actual": 16226,
+      "limit": 500000,
+      "difference": -483774,
+      "utilization": 3.25,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/Profile-f141RxDC.js gzip",
+      "actual": 4561,
+      "limit": 180000,
+      "difference": -175439,
+      "utilization": 2.53,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/LandingClosing-KTGLUkXO.js raw",
+      "actual": 15685,
+      "limit": 500000,
+      "difference": -484315,
+      "utilization": 3.14,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/LandingClosing-KTGLUkXO.js gzip",
+      "actual": 5549,
+      "limit": 180000,
+      "difference": -174451,
+      "utilization": 3.08,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/About-XvXemcwV.js raw",
+      "actual": 15294,
+      "limit": 500000,
+      "difference": -484706,
+      "utilization": 3.06,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/About-XvXemcwV.js gzip",
+      "actual": 4693,
+      "limit": 180000,
+      "difference": -175307,
+      "utilization": 2.61,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/AboutTeamExperience-q9hFC2GQ.js raw",
+      "actual": 15239,
+      "limit": 500000,
+      "difference": -484761,
+      "utilization": 3.05,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/AboutTeamExperience-q9hFC2GQ.js gzip",
+      "actual": 5022,
+      "limit": 180000,
+      "difference": -174978,
+      "utilization": 2.79,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/IdeadockCore-CrlE-neq.js raw",
+      "actual": 15026,
+      "limit": 500000,
+      "difference": -484974,
+      "utilization": 3.01,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/IdeadockCore-CrlE-neq.js gzip",
+      "actual": 4610,
+      "limit": 180000,
+      "difference": -175390,
+      "utilization": 2.56,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/ManageWorkspaces-Mvi6Bi4K.js raw",
+      "actual": 13326,
+      "limit": 500000,
+      "difference": -486674,
+      "utilization": 2.67,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/ManageWorkspaces-Mvi6Bi4K.js gzip",
+      "actual": 3613,
+      "limit": 180000,
+      "difference": -176387,
+      "utilization": 2.01,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/AboutClosing-0eaJrU_w.js raw",
+      "actual": 12488,
+      "limit": 500000,
+      "difference": -487512,
+      "utilization": 2.5,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/AboutClosing-0eaJrU_w.js gzip",
+      "actual": 3748,
+      "limit": 180000,
+      "difference": -176252,
+      "utilization": 2.08,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/ManageUsers-DNNoci6z.js raw",
+      "actual": 11358,
+      "limit": 500000,
+      "difference": -488642,
+      "utilization": 2.27,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/ManageUsers-DNNoci6z.js gzip",
+      "actual": 3239,
+      "limit": 180000,
+      "difference": -176761,
+      "utilization": 1.8,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/LandingFeatureStory-rIHiDhyj.js raw",
+      "actual": 10119,
+      "limit": 500000,
+      "difference": -489881,
+      "utilization": 2.02,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/LandingFeatureStory-rIHiDhyj.js gzip",
+      "actual": 3281,
+      "limit": 180000,
+      "difference": -176719,
+      "utilization": 1.82,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/CinematicMenu-CQiEx4Az.js raw",
+      "actual": 9363,
+      "limit": 500000,
+      "difference": -490637,
+      "utilization": 1.87,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/CinematicMenu-CQiEx4Az.js gzip",
+      "actual": 3499,
+      "limit": 180000,
+      "difference": -176501,
+      "utilization": 1.94,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/ReceivedApplications-CM7_cS2R.js raw",
+      "actual": 9278,
+      "limit": 500000,
+      "difference": -490722,
+      "utilization": 1.86,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/ReceivedApplications-CM7_cS2R.js gzip",
+      "actual": 3160,
+      "limit": 180000,
+      "difference": -176840,
+      "utilization": 1.76,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/ManageCompanies-CUfjm_fG.js raw",
+      "actual": 7968,
+      "limit": 500000,
+      "difference": -492032,
+      "utilization": 1.59,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/ManageCompanies-CUfjm_fG.js gzip",
+      "actual": 2674,
+      "limit": 180000,
+      "difference": -177326,
+      "utilization": 1.49,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/ManageCategories-SutuHfqq.js raw",
+      "actual": 7889,
+      "limit": 500000,
+      "difference": -492111,
+      "utilization": 1.58,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/ManageCategories-SutuHfqq.js gzip",
+      "actual": 2621,
+      "limit": 180000,
+      "difference": -177379,
+      "utilization": 1.46,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/Register-BN6Gfs-y.js raw",
+      "actual": 7468,
+      "limit": 500000,
+      "difference": -492532,
+      "utilization": 1.49,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/Register-BN6Gfs-y.js gzip",
+      "actual": 2671,
+      "limit": 180000,
+      "difference": -177329,
+      "utilization": 1.48,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/JobForm-B9cbcxwU.js raw",
+      "actual": 7425,
+      "limit": 500000,
+      "difference": -492575,
+      "utilization": 1.49,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/JobForm-B9cbcxwU.js gzip",
+      "actual": 2736,
+      "limit": 180000,
+      "difference": -177264,
+      "utilization": 1.52,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/SculptureModel-BqTgHZIP.js raw",
+      "actual": 7368,
+      "limit": 500000,
+      "difference": -492632,
+      "utilization": 1.47,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/SculptureModel-BqTgHZIP.js gzip",
+      "actual": 2762,
+      "limit": 180000,
+      "difference": -177238,
+      "utilization": 1.53,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/Reports-13H1iqSw.js raw",
+      "actual": 7338,
+      "limit": 500000,
+      "difference": -492662,
+      "utilization": 1.47,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/Reports-13H1iqSw.js gzip",
+      "actual": 2605,
+      "limit": 180000,
+      "difference": -177395,
+      "utilization": 1.45,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/SculptureScene-DTl3qMsJ.js raw",
+      "actual": 6780,
+      "limit": 500000,
+      "difference": -493220,
+      "utilization": 1.36,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/SculptureScene-DTl3qMsJ.js gzip",
+      "actual": 2845,
+      "limit": 180000,
+      "difference": -177155,
+      "utilization": 1.58,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/MyJobs-BtAGmDKU.js raw",
+      "actual": 6352,
+      "limit": 500000,
+      "difference": -493648,
+      "utilization": 1.27,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/MyJobs-BtAGmDKU.js gzip",
+      "actual": 2440,
+      "limit": 180000,
+      "difference": -177560,
+      "utilization": 1.36,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/JobDetails-BWvO6uEf.js raw",
+      "actual": 6133,
+      "limit": 500000,
+      "difference": -493867,
+      "utilization": 1.23,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/JobDetails-BWvO6uEf.js gzip",
+      "actual": 2149,
+      "limit": 180000,
+      "difference": -177851,
+      "utilization": 1.19,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/BrowseJobs-D11UNTgd.js raw",
+      "actual": 5831,
+      "limit": 500000,
+      "difference": -494169,
+      "utilization": 1.17,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/BrowseJobs-D11UNTgd.js gzip",
+      "actual": 2063,
+      "limit": 180000,
+      "difference": -177937,
+      "utilization": 1.15,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/Login-BV2PiI1v.js raw",
+      "actual": 5749,
+      "limit": 500000,
+      "difference": -494251,
+      "utilization": 1.15,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/Login-BV2PiI1v.js gzip",
+      "actual": 2303,
+      "limit": 180000,
+      "difference": -177697,
+      "utilization": 1.28,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/MyApplications-DUTZJcAe.js raw",
+      "actual": 5372,
+      "limit": 500000,
+      "difference": -494628,
+      "utilization": 1.07,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/MyApplications-DUTZJcAe.js gzip",
+      "actual": 1963,
+      "limit": 180000,
+      "difference": -178037,
+      "utilization": 1.09,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/PhysicsPlayground-Csilr73p.js raw",
+      "actual": 5170,
+      "limit": 500000,
+      "difference": -494830,
+      "utilization": 1.03,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/PhysicsPlayground-Csilr73p.js gzip",
+      "actual": 2262,
+      "limit": 180000,
+      "difference": -177738,
+      "utilization": 1.26,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/CompanyRegister-BMWyUEii.js raw",
+      "actual": 4652,
+      "limit": 500000,
+      "difference": -495348,
+      "utilization": 0.93,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/CompanyRegister-BMWyUEii.js gzip",
+      "actual": 1713,
+      "limit": 180000,
+      "difference": -178287,
+      "utilization": 0.95,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/MyWorkspaces-B11NV7BX.js raw",
+      "actual": 4612,
+      "limit": 500000,
+      "difference": -495388,
+      "utilization": 0.92,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/MyWorkspaces-B11NV7BX.js gzip",
+      "actual": 1615,
+      "limit": 180000,
+      "difference": -178385,
+      "utilization": 0.9,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/index-PoFhuRCb.js raw",
+      "actual": 4179,
+      "limit": 500000,
+      "difference": -495821,
+      "utilization": 0.84,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/index-PoFhuRCb.js gzip",
+      "actual": 1958,
+      "limit": 180000,
+      "difference": -178042,
+      "utilization": 1.09,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/SceneCanvas-DDZREJRF.js raw",
+      "actual": 3634,
+      "limit": 500000,
+      "difference": -496366,
+      "utilization": 0.73,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/SceneCanvas-DDZREJRF.js gzip",
+      "actual": 1715,
+      "limit": 180000,
+      "difference": -178285,
+      "utilization": 0.95,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/RoundedBox-PO2KdSPf.js raw",
+      "actual": 3416,
+      "limit": 500000,
+      "difference": -496584,
+      "utilization": 0.68,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/RoundedBox-PO2KdSPf.js gzip",
+      "actual": 1530,
+      "limit": 180000,
+      "difference": -178470,
+      "utilization": 0.85,
+      "status": "PASS"
+    },
+    {
+      "name": "logo.svg",
+      "actual": 3384,
+      "limit": 250000,
+      "difference": -246616,
+      "utilization": 1.35,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/AdminLayout-BJtH5nLE.js raw",
+      "actual": 2653,
+      "limit": 500000,
+      "difference": -497347,
+      "utilization": 0.53,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/AdminLayout-BJtH5nLE.js gzip",
+      "actual": 1172,
+      "limit": 180000,
+      "difference": -178828,
+      "utilization": 0.65,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/Dashboard-BB7Tnp8r.js raw",
+      "actual": 2596,
+      "limit": 500000,
+      "difference": -497404,
+      "utilization": 0.52,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/Dashboard-BB7Tnp8r.js gzip",
+      "actual": 1173,
+      "limit": 180000,
+      "difference": -178827,
+      "utilization": 0.65,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/RegisterSelection-DkGkPyfB.js raw",
+      "actual": 1651,
+      "limit": 500000,
+      "difference": -498349,
+      "utilization": 0.33,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/RegisterSelection-DkGkPyfB.js gzip",
+      "actual": 751,
+      "limit": 180000,
+      "difference": -179249,
+      "utilization": 0.42,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/SceneFallback-Dim8_u04.js raw",
+      "actual": 1492,
+      "limit": 500000,
+      "difference": -498508,
+      "utilization": 0.3,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/SceneFallback-Dim8_u04.js gzip",
+      "actual": 736,
+      "limit": 180000,
+      "difference": -179264,
+      "utilization": 0.41,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/jobService-DVd1Sis7.js raw",
+      "actual": 1426,
+      "limit": 500000,
+      "difference": -498574,
+      "utilization": 0.29,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/jobService-DVd1Sis7.js gzip",
+      "actual": 489,
+      "limit": 180000,
+      "difference": -179511,
+      "utilization": 0.27,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/CoreScene-BkizYmNw.js raw",
+      "actual": 1322,
+      "limit": 500000,
+      "difference": -498678,
+      "utilization": 0.26,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/CoreScene-BkizYmNw.js gzip",
+      "actual": 768,
+      "limit": 180000,
+      "difference": -179232,
+      "utilization": 0.43,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/workspaceService-8oq_uwPL.js raw",
+      "actual": 860,
+      "limit": 500000,
+      "difference": -499140,
+      "utilization": 0.17,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/workspaceService-8oq_uwPL.js gzip",
+      "actual": 344,
+      "limit": 180000,
+      "difference": -179656,
+      "utilization": 0.19,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/ScrollTransform-CAXk-Qfn.js raw",
+      "actual": 858,
+      "limit": 500000,
+      "difference": -499142,
+      "utilization": 0.17,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/ScrollTransform-CAXk-Qfn.js gzip",
+      "actual": 501,
+      "limit": 180000,
+      "difference": -179499,
+      "utilization": 0.28,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/calendar-days-DrVu2ItD.js raw",
+      "actual": 667,
+      "limit": 500000,
+      "difference": -499333,
+      "utilization": 0.13,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/calendar-days-DrVu2ItD.js gzip",
+      "actual": 369,
+      "limit": 180000,
+      "difference": -179631,
+      "utilization": 0.21,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/Parallax-CeNbeT5Z.js raw",
+      "actual": 605,
+      "limit": 500000,
+      "difference": -499395,
+      "utilization": 0.12,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/Parallax-CeNbeT5Z.js gzip",
+      "actual": 425,
+      "limit": 180000,
+      "difference": -179575,
+      "utilization": 0.24,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/eye-off-D5XsCo3i.js raw",
+      "actual": 603,
+      "limit": 500000,
+      "difference": -499397,
+      "utilization": 0.12,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/eye-off-D5XsCo3i.js gzip",
+      "actual": 380,
+      "limit": 180000,
+      "difference": -179620,
+      "utilization": 0.21,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/independentCompanyService-B6GNmWRo.js raw",
+      "actual": 543,
+      "limit": 500000,
+      "difference": -499457,
+      "utilization": 0.11,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/independentCompanyService-B6GNmWRo.js gzip",
+      "actual": 264,
+      "limit": 180000,
+      "difference": -179736,
+      "utilization": 0.15,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/messages-square-CW94IeU0.js raw",
+      "actual": 538,
+      "limit": 500000,
+      "difference": -499462,
+      "utilization": 0.11,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/messages-square-CW94IeU0.js gzip",
+      "actual": 356,
+      "limit": 180000,
+      "difference": -179644,
+      "utilization": 0.2,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/layout-dashboard-pWWXhkKj.js raw",
+      "actual": 524,
+      "limit": 500000,
+      "difference": -499476,
+      "utilization": 0.1,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/layout-dashboard-pWWXhkKj.js gzip",
+      "actual": 311,
+      "limit": 180000,
+      "difference": -179689,
+      "utilization": 0.17,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/useWebGLSupport-DRd5rm4m.js raw",
+      "actual": 524,
+      "limit": 500000,
+      "difference": -499476,
+      "utilization": 0.1,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/useWebGLSupport-DRd5rm4m.js gzip",
+      "actual": 382,
+      "limit": 180000,
+      "difference": -179618,
+      "utilization": 0.21,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/file-text-DS8wg2xi.js raw",
+      "actual": 506,
+      "limit": 500000,
+      "difference": -499494,
+      "utilization": 0.1,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/file-text-DS8wg2xi.js gzip",
+      "actual": 322,
+      "limit": 180000,
+      "difference": -179678,
+      "utilization": 0.18,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/shield-check-DPuRPkk1.js raw",
+      "actual": 493,
+      "limit": 500000,
+      "difference": -499507,
+      "utilization": 0.1,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/shield-check-DPuRPkk1.js gzip",
+      "actual": 357,
+      "limit": 180000,
+      "difference": -179643,
+      "utilization": 0.2,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/list-checks-PZk3IWoU.js raw",
+      "actual": 452,
+      "limit": 500000,
+      "difference": -499548,
+      "utilization": 0.09,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/list-checks-PZk3IWoU.js gzip",
+      "actual": 295,
+      "limit": 180000,
+      "difference": -179705,
+      "utilization": 0.16,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/map-pin-BQUYqrMU.js raw",
+      "actual": 432,
+      "limit": 500000,
+      "difference": -499568,
+      "utilization": 0.09,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/map-pin-BQUYqrMU.js gzip",
+      "actual": 329,
+      "limit": 180000,
+      "difference": -179671,
+      "utilization": 0.18,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/monitor-DilNR0cv.js raw",
+      "actual": 432,
+      "limit": 500000,
+      "difference": -499568,
+      "utilization": 0.09,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/monitor-DilNR0cv.js gzip",
+      "actual": 312,
+      "limit": 180000,
+      "difference": -179688,
+      "utilization": 0.17,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/file-check-2-DOTEqmCd.js raw",
+      "actual": 430,
+      "limit": 500000,
+      "difference": -499570,
+      "utilization": 0.09,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/file-check-2-DOTEqmCd.js gzip",
+      "actual": 304,
+      "limit": 180000,
+      "difference": -179696,
+      "utilization": 0.17,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/eye-B7HOzbvv.js raw",
+      "actual": 429,
+      "limit": 500000,
+      "difference": -499571,
+      "utilization": 0.09,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/eye-B7HOzbvv.js gzip",
+      "actual": 306,
+      "limit": 180000,
+      "difference": -179694,
+      "utilization": 0.17,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/lock-keyhole-9BAYOS86.js raw",
+      "actual": 428,
+      "limit": 500000,
+      "difference": -499572,
+      "utilization": 0.09,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/lock-keyhole-9BAYOS86.js gzip",
+      "actual": 324,
+      "limit": 180000,
+      "difference": -179676,
+      "utilization": 0.18,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/compass-BZ9Z5xwJ.js raw",
+      "actual": 424,
+      "limit": 500000,
+      "difference": -499576,
+      "utilization": 0.08,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/compass-BZ9Z5xwJ.js gzip",
+      "actual": 313,
+      "limit": 180000,
+      "difference": -179687,
+      "utilization": 0.17,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/external-link-D9LQBkPB.js raw",
+      "actual": 424,
+      "limit": 500000,
+      "difference": -499576,
+      "utilization": 0.08,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/external-link-D9LQBkPB.js gzip",
+      "actual": 301,
+      "limit": 180000,
+      "difference": -179699,
+      "utilization": 0.17,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/message-square-BJx9WMtk.js raw",
+      "actual": 406,
+      "limit": 500000,
+      "difference": -499594,
+      "utilization": 0.08,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/message-square-BJx9WMtk.js gzip",
+      "actual": 305,
+      "limit": 180000,
+      "difference": -179695,
+      "utilization": 0.17,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/briefcase-BYgmCnKh.js raw",
+      "actual": 393,
+      "limit": 500000,
+      "difference": -499607,
+      "utilization": 0.08,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/briefcase-BYgmCnKh.js gzip",
+      "actual": 301,
+      "limit": 180000,
+      "difference": -179699,
+      "utilization": 0.17,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/arrow-down-right-CyeGI8V4.js raw",
+      "actual": 342,
+      "limit": 500000,
+      "difference": -499658,
+      "utilization": 0.07,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/arrow-down-right-CyeGI8V4.js gzip",
+      "actual": 269,
+      "limit": 180000,
+      "difference": -179731,
+      "utilization": 0.15,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/clock-3-DKTd8LI6.js raw",
+      "actual": 342,
+      "limit": 500000,
+      "difference": -499658,
+      "utilization": 0.07,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/clock-3-DKTd8LI6.js gzip",
+      "actual": 273,
+      "limit": 180000,
+      "difference": -179727,
+      "utilization": 0.15,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/loader-circle-D7Y3zwYO.js raw",
+      "actual": 317,
+      "limit": 500000,
+      "difference": -499683,
+      "utilization": 0.06,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/loader-circle-D7Y3zwYO.js gzip",
+      "actual": 260,
+      "limit": 180000,
+      "difference": -179740,
+      "utilization": 0.14,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/check-CK3irnp6.js raw",
+      "actual": 297,
+      "limit": 500000,
+      "difference": -499703,
+      "utilization": 0.06,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/check-CK3irnp6.js gzip",
+      "actual": 246,
+      "limit": 180000,
+      "difference": -179754,
+      "utilization": 0.14,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/extends-CF3RwP-h.js raw",
+      "actual": 232,
+      "limit": 500000,
+      "difference": -499768,
+      "utilization": 0.05,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/extends-CF3RwP-h.js gzip",
+      "actual": 185,
+      "limit": 180000,
+      "difference": -179815,
+      "utilization": 0.1,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/data-BK6C09rq.js raw",
+      "actual": 113,
+      "limit": 500000,
+      "difference": -499887,
+      "utilization": 0.02,
+      "status": "PASS"
+    },
+    {
+      "name": "assets/data-BK6C09rq.js gzip",
+      "actual": 108,
+      "limit": 180000,
+      "difference": -179892,
+      "utilization": 0.06,
+      "status": "PASS"
+    },
+    {
+      "name": "Portrait: assets/rushank-BYBg9WGt.png",
+      "actual": 725338,
+      "limit": 180000,
+      "difference": 545338,
+      "utilization": 402.97,
+      "status": "WARNING"
+    },
+    {
+      "name": "Portrait: assets/swet-DGBpL1qz.png",
+      "actual": 563535,
+      "limit": 180000,
+      "difference": 383535,
+      "utilization": 313.07,
+      "status": "WARNING"
+    },
+    {
+      "name": "Portrait: assets/krishna-D8dFG7pS.png",
+      "actual": 385989,
+      "limit": 180000,
+      "difference": 205989,
+      "utilization": 214.44,
+      "status": "WARNING"
+    },
+    {
+      "name": "Combined team portraits",
+      "actual": 1674862,
+      "limit": 500000,
+      "difference": 1174862,
+      "utilization": 334.97,
+      "status": "WARNING"
+    }
+  ],
+  "comparison": {
+    "totalProductionAssets": {
+      "before": 9116299,
+      "after": 9156437,
+      "difference": 40138,
+      "changePercent": 0.44
+    },
+    "javascript": {
+      "before": 4480537,
+      "after": 4499521,
+      "difference": 18984,
+      "changePercent": 0.42
+    },
+    "images": {
+      "before": 4258746,
+      "after": 4258746,
+      "difference": 0,
+      "changePercent": 0
+    },
+    "initialJavaScriptGzip": {
+      "before": 272999,
+      "after": 224388,
+      "difference": -48611,
+      "changePercent": -17.81
+    }
+  }
+}

@@ -1,0 +1,290 @@
+/* =========================================================
+   IDEADOCK — INTERACTIVE PHYSICS LAB
+   Beyond the Interface
+========================================================= */
+
+.id-physics-playground {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  overflow: hidden;
+  color: #101d35;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    #ffffff 0%,
+    #f4f7fc 55%,
+    #dfebff 100%
+  );
+}
+
+/* =========================================================
+   EDITORIAL HEADING
+========================================================= */
+
+.id-physics-heading {
+  position: relative;
+  z-index: 2;
+  padding: clamp(28px, 6vw, 88px) clamp(20px, 5vw, 76px) 0;
+}
+
+.id-physics-eyebrow {
+  display: block;
+  margin-bottom: 18px;
+  color: #2563eb;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.id-physics-heading h2 {
+  margin: 0;
+  color: #004ac6;
+  font-size: clamp(48px, 9vw, 140px);
+  font-weight: 750;
+  line-height: 0.88;
+  letter-spacing: -0.075em;
+}
+
+.id-physics-heading p {
+  max-width: 420px;
+  margin: 22px 0 0;
+  color: #64748b;
+  font-size: clamp(13px, 1.5vw, 17px);
+  line-height: 1.7;
+}
+
+/* =========================================================
+   PHYSICS STAGE
+========================================================= */
+
+.id-physics-stage {
+  position: relative;
+  width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.id-physics-stage canvas {
+  touch-action: none !important;
+}
+
+.id-physics-stage canvas:active {
+  cursor: grabbing;
+}
+
+/* =========================================================
+   CONTEXTUAL INFORMATION
+========================================================= */
+
+.id-physics-information {
+  position: relative;
+  z-index: 2;
+  width: min(420px, calc(100% - 40px));
+  min-height: 150px;
+  margin: 0 clamp(20px, 5vw, 76px) 24px;
+  padding: 22px;
+  border: 1px solid rgba(37, 99, 235, 0.12);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 12px 40px rgba(37, 99, 235, 0.06);
+}
+
+.id-physics-info-label {
+  display: block;
+  margin-bottom: 10px;
+  color: #2563eb;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+.id-physics-information h3 {
+  margin: 0 0 10px;
+  color: #101d35;
+  font-size: clamp(20px, 2.5vw, 30px);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
+.id-physics-information p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* =========================================================
+   FEATURE NAVIGATION
+========================================================= */
+
+.id-physics-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 0 clamp(20px, 5vw, 76px);
+}
+
+.id-physics-feature {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 10px 15px;
+  border: 1px solid rgba(37, 99, 235, 0.15);
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.7);
+  color: #101d35;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  transition:
+    transform 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.id-physics-feature:hover {
+  transform: translateY(-3px);
+  border-color: #93c5fd;
+  background: #ffffff;
+}
+
+.id-physics-feature.is-selected {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.id-physics-feature:focus-visible {
+  outline: 2px solid #004ac6;
+  outline-offset: 4px;
+}
+
+.id-physics-feature-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  border-radius: 50%;
+}
+
+/* =========================================================
+   INTERACTION HINTS
+========================================================= */
+
+.id-physics-instructions {
+  margin: 0;
+  padding: 25px 20px 32px;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.id-physics-touch-hint {
+  display: none;
+}
+
+.id-physics-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+  .id-physics-heading {
+    padding-top: 32px;
+  }
+
+  .id-physics-heading h2 {
+    font-size: clamp(48px, 12vw, 90px);
+  }
+
+  .id-physics-heading p {
+    margin-top: 16px;
+    font-size: 13px;
+  }
+
+  .id-physics-information {
+    margin: 0 20px 20px;
+    padding: 18px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .id-physics-features {
+    gap: 7px;
+  }
+
+  .id-physics-feature {
+    padding: 9px 12px;
+    font-size: 11px;
+  }
+}
+
+@media (pointer: coarse) {
+  .id-physics-desktop-hint {
+    display: none;
+  }
+
+  .id-physics-touch-hint {
+    display: inline;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .id-physics-feature {
+    transition: none;
+  }
+
+  .id-physics-feature:hover {
+    transform: none;
+  }
+
+  .id-physics-stage,
+  .id-physics-stage canvas {
+    touch-action: pan-y !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .id-physics-playground,
+  .id-physics-information,
+  .id-physics-feature {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+
+  .id-physics-heading h2,
+  .id-physics-heading p,
+  .id-physics-information h3,
+  .id-physics-information p {
+    color: CanvasText;
+  }
+
+  .id-physics-feature.is-selected {
+    outline: 2px solid Highlight;
+  }
+}

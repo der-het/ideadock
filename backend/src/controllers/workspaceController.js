@@ -830,6 +830,21 @@ const releaseMember = async (
       throw accessError("Membership status has changed", 409);
     }
 
+    if (membership.application) {
+      await JobApplication.updateOne(
+        {
+          _id: membership.application,
+          applicant: membership.user,
+          workspace: workspace._id,
+        },
+        {
+          $set: {
+            workspace: null,
+          },
+        },
+      );
+    }
+
     return membership;
   });
 };
@@ -961,14 +976,21 @@ const addMember = async (req, res) => {
         applicationId,
       ]);
 
-      const existingMember = await WorkspaceMember.exists({
+      const existingMember = await WorkspaceMember.findOne({
         workspace: workspace._id,
         user: application.applicant,
       });
 
-      if (existingMember) {
+      if (
+        existingMember &&
+        (
+          !["left", "removed"].includes(existingMember.status) ||
+          existingMember.membershipLocked ||
+          existingMember.role === "owner"
+        )
+      ) {
         throw accessError(
-          "This applicant already has a membership record in this workspace",
+          "This applicant already has an active or unavailable membership",
           409,
         );
       }
@@ -992,10 +1014,48 @@ const addMember = async (req, res) => {
         throw accessError("Applicant availability has changed", 409);
       }
 
-      const membershipId = new mongoose.Types.ObjectId();
+      const membershipId = existingMember?._id || new mongoose.Types.ObjectId();
 
       try {
         await assertWorkspaceCompany(workspace);
+
+        if (existingMember) {
+          const reactivated = await WorkspaceMember.findOneAndUpdate(
+            {
+              _id: membershipId,
+              workspace: workspace._id,
+              user: application.applicant,
+              status: { $in: ["left", "removed"] },
+              membershipLocked: false,
+              role: { $ne: "owner" },
+            },
+            {
+              $set: {
+                application: application._id,
+                role: "member",
+                status: "active",
+                membershipLocked: true,
+                joinedAt: new Date(),
+                leftAt: null,
+                leaveReason: "",
+                leaveRequestedAt: null,
+              },
+            },
+            {
+              returnDocument: "after",
+              runValidators: true,
+            },
+          );
+
+          if (!reactivated) {
+            throw accessError(
+              "Membership availability has changed",
+              409,
+            );
+          }
+
+          return reactivated;
+        }
 
         const member = await WorkspaceMember.create({
           _id: membershipId,
@@ -1015,7 +1075,14 @@ const addMember = async (req, res) => {
         try {
           const committed = await WorkspaceMember.findById(membershipId);
 
-          if (committed) {
+          if (
+            committed &&
+            committed.status === "active" &&
+            committed.membershipLocked &&
+            sameId(committed.workspace, workspace._id) &&
+            sameId(committed.user, application.applicant) &&
+            sameId(committed.application, application._id)
+          ) {
             return committed;
           }
 

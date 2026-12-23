@@ -1,0 +1,1290 @@
+/* =========================================================
+   IDEADOCK — BEYOND THE INTERFACE
+   ABOUT / IDENTITY AND COLLECTIVE POTENTIAL
+========================================================= */
+
+.id-about-opening {
+  --about-opening-white: #ffffff;
+  --about-opening-ice: #f4f7fc;
+  --about-opening-glass: #dfebff;
+  --about-opening-blue: #2563eb;
+  --about-opening-deep: #004ac6;
+  --about-opening-midnight: #101d35;
+  --about-opening-muted: #64748b;
+
+  --about-opening-gutter: clamp(20px, 5vw, 80px);
+
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  min-width: 0;
+
+  background: #ffffff;
+  color: #101d35;
+}
+
+.id-about-opening *,
+.id-about-opening *::before,
+.id-about-opening *::after {
+  box-sizing: border-box;
+}
+
+.id-about-opening-content {
+  position: relative;
+  z-index: 2;
+
+  width: 100%;
+  min-width: 0;
+
+  max-width: 1800px;
+
+  margin-inline: auto;
+}
+
+/* =========================================================
+   IDENTITY
+========================================================= */
+
+.id-about-identity {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: stretch;
+
+  min-height: calc(100svh - 76px);
+
+  padding: 28px var(--about-opening-gutter) 30px;
+
+  overflow: clip;
+
+  background:
+    radial-gradient(ellipse at 85% 45%, #dfebff, transparent 60%),
+    linear-gradient(145deg, #ffffff, #f4f7fc);
+
+  scroll-margin-top: 76px;
+}
+
+.id-about-identity .id-about-opening-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.id-about-identity-grid {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: -1;
+
+  background-image:
+    linear-gradient(rgba(37, 99, 235, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37, 99, 235, 0.04) 1px, transparent 1px);
+
+  background-size: 64px 64px;
+
+  mask-image: linear-gradient(90deg, transparent 20%, #000000);
+
+  pointer-events: none;
+}
+
+.id-about-identity-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  color: #64748b;
+
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.13em;
+}
+
+.id-about-identity-topline > span:last-child {
+  text-align: right;
+}
+
+/* =========================================================
+   IDENTITY TYPOGRAPHY
+========================================================= */
+
+.id-about-identity-main {
+  position: relative;
+  z-index: 3;
+
+  width: 100%;
+
+  padding-block: clamp(55px, 8vw, 115px);
+}
+
+.id-about-identity-kicker {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  margin-bottom: 24px;
+
+  color: #004ac6;
+
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+.id-about-opening-dot {
+  display: inline-block;
+
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+
+  background: #2563eb;
+
+  box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.1);
+}
+
+.id-about-identity-main h1 {
+  margin: 0;
+
+  color: #004ac6;
+
+  font-size: clamp(85px, 15vw, 230px);
+
+  font-weight: 800;
+  line-height: 0.83;
+  letter-spacing: -0.085em;
+}
+
+.id-about-identity-main .id-kinetic-heading {
+  max-width: 100%;
+}
+
+.id-about-identity-main .id-kinetic-outline {
+  color: transparent;
+
+  -webkit-text-stroke: 2px #004ac6;
+}
+
+.id-about-identity-intro {
+  max-width: 650px;
+
+  margin-top: clamp(25px, 4vw, 55px);
+}
+
+.id-about-identity-intro p {
+  margin: 0;
+
+  color: #334155;
+
+  font-size: clamp(17px, 2vw, 25px);
+
+  font-weight: 450;
+  line-height: 1.65;
+  letter-spacing: -0.02em;
+}
+
+/* =========================================================
+   IDENTITY MORPHING ARTWORK
+========================================================= */
+
+.id-about-identity-artwork {
+  position: absolute;
+
+  top: 50%;
+  right: -5%;
+
+  z-index: 0;
+
+  display: grid;
+  place-items: center;
+
+  width: clamp(350px, 60vw, 1000px);
+
+  aspect-ratio: 1;
+
+  transform: translateY(-50%);
+
+  pointer-events: none;
+}
+
+.id-about-identity-shape {
+  position: relative;
+
+  width: 82%;
+
+  aspect-ratio: 1;
+
+  opacity: 0.72;
+
+  filter: drop-shadow(0 35px 60px rgba(37, 99, 235, 0.12));
+}
+
+.id-about-identity-shape svg {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+}
+
+.id-about-identity-orbit {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  border: 1px solid rgba(37, 99, 235, 0.13);
+
+  border-radius: 50%;
+
+  transform: translate(-50%, -50%) rotate(-30deg);
+}
+
+.id-about-identity-orbit-one {
+  width: 95%;
+  height: 70%;
+}
+
+.id-about-identity-orbit-two {
+  width: 75%;
+  height: 95%;
+
+  border-style: dashed;
+}
+
+.id-about-identity-floating {
+  position: absolute;
+
+  top: 20%;
+  right: 3%;
+
+  z-index: 1;
+
+  color: #2563eb;
+
+  opacity: 0.8;
+
+  pointer-events: none;
+}
+
+/* =========================================================
+   IDENTITY BOTTOM NAVIGATION
+========================================================= */
+
+.id-about-identity-bottom {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    auto
+    minmax(0, 1fr);
+
+  align-items: center;
+
+  gap: 25px;
+
+  padding-top: 22px;
+
+  border-top: 1px solid #bfdbfe;
+}
+
+.id-about-identity-index {
+  display: flex;
+  align-items: center;
+
+  gap: 16px;
+}
+
+.id-about-identity-index strong {
+  color: #004ac6;
+
+  font-size: 35px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+
+.id-about-identity-index span {
+  color: #64748b;
+
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+}
+
+.id-about-identity-scroll {
+  display: grid;
+  place-items: center;
+
+  width: 58px;
+  height: 58px;
+
+  padding: 0;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 50%;
+
+  background: #ffffff;
+  color: #004ac6;
+
+  transition:
+    background 250ms ease,
+    color 250ms ease,
+    border-color 250ms ease;
+}
+
+.id-about-identity-scroll:hover {
+  border-color: #004ac6;
+
+  background: #004ac6;
+  color: #ffffff;
+}
+
+.id-about-identity-scroll svg {
+  transition: transform 250ms ease;
+}
+
+.id-about-identity-scroll:hover svg {
+  transform: translateY(3px);
+}
+
+.id-about-identity-bottom > :last-child {
+  justify-self: end;
+}
+
+.id-about-opening-link,
+.id-about-opening-link:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 48px;
+
+  padding: 12px 18px;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 100px;
+
+  background: #ffffff;
+  color: #004ac6;
+
+  font-size: 13px;
+  font-weight: 650;
+
+  white-space: nowrap;
+  text-decoration: none;
+
+  transition:
+    background 250ms ease,
+    color 250ms ease,
+    border-color 250ms ease;
+}
+
+.id-about-opening-link:hover {
+  border-color: #004ac6;
+
+  background: #004ac6;
+  color: #ffffff;
+}
+
+.id-about-opening-link svg {
+  flex-shrink: 0;
+
+  transition: transform 250ms ease;
+}
+
+.id-about-opening-link:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* =========================================================
+   VELOCITY MARQUEE
+========================================================= */
+
+.id-about-opening-marquee {
+  position: relative;
+
+  padding: 25px 0 30px;
+
+  overflow: hidden;
+
+  border-top: 1px solid #bfdbfe;
+  border-bottom: 1px solid #bfdbfe;
+
+  background: #ffffff;
+  color: #004ac6;
+}
+
+.id-about-marquee-topline,
+.id-about-marquee-bottomline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 15px;
+
+  padding-inline: var(--about-opening-gutter);
+
+  color: #64748b;
+
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+}
+
+.id-about-marquee-topline > span:last-child,
+.id-about-marquee-bottomline > span:last-child {
+  text-align: right;
+}
+
+.id-about-opening-marquee-text {
+  padding-block: 20px;
+
+  color: #004ac6;
+
+  font-size: clamp(55px, 10vw, 150px);
+
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.07em;
+}
+
+/* =========================================================
+   COLLECTIVE POTENTIAL
+========================================================= */
+
+.id-about-collective {
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: clamp(45px, 7vw, 110px) var(--about-opening-gutter);
+
+  overflow: clip;
+
+  background:
+    radial-gradient(ellipse at 55% 25%, #29466f, transparent 65%),
+    linear-gradient(145deg, #172b49, #101d35);
+
+  color: #ffffff;
+
+  scroll-margin-top: 90px;
+}
+
+.id-about-collective-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  color: #bfdbfe;
+
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.13em;
+}
+
+.id-about-collective-topline > span:last-child {
+  text-align: right;
+}
+
+.id-about-collective-heading {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.4fr)
+    minmax(0, 0.6fr);
+
+  align-items: end;
+
+  gap: clamp(20px, 4vw, 65px);
+
+  margin: clamp(45px, 7vw, 100px) 0 clamp(30px, 5vw, 65px);
+}
+
+.id-about-collective-heading > div {
+  min-width: 0;
+}
+
+.id-about-collective-eyebrow {
+  display: block;
+
+  margin-bottom: 22px;
+
+  color: #93c5fd;
+
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.15em;
+}
+
+.id-about-collective-heading h2 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: clamp(45px, 8.5vw, 130px);
+
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.07em;
+}
+
+.id-about-collective-heading .id-kinetic-outline {
+  color: transparent;
+
+  -webkit-text-stroke: 1.5px #bfdbfe;
+}
+
+.id-about-collective-intro {
+  max-width: 450px;
+
+  margin: 0;
+
+  color: #dbeafe;
+
+  font-size: clamp(16px, 1.7vw, 22px);
+
+  line-height: 1.7;
+}
+
+/* =========================================================
+   COLLECTIVE 3D STAGE
+========================================================= */
+
+.id-about-collective-stage {
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  min-width: 0;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(191, 219, 254, 0.2);
+
+  border-radius: 30px;
+
+  background: #172b49;
+}
+
+.id-about-collective-stage-top {
+  position: absolute;
+
+  top: 25px;
+  right: 25px;
+  left: 25px;
+
+  z-index: 5;
+
+  display: flex;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  color: #bfdbfe;
+
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+
+  pointer-events: none;
+}
+
+.id-about-collective-stage-top > span:last-child {
+  text-align: right;
+}
+
+.id-about-collective-stage-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  padding: clamp(20px, 3vw, 35px);
+
+  border-top: 1px solid rgba(191, 219, 254, 0.15);
+
+  background: rgba(16, 29, 53, 0.65);
+}
+
+.id-about-collective-stage-bottom > div > span {
+  display: block;
+
+  margin-bottom: 10px;
+
+  color: #93c5fd;
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.id-about-collective-stage-bottom strong {
+  display: block;
+
+  color: #ffffff;
+
+  font-size: clamp(24px, 3.5vw, 50px);
+
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+
+.id-about-collective-stage-hint {
+  flex-shrink: 0;
+
+  color: #bfdbfe;
+
+  font-size: 9px;
+  font-weight: 650;
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+}
+
+/* =========================================================
+   COLLECTIVE LOADING FALLBACK
+========================================================= */
+
+.id-about-collective-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 45px;
+
+  min-height: clamp(380px, 72svh, 800px);
+
+  padding: 35px;
+
+  background: radial-gradient(ellipse at center, #29466f, #101d35);
+}
+
+.id-about-collective-fallback > span {
+  color: #bfdbfe;
+
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+
+  text-align: center;
+}
+
+.id-about-collective-rings {
+  position: relative;
+
+  width: 210px;
+  height: 210px;
+
+  animation: id-about-opening-float 5s ease-in-out infinite;
+}
+
+.id-about-collective-rings > span {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  width: 150px;
+  height: 100px;
+
+  border: 14px solid #60a5fa;
+  border-radius: 50%;
+
+  box-shadow:
+    inset 0 0 15px rgba(255, 255, 255, 0.2),
+    0 0 25px rgba(96, 165, 250, 0.18);
+}
+
+.id-about-collective-rings > span:nth-child(1) {
+  transform: translate(-65%, -50%) rotate(-40deg);
+}
+
+.id-about-collective-rings > span:nth-child(2) {
+  border-color: #dbeafe;
+
+  transform: translate(-35%, -50%) rotate(40deg);
+}
+
+.id-about-collective-rings > span:nth-child(3) {
+  border-color: #2563eb;
+
+  transform: translate(-50%, -15%) rotate(90deg);
+}
+
+@keyframes id-about-opening-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-15px);
+  }
+}
+
+/* =========================================================
+   COLLECTIVE PRINCIPLE CARDS
+========================================================= */
+
+.id-about-principle-grid {
+  display: grid;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  align-items: stretch;
+
+  gap: 18px;
+
+  margin-top: 25px;
+}
+
+.id-about-principle-reveal {
+  height: 100%;
+}
+
+.id-about-principle-card {
+  height: 100%;
+  min-height: 290px;
+
+  padding: clamp(22px, 3vw, 35px);
+
+  border: 1px solid rgba(191, 219, 254, 0.16);
+
+  border-radius: 22px;
+
+  background: rgba(255, 255, 255, 0.035);
+
+  transition:
+    border-color 250ms ease,
+    background 250ms ease;
+}
+
+.id-about-principle-card:hover {
+  border-color: rgba(147, 197, 253, 0.6);
+
+  background: rgba(147, 197, 253, 0.07);
+}
+
+.id-about-principle-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 15px;
+
+  color: #93c5fd;
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.id-about-principle-top svg {
+  flex-shrink: 0;
+
+  transition: transform 250ms ease;
+}
+
+.id-about-principle-card:hover .id-about-principle-top svg {
+  transform: translate(3px, 3px);
+}
+
+.id-about-principle-icon {
+  display: grid;
+  place-items: center;
+
+  width: 75px;
+  height: 75px;
+
+  margin: 28px 0 22px;
+
+  border: 1px solid rgba(191, 219, 254, 0.2);
+
+  border-radius: 22px;
+
+  background: rgba(147, 197, 253, 0.1);
+
+  color: #bfdbfe;
+
+  transition:
+    transform 250ms ease,
+    background 250ms ease,
+    color 250ms ease;
+}
+
+.id-about-principle-card:hover .id-about-principle-icon {
+  transform: rotate(-5deg) scale(1.04);
+
+  background: #93c5fd;
+  color: #101d35;
+}
+
+.id-about-principle-card h3 {
+  margin: 0 0 15px;
+
+  color: #ffffff;
+
+  font-size: clamp(23px, 2.5vw, 35px);
+
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+.id-about-principle-card p {
+  margin: 0;
+
+  color: #dbeafe;
+
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* =========================================================
+   COLLECTIVE STATEMENT
+========================================================= */
+
+.id-about-collective-statement {
+  display: flex;
+  align-items: flex-start;
+
+  gap: clamp(20px, 4vw, 55px);
+
+  margin-top: clamp(45px, 7vw, 100px);
+
+  padding-top: clamp(30px, 5vw, 65px);
+
+  border-top: 1px solid rgba(191, 219, 254, 0.2);
+}
+
+.id-about-collective-statement > span {
+  flex-shrink: 0;
+
+  color: #93c5fd;
+
+  font-size: clamp(45px, 7vw, 95px);
+
+  line-height: 1;
+}
+
+.id-about-collective-statement p {
+  max-width: 1150px;
+
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: clamp(30px, 5vw, 75px);
+
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -0.05em;
+}
+
+/* =========================================================
+   KEYBOARD ACCESSIBILITY
+========================================================= */
+
+.id-about-opening button:focus-visible,
+.id-about-opening a:focus-visible {
+  outline: 2px solid #004ac6;
+  outline-offset: 5px;
+}
+
+.id-about-collective :focus-visible {
+  outline-color: #bfdbfe;
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1100px) {
+  .id-about-identity-main h1 {
+    font-size: clamp(80px, 15vw, 170px);
+  }
+
+  .id-about-collective-heading {
+    grid-template-columns: minmax(0, 1fr);
+
+    align-items: start;
+
+    gap: 25px;
+  }
+
+  .id-about-collective-heading h2 {
+    font-size: clamp(50px, 11vw, 110px);
+  }
+
+  .id-about-collective-intro {
+    max-width: 650px;
+  }
+
+  .id-about-principle-card {
+    padding: 22px;
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 768px) {
+  .id-about-opening {
+    --about-opening-gutter: 20px;
+  }
+
+  .id-about-identity {
+    min-height: calc(100svh - 76px);
+
+    padding-top: 20px;
+    padding-bottom: 22px;
+  }
+
+  .id-about-identity-topline,
+  .id-about-collective-topline {
+    font-size: 9px;
+    letter-spacing: 0.07em;
+  }
+
+  .id-about-identity-main {
+    padding-block: clamp(65px, 15vw, 100px);
+  }
+
+  .id-about-identity-kicker {
+    margin-bottom: 22px;
+
+    font-size: 9px;
+    letter-spacing: 0.1em;
+  }
+
+  .id-about-identity-main h1 {
+    font-size: clamp(64px, 17vw, 125px);
+
+    line-height: 0.87;
+    letter-spacing: -0.075em;
+  }
+
+  .id-about-identity-main .id-kinetic-outline {
+    -webkit-text-stroke-width: 1px;
+  }
+
+  .id-about-identity-intro {
+    max-width: 470px;
+
+    margin-top: 28px;
+  }
+
+  .id-about-identity-intro p {
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .id-about-identity-artwork {
+    top: 38%;
+    right: -30%;
+
+    width: 100%;
+
+    opacity: 0.5;
+  }
+
+  .id-about-identity-floating {
+    top: 17%;
+    right: 0;
+  }
+
+  .id-about-identity-floating svg {
+    width: 50px;
+    height: 50px;
+  }
+
+  .id-about-identity-bottom {
+    grid-template-columns:
+      minmax(0, 1fr)
+      auto;
+
+    gap: 20px;
+  }
+
+  .id-about-identity-index {
+    gap: 10px;
+  }
+
+  .id-about-identity-index strong {
+    font-size: 28px;
+  }
+
+  .id-about-identity-index span {
+    font-size: 8px;
+  }
+
+  .id-about-identity-scroll {
+    width: 48px;
+    height: 48px;
+  }
+
+  .id-about-identity-bottom > :last-child {
+    grid-column: 1 / -1;
+
+    justify-self: start;
+  }
+
+  .id-about-opening-link {
+    font-size: 12px;
+  }
+
+  .id-about-opening-marquee {
+    padding-block: 18px;
+  }
+
+  .id-about-marquee-topline,
+  .id-about-marquee-bottomline {
+    font-size: 8px;
+    letter-spacing: 0.06em;
+  }
+
+  .id-about-opening-marquee-text {
+    padding-block: 15px;
+
+    font-size: clamp(45px, 12vw, 85px);
+  }
+
+  .id-about-collective {
+    padding-block: 45px;
+  }
+
+  .id-about-collective-heading {
+    gap: 22px;
+
+    margin: 45px 0 30px;
+  }
+
+  .id-about-collective-eyebrow {
+    margin-bottom: 18px;
+
+    font-size: 9px;
+    letter-spacing: 0.1em;
+  }
+
+  .id-about-collective-heading h2 {
+    font-size: clamp(43px, 11.5vw, 80px);
+
+    letter-spacing: -0.055em;
+  }
+
+  .id-about-collective-heading .id-kinetic-outline {
+    -webkit-text-stroke-width: 1px;
+  }
+
+  .id-about-collective-intro {
+    font-size: 15px;
+  }
+
+  .id-about-collective-stage {
+    border-radius: 20px;
+  }
+
+  .id-about-collective-stage-top {
+    top: 15px;
+    right: 15px;
+    left: 15px;
+
+    font-size: 8px;
+    letter-spacing: 0.07em;
+  }
+
+  .id-about-collective-stage-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 15px;
+
+    padding: 20px;
+  }
+
+  .id-about-collective-stage-hint {
+    font-size: 8px;
+  }
+
+  .id-about-principle-grid {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 14px;
+
+    margin-top: 20px;
+  }
+
+  .id-about-principle-card {
+    min-height: 245px;
+
+    border-radius: 20px;
+  }
+
+  .id-about-principle-icon {
+    width: 65px;
+    height: 65px;
+
+    margin: 25px 0 20px;
+
+    border-radius: 18px;
+  }
+
+  .id-about-principle-icon svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .id-about-collective-statement {
+    gap: 18px;
+
+    margin-top: 45px;
+  }
+
+  .id-about-collective-statement p {
+    font-size: clamp(28px, 6vw, 45px);
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 420px) {
+  .id-about-opening {
+    --about-opening-gutter: 16px;
+  }
+
+  .id-about-identity-main h1 {
+    font-size: clamp(54px, 16.5vw, 70px);
+  }
+
+  .id-about-identity-intro p {
+    font-size: 15px;
+  }
+
+  .id-about-identity-floating {
+    opacity: 0.5;
+  }
+
+  .id-about-collective-heading h2 {
+    font-size: clamp(35px, 10.5vw, 45px);
+  }
+
+  .id-about-collective-stage-top {
+    font-size: 7px;
+  }
+
+  .id-about-collective-stage-bottom strong {
+    font-size: 23px;
+  }
+
+  .id-about-collective-statement {
+    gap: 12px;
+  }
+
+  .id-about-collective-statement > span {
+    font-size: 35px;
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .id-about-collective-rings {
+    animation: none;
+  }
+
+  .id-about-identity-scroll,
+  .id-about-identity-scroll svg,
+  .id-about-opening-link,
+  .id-about-opening-link svg,
+  .id-about-principle-card,
+  .id-about-principle-icon,
+  .id-about-principle-top svg {
+    transition: none;
+  }
+
+  .id-about-identity-scroll:hover svg,
+  .id-about-opening-link:hover svg,
+  .id-about-principle-card:hover .id-about-principle-icon,
+  .id-about-principle-card:hover .id-about-principle-top svg {
+    transform: none;
+  }
+}
+
+/* =========================================================
+   FORCED COLORS
+========================================================= */
+
+@media (forced-colors: active) {
+  .id-about-opening,
+  .id-about-identity,
+  .id-about-opening-marquee,
+  .id-about-collective,
+  .id-about-collective-stage,
+  .id-about-collective-stage-bottom,
+  .id-about-principle-card {
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .id-about-opening h1,
+  .id-about-opening h2,
+  .id-about-opening h3,
+  .id-about-opening p,
+  .id-about-opening strong,
+  .id-about-opening .id-kinetic-outline {
+    color: CanvasText;
+
+    -webkit-text-stroke: 0;
+  }
+
+  .id-about-identity-artwork,
+  .id-about-identity-grid,
+  .id-about-identity-floating {
+    display: none;
+  }
+
+  .id-about-principle-card,
+  .id-about-principle-icon {
+    border: 1px solid CanvasText;
+
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .id-about-identity-scroll,
+  .id-about-opening-link {
+    border: 1px solid ButtonText;
+
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  .id-about-opening :focus-visible {
+    outline-color: Highlight;
+  }
+}

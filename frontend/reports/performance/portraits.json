@@ -1,0 +1,75 @@
+{
+  "generatedAt": "2026-12-23T17:12:23.710Z",
+  "settings": {
+    "maxWidth": 1200,
+    "maxHeight": 1600,
+    "initialQuality": 85,
+    "minimumQuality": 75,
+    "qualityStep": 2,
+    "targetBytes": 160000,
+    "combinedTargetBytes": 500000
+  },
+  "portraits": [
+    {
+      "id": "swet",
+      "name": "Gabani Swet",
+      "source": "swet.png",
+      "output": "swet.webp",
+      "originalBytes": 563535,
+      "optimizedBytes": 61088,
+      "originalWidth": 539,
+      "originalHeight": 532,
+      "optimizedWidth": 539,
+      "optimizedHeight": 532,
+      "quality": 85,
+      "originalHash": "1ab165d4d0e79dae58de383fa74e84ad1226e9634349f348d7252bef6ea18491",
+      "reductionPercent": 89.16,
+      "targetMet": true,
+      "originalPreserved": true,
+      "outputHash": "a7ae98a8253f0048b97cad925f82caffe6f90b879be17bc01d619cd0ebf9dbcc"
+    },
+    {
+      "id": "rushank",
+      "name": "Bhadani Rushank",
+      "source": "rushank.png",
+      "output": "rushank.webp",
+      "originalBytes": 725338,
+      "optimizedBytes": 46524,
+      "originalWidth": 755,
+      "originalHeight": 733,
+      "optimizedWidth": 755,
+      "optimizedHeight": 733,
+      "quality": 85,
+      "originalHash": "9022dba52ac63ea0d45b0d65dcc9b61944c9665178cf49d5133498d916b00457",
+      "reductionPercent": 93.59,
+      "targetMet": true,
+      "originalPreserved": true,
+      "outputHash": "6de68f2aa2b1fdcbb187be094bdb4dd0df08cb14839d80b477e8755051485e7e"
+    },
+    {
+      "id": "krishna",
+      "name": "Gadhiya Krishna",
+      "source": "krishna.png",
+      "output": "krishna.webp",
+      "originalBytes": 385989,
+      "optimizedBytes": 28694,
+      "originalWidth": 490,
+      "originalHeight": 525,
+      "optimizedWidth": 490,
+      "optimizedHeight": 525,
+      "quality": 85,
+      "originalHash": "92ad79b86538797892ab2fbc397ed985723734373236a2a0855721cf6dce856f",
+      "reductionPercent": 92.57,
+      "targetMet": true,
+      "originalPreserved": true,
+      "outputHash": "545e6d30cef05260cf4b77977915de170676b985b2c29041752c0ed905f980aa"
+    }
+  ],
+  "totals": {
+    "originalBytes": 1674862,
+    "optimizedBytes": 136306,
+    "savedBytes": 1538556,
+    "reductionPercent": 91.86,
+    "targetMet": true
+  }
+}

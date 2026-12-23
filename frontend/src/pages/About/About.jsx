@@ -1,305 +1,205 @@
-import {
-  Rocket,
-  Code2,
-  Users,
-  GraduationCap,
-  Database,
-  Monitor,
-} from "lucide-react";
+import { lazy, useEffect } from "react";
+
+import { useApp } from "../../context/AppContext";
+
+import AboutOpening from "./sections/AboutOpening";
+
+import AboutSectionBoundary from "./AboutSectionBoundary";
+
+import DeferredAboutSection from "./DeferredAboutSection";
 
 import "./About.css";
 
-const teamMembers = [
-  {
-    name: "Gabani Swet",
-    role: "Full Stack Developer",
-    image: "../../../Private/swet.png",
-    description:
-      "Worked on the development and integration of the IdeaDock platform and backend functionality, APIs, database operations, and server logic.",
-    skills: ["React", "Node.js", "MongoDB", "Express", "JavaScript", "CSS"],
-  },
-  {
-    name: "Bhadani Rushank",
-    role: "Frontend Developer",
-    image: "../../../Private/rushank.png",
-    description:
-      "Worked on the frontend interface, responsive design, and user experience.",
-    skills: ["React", "JavaScript", "CSS"],
-  },
-  {
-    name: "Gadhiya Krishna",
-    role: "Tester & QA",
-    image: "../../../Private/krishna.png",
-    description:
-      "Worked on testing the platform, identifying bugs, and ensuring the quality of the application.",
-    skills: ["Node.js", "Express", "MongoDB", "Testing"],
-  },
-];
+const AboutNarrative = lazy(() => import("./sections/AboutNarrative"));
 
-const technologies = [
-  {
-    title: "Frontend",
-    icon: Code2,
-    description: "React.js, JavaScript, HTML, CSS",
-  },
-  {
-    title: "Backend",
-    icon: Database,
-    description: "Node.js, Express.js, Socket.IO",
-  },
-  {
-    title: "Database",
-    icon: Database,
-    description: "MongoDB, Mongoose",
-  },
-  {
-    title: "Development",
-    icon: Rocket,
-    description: "Git, GitHub, REST APIs, JWT",
-  },
-];
+const AboutTeamExperience = lazy(
+  () => import("./sections/AboutTeamExperience"),
+);
+
+const AboutEngineeringExperience = lazy(
+  () => import("./sections/AboutEngineeringExperience"),
+);
+
+const AboutClosing = lazy(() => import("./sections/AboutClosing"));
+
+function getAboutActions({ currentUser, isAuthenticated }) {
+  if (!isAuthenticated || !currentUser) {
+    return {
+      primaryHref: "/register",
+      primaryLabel: "Join IDEADOCK",
+
+      secondaryHref: "/jobs",
+      secondaryLabel: "Explore opportunities",
+
+      homeHref: "/",
+    };
+  }
+
+  if (currentUser.role === "admin") {
+    return {
+      primaryHref: "/admin",
+      primaryLabel: "Open admin dashboard",
+
+      secondaryHref: "/jobs",
+      secondaryLabel: "Explore opportunities",
+
+      homeHref: "/",
+    };
+  }
+
+  if (currentUser.role === "company") {
+    return {
+      primaryHref: "/company/dashboard",
+      primaryLabel: "Open company dashboard",
+
+      secondaryHref: "/jobs",
+      secondaryLabel: "Explore opportunities",
+
+      homeHref: "/",
+    };
+  }
+
+  return {
+    primaryHref: "/dashboard",
+    primaryLabel: "Open your dashboard",
+
+    secondaryHref: "/jobs",
+    secondaryLabel: "Explore opportunities",
+
+    homeHref: "/",
+  };
+}
 
 export default function About() {
+  const { currentUser, isAuthenticated, authLoading } = useApp();
+
+  const actions = getAboutActions({
+    currentUser,
+    isAuthenticated,
+  });
+
+  const primaryHref = authLoading ? null : actions.primaryHref;
+
+  useEffect(() => {
+    const previousTitle = document.title;
+
+    document.title = "About IDEADOCK — Ideas Need People";
+
+    return () => {
+      document.title = previousTitle;
+    };
+  }, []);
+
   return (
-    <div className="about-page">
-      {/* Hero */}
-      <section className="about-hero">
-        <div className="about-badge">
-          <GraduationCap className="about-badge-icon" />
-          <span>COLLEGE MINOR PROJECT</span>
-        </div>
+    <main
+      id="ideadock-about"
+      className="id-about-page id-experience"
+      aria-label="About IDEADOCK"
+    >
+      {/* =========================================
+          ACCESSIBLE SECTION NAVIGATION
+      ========================================= */}
 
-        <h1>
-          IdeaDock
-          <br />
-          <span>Connecting Talent & Companies.</span>
-        </h1>
+      <nav
+        className="id-about-skip-navigation"
+        aria-label="About page sections"
+      >
+        <a href="#id-about-narrative-group">Skip to our purpose</a>
 
-        <p>
-          A recruitment and team collaboration platform designed to connect
-          individuals with professional opportunities and help companies build
-          and manage productive teams.
-        </p>
-      </section>
+        <a href="#id-about-team-group">Skip to our team</a>
 
-      {/* Project information */}
-      <section className="project-info-section">
-        <div className="about-section-label">
-          <GraduationCap size={15} />
-          PROJECT INFORMATION
-        </div>
+        <a href="#id-about-engineering-group">Skip to our engineering</a>
 
-        <div className="project-info-grid">
-          <div className="project-info-card">
-            <span className="project-info-number">01</span>
-            <span className="project-info-label">PROJECT</span>
-            <h3>IdeaDock</h3>
-            <p>College Minor Project</p>
-          </div>
+        <a href="#id-about-closing-group">Skip to our future</a>
+      </nav>
 
-          <div className="project-info-card">
-            <span className="project-info-number">02</span>
-            <span className="project-info-label">COURSE</span>
-            <h3>BCA</h3>
-            <p>Computer Applications</p>
-          </div>
+      {/* =========================================
+          01 — IDENTITY
+          02 — COLLECTIVE POTENTIAL
+      ========================================= */}
 
-          <div className="project-info-card">
-            <span className="project-info-number">03</span>
-            <span className="project-info-label">PROJECT TYPE</span>
-            <h3>Web Application</h3>
-            <p>Full Stack Development</p>
-          </div>
+      <div
+        id="id-about-opening-group"
+        className="id-about-section-group id-about-opening-group"
+      >
+        <AboutSectionBoundary label="Identity and collective potential">
+          <AboutOpening
+            primaryHref={primaryHref}
+            primaryLabel={actions.primaryLabel}
+            secondaryHref={actions.secondaryHref}
+            secondaryLabel={actions.secondaryLabel}
+            homeHref={actions.homeHref}
+          />
+        </AboutSectionBoundary>
+      </div>
 
-          <div className="project-info-card">
-            <span className="project-info-number">04</span>
-            <span className="project-info-label">TEAM</span>
-            <h3>{teamMembers.length} Members</h3>
-            <p>Student Development Team</p>
-          </div>
-        </div>
-      </section>
+      {/* =========================================
+          03 — PURPOSE
+          04 — PROBLEM
+          05 — SOLUTION
+      ========================================= */}
 
-      {/* About the project */}
-      <section className="about-platform">
-        <div className="about-section-label">
-          <Code2 size={15} />
-          ABOUT THE PROJECT
-        </div>
+      <DeferredAboutSection
+        anchorId="id-about-narrative-group"
+        label="Our purpose, problem and solution"
+        minHeight={1100}
+        rootMargin="1000px 0px"
+        className="id-about-section-group id-about-narrative-group"
+      >
+        <AboutNarrative />
+      </DeferredAboutSection>
 
-        <div className="about-platform-grid">
-          <div>
-            <h2>
-              More than a
-              <br />
-              college project.
-            </h2>
-          </div>
+      {/* =========================================
+          06 — THE CREATORS
+          07 — INDIVIDUAL PROFILES
+      ========================================= */}
 
-          <div>
-            <p>
-              IdeaDock is a full-stack web application developed as a college
-              minor project. It provides a common platform where individuals can
-              discover jobs and companies can manage recruitment.
-            </p>
+      <DeferredAboutSection
+        anchorId="id-about-team-group"
+        label="The people behind IDEADOCK"
+        minHeight={1000}
+        rootMargin="1000px 0px"
+        className="id-about-section-group id-about-team-group"
+      >
+        <AboutTeamExperience />
+      </DeferredAboutSection>
 
-            <p>
-              Verified companies can publish job opportunities, review
-              applications and select candidates. Accepted applicants can become
-              members of approved team workspaces.
-            </p>
+      {/* =========================================
+          08 — PHILOSOPHY
+          09 — ENGINEERING
+          10 — TECHNOLOGY
+      ========================================= */}
 
-            <p>
-              The platform also provides workspace communication, task
-              assignment, progress tracking and team membership management.
-            </p>
-          </div>
-        </div>
-      </section>
+      <DeferredAboutSection
+        anchorId="id-about-engineering-group"
+        label="Our philosophy and engineering"
+        minHeight={1100}
+        rootMargin="1000px 0px"
+        className="id-about-section-group id-about-engineering-group"
+      >
+        <AboutEngineeringExperience />
+      </DeferredAboutSection>
 
-      {/* Project objective */}
-      <section className="about-why">
-        <div className="about-section-label">
-          <Users size={15} />
-          PROJECT OBJECTIVE
-        </div>
+      {/* =========================================
+          11 — FUTURE VISION
+          12 — CINEMATIC CLOSING
+      ========================================= */}
 
-        <div className="about-why-card">
-          <div className="about-number">01</div>
-
-          <div>
-            <h2>Why we built IdeaDock</h2>
-
-            <p>
-              Finding suitable professional opportunities and managing
-              recruitment can require multiple separate tools and communication
-              channels.
-            </p>
-
-            <p>
-              IdeaDock brings recruitment and team collaboration together,
-              allowing companies and individuals to manage their professional
-              activities in one place.
-            </p>
-
-            <div className="objective-list">
-              <div>
-                <span>01</span>
-                Discover jobs and internships
-              </div>
-
-              <div>
-                <span>02</span>
-                Connect with verified companies
-              </div>
-
-              <div>
-                <span>03</span>
-                Manage recruitment and applications
-              </div>
-
-              <div>
-                <span>04</span>
-                Collaborate through team workspaces
-              </div>
-
-              <div>
-                <span>05</span>
-                Assign tasks and monitor progress
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Technologies */}
-      <section className="technology-section">
-        <div className="about-section-label">
-          <Monitor size={15} />
-          TECHNOLOGIES USED
-        </div>
-
-        <div className="technology-grid">
-          {technologies.map((technology) => {
-            const Icon = technology.icon;
-
-            return (
-              <div className="technology-card" key={technology.title}>
-                <div className="technology-icon">
-                  <Icon size={20} />
-                </div>
-
-                <h3>{technology.title}</h3>
-                <p>{technology.description}</p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Development team */}
-      <section className="creator-section">
-        <div className="about-section-label">
-          <Users size={15} />
-          MEET THE TEAM
-        </div>
-
-        <p className="team-intro">
-          IdeaDock was developed by a team of {teamMembers.length} students as
-          part of their college minor project.
-        </p>
-
-        <div className="team-grid">
-          {teamMembers.map((member) => (
-            <div className="team-card" key={member.name}>
-              <div className="team-image-wrapper">
-                <img
-                  src={member.image}
-                  alt={member.name}
-                  className="team-image"
-                />
-              </div>
-
-              <div className="team-content">
-                <div className="creator-role">{member.role}</div>
-
-                <h2>{member.name}</h2>
-
-                <p className="creator-description">{member.description}</p>
-
-                <div className="creator-skills">
-                  {member.skills.map((skill) => (
-                    <span key={skill}>{skill}</span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Project outcome */}
-      <section className="outcome-section">
-        <div className="about-section-label">
-          <Rocket size={15} />
-          PROJECT OUTCOME
-        </div>
-
-        <div className="outcome-card">
-          <div className="outcome-number">04</div>
-
-          <div>
-            <h2>Learning through development.</h2>
-
-            <p>
-              Developing IdeaDock gave our team practical experience in frontend
-              development, backend development, database management,
-              authentication, API integration, real-time communication, access
-              control, UI design and collaborative software development.
-            </p>
-          </div>
-        </div>
-      </section>
-    </div>
+      <DeferredAboutSection
+        anchorId="id-about-closing-group"
+        label="Our future and closing"
+        minHeight={1000}
+        rootMargin="1000px 0px"
+        className="id-about-section-group id-about-closing-group"
+      >
+        <AboutClosing
+          primaryHref={primaryHref}
+          primaryLabel={actions.primaryLabel}
+          secondaryHref={actions.secondaryHref}
+          secondaryLabel={actions.secondaryLabel}
+          homeHref={actions.homeHref}
+        />
+      </DeferredAboutSection>
+    </main>
   );
 }

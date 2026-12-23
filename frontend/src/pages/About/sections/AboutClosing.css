@@ -1,0 +1,1570 @@
+/* =========================================================
+   IDEADOCK — BEYOND THE INTERFACE
+   ABOUT / FUTURE / CINEMATIC CLOSING
+========================================================= */
+
+.id-about-closing {
+  --closing-white: #ffffff;
+  --closing-ice: #f4f7fc;
+  --closing-glass: #dfebff;
+  --closing-blue: #2563eb;
+  --closing-deep: #004ac6;
+  --closing-midnight: #101d35;
+  --closing-muted: #64748b;
+
+  --closing-gutter: clamp(20px, 5vw, 80px);
+
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  min-width: 0;
+
+  background: var(--closing-white);
+  color: var(--closing-midnight);
+}
+
+.id-about-closing *,
+.id-about-closing *::before,
+.id-about-closing *::after {
+  box-sizing: border-box;
+}
+
+.id-about-closing-container {
+  position: relative;
+  z-index: 2;
+
+  width: 100%;
+  min-width: 0;
+  max-width: 1800px;
+
+  margin-inline: auto;
+}
+
+.id-about-closing-topline,
+.id-about-closing-bottomline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  color: #64748b;
+
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+}
+
+.id-about-closing-topline > span:last-child,
+.id-about-closing-bottomline > span:last-child {
+  text-align: right;
+}
+
+.id-about-closing-eyebrow {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  margin-bottom: 25px;
+
+  color: #004ac6;
+
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+}
+
+.id-about-closing-eyebrow > span {
+  flex-shrink: 0;
+
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+
+  background: #2563eb;
+
+  box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.1);
+}
+
+/* =========================================================
+   FUTURE SECTION
+========================================================= */
+
+.id-about-future {
+  position: relative;
+  isolation: isolate;
+
+  min-width: 0;
+
+  padding: clamp(50px, 8vw, 120px) var(--closing-gutter);
+
+  overflow: clip;
+
+  scroll-margin-top: 90px;
+
+  background:
+    radial-gradient(ellipse at 0% 50%, #edf4ff, transparent 70%), #ffffff;
+}
+
+.id-about-future-header {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.4fr)
+    minmax(0, 0.6fr);
+
+  align-items: end;
+
+  gap: clamp(25px, 4vw, 65px);
+
+  margin: clamp(45px, 7vw, 100px) 0 clamp(35px, 5vw, 75px);
+}
+
+.id-about-future-header > * {
+  min-width: 0;
+}
+
+.id-about-future-header h2 {
+  margin: 0;
+
+  color: #004ac6;
+
+  font-size: clamp(42px, 7.2vw, 120px);
+
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.07em;
+}
+
+.id-about-future-header .id-kinetic-outline {
+  color: transparent;
+
+  -webkit-text-stroke: 1.5px #004ac6;
+}
+
+.id-about-future-header p {
+  max-width: 460px;
+
+  margin: 0;
+
+  color: #475569;
+
+  font-size: clamp(15px, 1.5vw, 20px);
+
+  line-height: 1.8;
+}
+
+.id-about-future-layout {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.2fr)
+    minmax(0, 0.8fr);
+
+  align-items: center;
+
+  gap: clamp(25px, 4vw, 60px);
+}
+
+.id-about-future-layout > * {
+  min-width: 0;
+}
+
+.id-about-future-artwork-wrapper {
+  min-width: 0;
+}
+
+/* =========================================================
+   FUTURE SPATIAL ARTWORK
+========================================================= */
+
+.id-about-future-artwork {
+  --future-active-color: #2563eb;
+
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  min-height: 650px;
+
+  overflow: hidden;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 28px;
+
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    #ffffff,
+    #dfebff 60%,
+    #bfdbfe
+  );
+}
+
+.id-about-future-artwork-grid {
+  position: absolute;
+  inset: 0;
+
+  background-image:
+    linear-gradient(rgba(37, 99, 235, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37, 99, 235, 0.07) 1px, transparent 1px);
+
+  background-size: 40px 40px;
+
+  mask-image: radial-gradient(ellipse, #000000, transparent 85%);
+
+  pointer-events: none;
+}
+
+.id-about-future-artwork-topline {
+  position: absolute;
+
+  top: 25px;
+  right: 25px;
+  left: 25px;
+
+  z-index: 5;
+
+  display: flex;
+  justify-content: space-between;
+
+  gap: 15px;
+
+  color: #004ac6;
+
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+}
+
+.id-about-future-artwork-topline > span:last-child {
+  text-align: right;
+}
+
+.id-about-future-orbits {
+  position: absolute;
+
+  top: 8%;
+  right: 5%;
+  bottom: 25%;
+  left: 5%;
+
+  z-index: 2;
+
+  pointer-events: none;
+}
+
+.id-about-future-orbit {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  width: 90%;
+  height: 65%;
+
+  border: 1px solid rgba(37, 99, 235, 0.24);
+
+  border-radius: 50%;
+}
+
+.id-about-future-orbit-one {
+  transform: translate(-50%, -50%) rotate(30deg);
+}
+
+.id-about-future-orbit-two {
+  transform: translate(-50%, -50%) rotate(-30deg);
+}
+
+.id-about-future-orbit-three {
+  transform: translate(-50%, -50%) rotate(90deg);
+
+  opacity: 0.65;
+}
+
+.id-about-future-orbit-point {
+  position: absolute;
+
+  width: 10px;
+  height: 10px;
+
+  border-radius: 50%;
+
+  background: #2563eb;
+
+  box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.12);
+}
+
+.id-about-future-orbit-point-one {
+  top: 20%;
+  left: 24%;
+}
+
+.id-about-future-orbit-point-two {
+  top: 45%;
+  right: 7%;
+}
+
+.id-about-future-orbit-point-three {
+  bottom: 15%;
+  left: 45%;
+}
+
+.id-about-future-scene {
+  position: absolute;
+
+  top: 6%;
+  right: 0;
+  bottom: 23%;
+  left: 0;
+
+  z-index: 1;
+
+  min-width: 0;
+
+  overflow: hidden;
+
+  pointer-events: none;
+}
+
+.id-about-future-scene > * {
+  width: 100%;
+  height: 100%;
+}
+
+.id-about-future-scene canvas {
+  display: block;
+
+  pointer-events: none;
+}
+
+/* =========================================================
+   FUTURE SCENE FALLBACK
+========================================================= */
+
+.id-about-future-fallback {
+  position: relative;
+
+  display: grid;
+  place-items: center;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+}
+
+.id-about-future-fallback-shape {
+  position: absolute;
+
+  inset: 5%;
+
+  width: 90%;
+  height: 90%;
+}
+
+.id-about-future-fallback-ring {
+  position: absolute;
+
+  width: 65%;
+  aspect-ratio: 1;
+
+  border: 18px solid rgba(255, 255, 255, 0.65);
+
+  border-radius: 50%;
+
+  box-shadow:
+    0 20px 45px rgba(37, 99, 235, 0.15),
+    inset 0 0 30px rgba(37, 99, 235, 0.15);
+
+  transform: rotateX(25deg);
+}
+
+.id-about-future-fallback-symbol {
+  position: relative;
+  z-index: 2;
+
+  color: #004ac6;
+}
+
+.id-about-future-floating-symbol {
+  position: absolute;
+
+  top: 18%;
+  right: 9%;
+
+  z-index: 4;
+
+  pointer-events: none;
+}
+
+.id-about-future-symbol-glass {
+  display: grid;
+  place-items: center;
+
+  width: 90px;
+  height: 90px;
+
+  border: 1px solid rgba(255, 255, 255, 0.9);
+
+  background: rgba(255, 255, 255, 0.65);
+
+  color: var(--future-active-color);
+
+  box-shadow: 0 15px 40px rgba(37, 99, 235, 0.16);
+}
+
+.id-about-future-artwork-caption {
+  position: absolute;
+
+  right: 0;
+  bottom: 0;
+  left: 0;
+
+  z-index: 5;
+
+  min-height: 175px;
+
+  padding: clamp(25px, 4vw, 45px);
+
+  background: linear-gradient(transparent, rgba(255, 255, 255, 0.96) 40%);
+}
+
+.id-about-future-artwork-caption span {
+  display: block;
+
+  margin-bottom: 12px;
+
+  color: #64748b;
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.id-about-future-artwork-caption strong {
+  display: block;
+
+  color: #004ac6;
+
+  font-size: clamp(38px, 5vw, 80px);
+
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.065em;
+
+  overflow-wrap: anywhere;
+}
+
+.id-about-future-artwork-caption p {
+  margin: 12px 0 0;
+
+  color: #334155;
+
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* =========================================================
+   FUTURE DIRECTIONS
+========================================================= */
+
+.id-about-future-options {
+  display: flex;
+  flex-direction: column;
+
+  gap: 15px;
+}
+
+.id-about-future-options-heading {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  margin-bottom: 10px;
+
+  color: #004ac6;
+
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.id-about-future-option-surface {
+  overflow: hidden;
+
+  border: 1px solid #dbeafe;
+  border-radius: 18px;
+
+  background: #ffffff;
+
+  transition:
+    border-color 250ms ease,
+    box-shadow 250ms ease;
+}
+
+.id-about-future-option-surface.is-active {
+  border-color: #93c5fd;
+
+  box-shadow: 0 12px 30px rgba(37, 99, 235, 0.09);
+}
+
+.id-about-future-option {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: clamp(18px, 2vw, 28px);
+
+  border: 0;
+
+  background: transparent;
+  color: #101d35;
+
+  font: inherit;
+  text-align: left;
+}
+
+.id-about-future-option-icon {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 50px;
+  height: 50px;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 14px;
+
+  background: #dfebff;
+  color: #004ac6;
+
+  transition:
+    background 250ms ease,
+    color 250ms ease;
+}
+
+.id-about-future-option-surface.is-active .id-about-future-option-icon {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.id-about-future-option-copy {
+  flex: 1;
+
+  min-width: 0;
+}
+
+.id-about-future-option-copy > span {
+  display: block;
+
+  margin-bottom: 9px;
+
+  color: #64748b;
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.id-about-future-option-copy strong {
+  display: block;
+
+  color: #101d35;
+
+  font-size: clamp(19px, 2vw, 28px);
+
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+
+.id-about-future-option-copy p {
+  margin: 10px 0 0;
+
+  color: #475569;
+
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.id-about-future-option > svg {
+  flex-shrink: 0;
+
+  color: #64748b;
+
+  transition:
+    color 250ms ease,
+    transform 250ms ease;
+}
+
+.id-about-future-option:hover > svg {
+  color: #004ac6;
+
+  transform: translate(2px, -2px);
+}
+
+.id-about-future-disclaimer {
+  margin: 5px 0 0;
+
+  color: #64748b;
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.id-about-future-statement {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 25px;
+
+  margin-top: clamp(45px, 7vw, 95px);
+
+  padding-top: 35px;
+
+  border-top: 1px solid #dbeafe;
+}
+
+.id-about-future-statement svg {
+  flex-shrink: 0;
+
+  color: #2563eb;
+}
+
+.id-about-future-statement p {
+  max-width: 1100px;
+
+  margin: 0;
+
+  color: #101d35;
+
+  font-size: clamp(28px, 4.6vw, 70px);
+
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -0.05em;
+}
+
+.id-about-future-statement p > span {
+  color: #004ac6;
+}
+
+.id-about-closing-bottomline {
+  margin-top: clamp(35px, 5vw, 65px);
+
+  padding-top: 22px;
+
+  border-top: 1px solid #dbeafe;
+}
+
+/* =========================================================
+   CINEMATIC CLOSING
+========================================================= */
+
+.id-about-final {
+  position: relative;
+  isolation: isolate;
+
+  min-width: 0;
+
+  overflow: clip;
+
+  scroll-margin-top: 90px;
+
+  background: #ffffff;
+}
+
+.id-about-final-surface {
+  position: relative;
+  isolation: isolate;
+
+  min-width: 0;
+
+  padding: clamp(45px, 7vw, 100px) var(--closing-gutter);
+
+  overflow: hidden;
+
+  background:
+    radial-gradient(ellipse at 95% 20%, #60a5fa, transparent 55%),
+    radial-gradient(ellipse at 10% 100%, #2563eb, transparent 60%), #004ac6;
+
+  color: #ffffff;
+}
+
+.id-about-final-surface .id-about-closing-topline {
+  color: #dbeafe;
+}
+
+.id-about-final-surface .id-about-closing-eyebrow {
+  color: #dbeafe;
+}
+
+.id-about-final-surface .id-about-closing-eyebrow > span {
+  background: #ffffff;
+
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.15);
+}
+
+.id-about-final-layout {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.4fr)
+    minmax(0, 0.6fr);
+
+  align-items: center;
+
+  gap: clamp(15px, 3vw, 45px);
+
+  margin-block: clamp(50px, 8vw, 115px);
+}
+
+.id-about-final-layout > * {
+  min-width: 0;
+}
+
+.id-about-final-content {
+  position: relative;
+  z-index: 3;
+
+  min-width: 0;
+}
+
+.id-about-final-content h2 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: clamp(36px, 5.3vw, 92px);
+
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.065em;
+}
+
+.id-about-final-content .id-kinetic-outline {
+  color: transparent;
+
+  -webkit-text-stroke: 1.5px #dbeafe;
+}
+
+.id-about-final-description {
+  max-width: 650px;
+
+  margin: 35px 0 0;
+
+  color: #eff6ff;
+
+  font-size: clamp(15px, 1.5vw, 20px);
+
+  line-height: 1.8;
+}
+
+/* =========================================================
+   CLOSING NAVIGATION CTAS
+========================================================= */
+
+.id-about-final-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: 15px;
+
+  margin-top: 35px;
+}
+
+.id-about-final-primary,
+.id-about-final-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  min-height: 58px;
+
+  padding: 16px 23px;
+
+  border: 1px solid transparent;
+  border-radius: 12px;
+
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+
+  transition:
+    background 250ms ease,
+    color 250ms ease,
+    border-color 250ms ease,
+    box-shadow 250ms ease;
+}
+
+.id-about-final-primary {
+  background: #ffffff;
+  color: #004ac6;
+}
+
+.id-about-final-primary:hover {
+  background: #eff6ff;
+  color: #004ac6;
+
+  box-shadow: 0 10px 35px rgba(16, 29, 53, 0.15);
+}
+
+.id-about-final-secondary {
+  border-color: rgba(255, 255, 255, 0.5);
+
+  background: rgba(255, 255, 255, 0.08);
+
+  color: #ffffff;
+}
+
+.id-about-final-secondary:hover {
+  border-color: #ffffff;
+
+  background: rgba(255, 255, 255, 0.18);
+
+  color: #ffffff;
+}
+
+.id-about-final-primary svg,
+.id-about-final-secondary svg {
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   CLOSING ARTWORK
+========================================================= */
+
+.id-about-final-artwork-wrapper {
+  min-width: 0;
+}
+
+.id-about-final-artwork {
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  min-height: 450px;
+
+  overflow: visible;
+}
+
+.id-about-final-morph-position {
+  position: absolute;
+
+  inset: 0;
+
+  pointer-events: none;
+}
+
+.id-about-final-morph {
+  width: 100%;
+  height: 100%;
+
+  opacity: 0.85;
+}
+
+.id-about-final-orbit {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  width: 100%;
+  height: 55%;
+
+  border: 1px solid rgba(255, 255, 255, 0.45);
+
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+.id-about-final-orbit-one {
+  transform: translate(-50%, -50%) rotate(35deg);
+}
+
+.id-about-final-orbit-two {
+  transform: translate(-50%, -50%) rotate(-35deg);
+}
+
+.id-about-final-orbit-three {
+  transform: translate(-50%, -50%) rotate(90deg);
+
+  opacity: 0.5;
+}
+
+.id-about-final-symbol-position {
+  position: absolute;
+
+  top: 27%;
+  left: 0;
+
+  z-index: 3;
+
+  display: flex;
+  justify-content: center;
+
+  width: 100%;
+
+  pointer-events: none;
+}
+
+.id-about-final-symbol-glass {
+  display: grid;
+  place-items: center;
+
+  width: clamp(140px, 15vw, 220px);
+
+  height: clamp(140px, 15vw, 220px);
+
+  border: 1px solid rgba(255, 255, 255, 0.75);
+
+  background: rgba(255, 255, 255, 0.24);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 25px 60px rgba(16, 29, 53, 0.15),
+    inset 0 0 30px rgba(255, 255, 255, 0.18);
+}
+
+.id-about-final-people-position,
+.id-about-final-sparkle-position {
+  position: absolute;
+  z-index: 4;
+
+  pointer-events: none;
+}
+
+.id-about-final-people-position {
+  top: 12%;
+  right: 8%;
+}
+
+.id-about-final-sparkle-position {
+  bottom: 12%;
+  left: 5%;
+}
+
+.id-about-final-small-glass {
+  display: grid;
+  place-items: center;
+
+  width: 75px;
+  height: 75px;
+
+  border: 1px solid rgba(255, 255, 255, 0.6);
+
+  background: rgba(255, 255, 255, 0.2);
+
+  color: #ffffff;
+
+  box-shadow: 0 12px 30px rgba(16, 29, 53, 0.1);
+}
+
+/* =========================================================
+   CLOSING SIGNATURE
+========================================================= */
+
+.id-about-final-signature {
+  display: flex;
+  align-items: center;
+
+  gap: 16px;
+
+  padding-top: 30px;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+
+  color: #ffffff;
+}
+
+.id-about-final-signature > svg {
+  flex-shrink: 0;
+}
+
+.id-about-final-signature > div {
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+}
+
+.id-about-final-signature strong {
+  color: #ffffff;
+
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.id-about-final-signature span {
+  color: #dbeafe;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   FINAL MARQUEE
+========================================================= */
+
+.id-about-final-marquee {
+  width: 100%;
+
+  padding-block: clamp(20px, 3vw, 40px);
+
+  overflow: hidden;
+
+  border-bottom: 1px solid #bfdbfe;
+
+  background: #ffffff;
+  color: #004ac6;
+
+  font-size: clamp(38px, 8vw, 120px);
+
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.065em;
+}
+
+/* =========================================================
+   FINAL PAGE NAVIGATION
+========================================================= */
+
+.id-about-final-navigation {
+  padding: 25px var(--closing-gutter);
+
+  background: #f4f7fc;
+}
+
+.id-about-final-navigation-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+}
+
+.id-about-final-navigation-link {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 10px;
+
+  min-height: 44px;
+
+  padding: 10px 14px;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 9px;
+
+  background: #ffffff;
+  color: #004ac6;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+
+  transition:
+    background 250ms ease,
+    color 250ms ease;
+}
+
+.id-about-final-navigation-link:hover {
+  background: #004ac6;
+  color: #ffffff;
+}
+
+.id-about-final-navigation-caption {
+  max-width: 300px;
+
+  color: #64748b;
+
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+.id-about-closing button:focus-visible,
+.id-about-closing a:focus-visible {
+  outline: 2px solid #004ac6;
+  outline-offset: 5px;
+}
+
+.id-about-future-option:focus-visible {
+  outline-offset: -4px;
+}
+
+.id-about-final-surface a:focus-visible {
+  outline-color: #ffffff;
+}
+
+/* =========================================================
+   LARGE TABLET
+========================================================= */
+
+@media (max-width: 1200px) {
+  .id-about-future-header h2 {
+    font-size: clamp(40px, 6.8vw, 95px);
+  }
+
+  .id-about-future-layout {
+    grid-template-columns:
+      minmax(0, 1.1fr)
+      minmax(0, 0.9fr);
+
+    gap: 25px;
+  }
+
+  .id-about-future-artwork {
+    min-height: 620px;
+  }
+
+  .id-about-final-layout {
+    grid-template-columns:
+      minmax(0, 1.5fr)
+      minmax(0, 0.5fr);
+  }
+
+  .id-about-final-content h2 {
+    font-size: clamp(36px, 5.1vw, 75px);
+  }
+
+  .id-about-final-artwork {
+    min-height: 380px;
+  }
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1000px) {
+  .id-about-future-header,
+  .id-about-future-layout,
+  .id-about-final-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .id-about-future-header {
+    gap: 25px;
+  }
+
+  .id-about-future-header h2 {
+    font-size: clamp(48px, 9vw, 100px);
+  }
+
+  .id-about-future-header p {
+    max-width: 650px;
+  }
+
+  .id-about-future-artwork {
+    min-height: 580px;
+  }
+
+  .id-about-future-options {
+    gap: 12px;
+  }
+
+  .id-about-final-content h2 {
+    font-size: clamp(42px, 7.5vw, 85px);
+  }
+
+  .id-about-final-artwork {
+    max-width: 550px;
+    min-height: 400px;
+
+    margin-inline: auto;
+  }
+
+  .id-about-final-layout {
+    gap: 40px;
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 768px) {
+  .id-about-closing {
+    --closing-gutter: 20px;
+  }
+
+  .id-about-future,
+  .id-about-final-surface {
+    padding-block: 45px;
+  }
+
+  .id-about-closing-topline,
+  .id-about-closing-bottomline {
+    font-size: 9px;
+    letter-spacing: 0.07em;
+  }
+
+  .id-about-closing-eyebrow {
+    margin-bottom: 20px;
+
+    font-size: 9px;
+    letter-spacing: 0.07em;
+  }
+
+  .id-about-future-header {
+    margin: 40px 0 30px;
+  }
+
+  .id-about-future-header h2 {
+    font-size: clamp(36px, 9vw, 70px);
+  }
+
+  .id-about-future-header .id-kinetic-outline,
+  .id-about-final-content .id-kinetic-outline {
+    -webkit-text-stroke-width: 1px;
+  }
+
+  .id-about-future-header p {
+    font-size: 15px;
+  }
+
+  .id-about-future-artwork {
+    min-height: 450px;
+
+    border-radius: 20px;
+  }
+
+  .id-about-future-artwork-topline {
+    top: 18px;
+    right: 18px;
+    left: 18px;
+
+    font-size: 8px;
+  }
+
+  .id-about-future-symbol-glass {
+    width: 65px;
+    height: 65px;
+  }
+
+  .id-about-future-symbol-glass svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .id-about-future-artwork-caption {
+    min-height: 140px;
+
+    padding: 22px;
+  }
+
+  .id-about-future-artwork-caption strong {
+    font-size: clamp(32px, 9vw, 55px);
+  }
+
+  .id-about-future-artwork-caption p {
+    font-size: 12px;
+  }
+
+  .id-about-future-option {
+    gap: 12px;
+
+    padding: 16px;
+  }
+
+  .id-about-future-option-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .id-about-future-option-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .id-about-future-option-copy strong {
+    font-size: 20px;
+  }
+
+  .id-about-future-option-copy p {
+    font-size: 12px;
+  }
+
+  .id-about-future-statement {
+    gap: 15px;
+
+    padding-top: 25px;
+  }
+
+  .id-about-future-statement svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .id-about-future-statement p {
+    font-size: clamp(25px, 6.5vw, 42px);
+  }
+
+  .id-about-final-layout {
+    gap: 25px;
+
+    margin-block: 45px;
+  }
+
+  .id-about-final-content h2 {
+    font-size: clamp(32px, 7.4vw, 60px);
+  }
+
+  .id-about-final-description {
+    margin-top: 25px;
+
+    font-size: 15px;
+  }
+
+  .id-about-final-actions {
+    gap: 12px;
+
+    margin-top: 25px;
+  }
+
+  .id-about-final-primary,
+  .id-about-final-secondary {
+    min-height: 52px;
+
+    padding: 14px 18px;
+
+    font-size: 13px;
+  }
+
+  .id-about-final-artwork {
+    max-width: 420px;
+    min-height: 330px;
+  }
+
+  .id-about-final-symbol-glass {
+    width: 145px;
+    height: 145px;
+  }
+
+  .id-about-final-symbol-glass svg {
+    width: 80px;
+    height: 80px;
+  }
+
+  .id-about-final-small-glass {
+    width: 60px;
+    height: 60px;
+  }
+
+  .id-about-final-small-glass svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .id-about-final-navigation-inner {
+    flex-wrap: wrap;
+  }
+
+  .id-about-final-navigation-caption {
+    order: 3;
+
+    width: 100%;
+    max-width: none;
+
+    padding-top: 10px;
+
+    text-align: center;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+  .id-about-closing {
+    --closing-gutter: 16px;
+  }
+
+  .id-about-future-header h2 {
+    font-size: clamp(30px, 8.5vw, 40px);
+  }
+
+  .id-about-future-artwork {
+    min-height: 390px;
+  }
+
+  .id-about-future-artwork-caption {
+    padding: 18px;
+  }
+
+  .id-about-future-artwork-caption span {
+    font-size: 8px;
+  }
+
+  .id-about-future-option > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .id-about-final-content h2 {
+    font-size: clamp(27px, 7.2vw, 36px);
+  }
+
+  .id-about-final-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .id-about-final-actions > * {
+    width: 100%;
+  }
+
+  .id-about-final-primary,
+  .id-about-final-secondary {
+    width: 100%;
+  }
+
+  .id-about-final-artwork {
+    min-height: 280px;
+  }
+
+  .id-about-final-symbol-glass {
+    width: 125px;
+    height: 125px;
+  }
+
+  .id-about-final-symbol-glass svg {
+    width: 65px;
+    height: 65px;
+  }
+
+  .id-about-final-small-glass {
+    width: 50px;
+    height: 50px;
+  }
+
+  .id-about-final-navigation {
+    padding-block: 18px;
+  }
+
+  .id-about-final-navigation-inner {
+    gap: 10px;
+  }
+
+  .id-about-final-navigation-link {
+    gap: 7px;
+
+    padding: 10px;
+
+    font-size: 11px;
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .id-about-future-option-surface,
+  .id-about-future-option-icon,
+  .id-about-future-option > svg,
+  .id-about-final-primary,
+  .id-about-final-secondary,
+  .id-about-final-navigation-link {
+    transition: none;
+  }
+
+  .id-about-future-option:hover > svg {
+    transform: none;
+  }
+
+  .id-about-future-orbits,
+  .id-about-final-morph-position {
+    transform: none !important;
+  }
+}
+
+/* =========================================================
+   FORCED COLORS
+========================================================= */
+
+@media (forced-colors: active) {
+  .id-about-closing,
+  .id-about-future,
+  .id-about-future-artwork,
+  .id-about-future-option-surface,
+  .id-about-final,
+  .id-about-final-surface,
+  .id-about-final-marquee,
+  .id-about-final-navigation {
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .id-about-closing h2,
+  .id-about-closing p,
+  .id-about-closing strong,
+  .id-about-closing span {
+    color: CanvasText;
+  }
+
+  .id-about-closing .id-kinetic-outline {
+    color: CanvasText;
+
+    -webkit-text-stroke: 0;
+  }
+
+  .id-about-final-primary,
+  .id-about-final-secondary,
+  .id-about-final-navigation-link {
+    border: 1px solid ButtonText;
+
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  .id-about-future-option-surface.is-active {
+    border: 2px solid Highlight;
+  }
+
+  .id-about-future-artwork-grid,
+  .id-about-future-orbits,
+  .id-about-future-scene,
+  .id-about-future-floating-symbol,
+  .id-about-final-artwork {
+    display: none;
+  }
+
+  .id-about-future-artwork {
+    min-height: 230px;
+  }
+
+  .id-about-closing button:focus-visible,
+  .id-about-closing a:focus-visible {
+    outline-color: Highlight;
+  }
+}

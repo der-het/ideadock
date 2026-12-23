@@ -1,0 +1,221 @@
+/* =========================================================
+   IDEADOCK — PROCEDURAL SCULPTURES
+   Beyond the Interface
+========================================================= */
+
+.id-sculpture {
+  --sculpture-text: #101d35;
+  --sculpture-muted: #64748b;
+  --sculpture-accent: #2563eb;
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 0;
+  color: var(--sculpture-text);
+}
+
+.id-sculpture-light {
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    #ffffff 0%,
+    #f4f7fc 55%,
+    #dfebff 100%
+  );
+}
+
+.id-sculpture-dark {
+  --sculpture-text: #ffffff;
+  --sculpture-muted: #bfdbfe;
+  --sculpture-accent: #93c5fd;
+
+  background: radial-gradient(ellipse at center, #203b68, #101d35);
+}
+
+/* =========================================================
+   WEBGL STAGE
+========================================================= */
+
+.id-sculpture-stage {
+  position: relative;
+  width: 100%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.id-sculpture-stage canvas {
+  touch-action: pan-y !important;
+}
+
+.id-sculpture.is-dragging {
+  user-select: none;
+}
+
+/* =========================================================
+   EDITORIAL CAPTION
+========================================================= */
+
+.id-sculpture-caption {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.id-sculpture-index {
+  position: absolute;
+  top: clamp(20px, 3.5vw, 48px);
+  left: clamp(20px, 3.5vw, 48px);
+
+  color: var(--sculpture-accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.id-sculpture-caption-content {
+  position: absolute;
+  bottom: clamp(24px, 4vw, 56px);
+  left: clamp(20px, 3.5vw, 48px);
+  max-width: min(440px, 70%);
+}
+
+.id-sculpture-caption-content h3 {
+  margin: 0;
+  color: var(--sculpture-text);
+  font-size: clamp(25px, 4vw, 58px);
+  font-weight: 650;
+  line-height: 0.98;
+  letter-spacing: -0.065em;
+}
+
+.id-sculpture-caption-content p {
+  margin: 12px 0 0;
+  color: var(--sculpture-muted);
+  font-size: clamp(12px, 1.2vw, 15px);
+  line-height: 1.6;
+}
+
+.id-sculpture-hint {
+  position: absolute;
+  right: clamp(20px, 3.5vw, 48px);
+  bottom: clamp(24px, 4vw, 56px);
+
+  color: var(--sculpture-muted);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.id-sculpture-touch-hint {
+  display: none;
+}
+
+/* =========================================================
+   VARIANTS
+========================================================= */
+
+.id-sculpture-ribbon.id-sculpture-light {
+  background: radial-gradient(
+    ellipse at 45% 35%,
+    #ffffff,
+    #edf4ff 65%,
+    #dbeafe
+  );
+}
+
+.id-sculpture-connection.id-sculpture-light {
+  background: radial-gradient(
+    ellipse at 60% 40%,
+    #ffffff,
+    #f4f7fc 60%,
+    #dfebff
+  );
+}
+
+.id-sculpture-fragments.id-sculpture-light {
+  background: linear-gradient(135deg, #ffffff, #e8f0ff);
+}
+
+.id-sculpture-infinity.id-sculpture-light {
+  background: radial-gradient(ellipse at center, #ffffff, #f4f7fc 65%, #dbeafe);
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+  .id-sculpture-caption {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+  }
+
+  .id-sculpture-index,
+  .id-sculpture-caption-content,
+  .id-sculpture-hint {
+    position: static;
+  }
+
+  .id-sculpture-caption-content {
+    max-width: 100%;
+  }
+
+  .id-sculpture-caption-content h3 {
+    font-size: clamp(26px, 7vw, 42px);
+  }
+
+  .id-sculpture-caption-content p {
+    margin-top: 8px;
+  }
+
+  .id-sculpture-hint {
+    margin-top: 4px;
+  }
+}
+
+@media (pointer: coarse) {
+  .id-sculpture-desktop-hint {
+    display: none;
+  }
+
+  .id-sculpture-touch-hint {
+    display: inline;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .id-sculpture *,
+  .id-sculpture *::before,
+  .id-sculpture *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .id-sculpture {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .id-sculpture-caption-content h3,
+  .id-sculpture-caption-content p,
+  .id-sculpture-index,
+  .id-sculpture-hint {
+    color: CanvasText;
+  }
+}

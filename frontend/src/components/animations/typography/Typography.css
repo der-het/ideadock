@@ -1,0 +1,202 @@
+/* =========================================================
+   IDEADOCK — KINETIC TYPOGRAPHY SYSTEM
+========================================================= */
+
+/* Split text */
+
+.id-split-text {
+  display: inline;
+}
+
+.id-split-content {
+  display: inline;
+  white-space: pre-wrap;
+}
+
+.id-split-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.id-split-mask {
+  display: inline-block;
+
+  overflow: hidden;
+
+  vertical-align: bottom;
+
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.id-split-item {
+  display: inline-block;
+
+  transform-origin: left bottom;
+
+  backface-visibility: hidden;
+}
+
+/* =========================================================
+   MONUMENTAL EDITORIAL HEADINGS
+========================================================= */
+
+.id-kinetic-heading {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+
+  margin: 0;
+
+  font-size: clamp(2.8rem, 9vw, 10rem);
+  font-weight: 800;
+
+  line-height: 0.94;
+  letter-spacing: -0.075em;
+
+  color: var(--id-blue-deep, #004ac6);
+}
+
+.id-kinetic-line {
+  position: relative;
+
+  display: block;
+
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+
+  overflow-wrap: anywhere;
+}
+
+.id-kinetic-outline {
+  color: transparent;
+
+  -webkit-text-stroke: 1.5px var(--id-blue-deep, #004ac6);
+}
+
+/* =========================================================
+   VELOCITY MARQUEE
+========================================================= */
+
+.id-velocity-marquee {
+  position: relative;
+
+  width: 100%;
+
+  overflow: hidden;
+
+  padding: 0.35em 0;
+
+  color: var(--id-blue-deep, #004ac6);
+
+  font-size: clamp(2rem, 5.5vw, 6rem);
+
+  font-weight: 800;
+
+  line-height: 1.1;
+
+  letter-spacing: -0.055em;
+}
+
+.id-marquee-track {
+  display: flex;
+
+  width: max-content;
+
+  white-space: nowrap;
+
+  will-change: transform;
+}
+
+.id-marquee-group {
+  display: flex;
+
+  flex: 0 0 auto;
+
+  min-width: 100vw;
+}
+
+.id-marquee-item {
+  display: inline-flex;
+
+  align-items: center;
+
+  flex: 0 0 auto;
+
+  gap: 0.45em;
+
+  padding-right: 0.45em;
+}
+
+.id-marquee-separator {
+  display: inline-block;
+
+  font-size: 0.55em;
+
+  color: var(--id-blue, #2563eb);
+}
+
+.id-marquee-static {
+  padding: 0.5em 1rem;
+
+  text-align: center;
+
+  color: var(--id-blue-deep, #004ac6);
+
+  font-size: clamp(1.8rem, 5vw, 5rem);
+
+  font-weight: 800;
+
+  line-height: 1.15;
+}
+
+/* =========================================================
+   RESPONSIVE TYPOGRAPHY
+========================================================= */
+
+@media (max-width: 768px) {
+  .id-kinetic-heading {
+    font-size: clamp(2.5rem, 10vw, 5rem);
+
+    line-height: 1;
+
+    letter-spacing: -0.065em;
+  }
+
+  .id-kinetic-outline {
+    -webkit-text-stroke-width: 1px;
+  }
+
+  .id-velocity-marquee {
+    font-size: clamp(1.8rem, 7vw, 3.5rem);
+  }
+}
+
+@media (max-width: 380px) {
+  .id-kinetic-heading {
+    font-size: clamp(2rem, 10vw, 2.8rem);
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .id-split-item,
+  .id-kinetic-line,
+  .id-marquee-track {
+    will-change: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .id-kinetic-outline {
+    color: CanvasText;
+
+    -webkit-text-stroke: 0;
+  }
+}

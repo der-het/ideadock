@@ -1,0 +1,424 @@
+/* =========================================================
+   IDEADOCK — INTERACTIVE MECHANICAL CORE
+   Beyond the Interface
+========================================================= */
+
+.id-core-experience {
+  --core-text: #101d35;
+  --core-muted: #64748b;
+  --core-accent: #2563eb;
+  --core-surface: rgba(255, 255, 255, 0.82);
+  --core-border: rgba(37, 99, 235, 0.13);
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  overflow: hidden;
+  color: var(--core-text);
+}
+
+.id-core-dark {
+  --core-text: #ffffff;
+  --core-muted: #bfdbfe;
+  --core-accent: #93c5fd;
+  --core-surface: rgba(16, 29, 53, 0.84);
+  --core-border: rgba(147, 197, 253, 0.2);
+}
+
+.id-core-interaction-stage {
+  position: relative;
+  width: 100%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.id-core-interaction-stage canvas {
+  touch-action: pan-y !important;
+}
+
+.id-core-experience.is-dragging {
+  user-select: none;
+}
+
+.id-core-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* =========================================================
+   EDITORIAL HEADING
+========================================================= */
+
+.id-core-heading {
+  position: absolute;
+  top: clamp(22px, 4vw, 64px);
+  left: clamp(22px, 4vw, 64px);
+  max-width: min(440px, 65%);
+}
+
+.id-core-eyebrow {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--core-accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.id-core-heading h3 {
+  margin: 0;
+  color: var(--core-text);
+  font-size: clamp(26px, 3.5vw, 58px);
+  font-weight: 650;
+  line-height: 0.98;
+  letter-spacing: -0.065em;
+}
+
+.id-core-heading p {
+  margin: 12px 0 0;
+  color: var(--core-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   SYSTEM STATUS
+========================================================= */
+
+.id-core-status {
+  position: absolute;
+  top: clamp(24px, 4vw, 64px);
+  right: clamp(22px, 4vw, 64px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--core-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.id-core-status-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--core-accent);
+  box-shadow: 0 0 12px var(--core-accent);
+  animation: id-core-status-pulse 2s infinite;
+}
+
+@keyframes id-core-status-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* =========================================================
+   MODULE INFORMATION
+========================================================= */
+
+.id-core-information {
+  position: absolute;
+  left: clamp(22px, 4vw, 64px);
+  bottom: clamp(65px, 8vw, 110px);
+  width: min(330px, 32%);
+}
+
+.id-core-info-card {
+  padding: 22px;
+  border: 1px solid var(--core-border);
+  border-radius: 18px;
+  background: var(--core-surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 12px 40px rgba(37, 99, 235, 0.07);
+}
+
+.id-core-module-number {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--core-accent);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.id-core-info-card h4 {
+  margin: 0 0 10px;
+  color: var(--core-text);
+  font-size: clamp(19px, 2vw, 28px);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+
+.id-core-info-card p {
+  margin: 0;
+  color: var(--core-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* =========================================================
+   FEATURE NAVIGATION
+========================================================= */
+
+.id-core-module-navigation {
+  position: absolute;
+  top: 50%;
+  right: clamp(22px, 4vw, 64px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  transform: translateY(-50%);
+  pointer-events: auto;
+}
+
+.id-core-module-link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--core-muted);
+  font: inherit;
+  font-size: 10px;
+  text-align: right;
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+.id-core-module-link > span:first-child {
+  color: var(--core-accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.id-core-module-link:hover,
+.id-core-module-link.is-hovered,
+.id-core-module-link.is-selected {
+  transform: translateX(-5px);
+  border-color: var(--core-border);
+  background: var(--core-surface);
+  color: var(--core-text);
+}
+
+.id-core-module-link:focus-visible {
+  outline: 2px solid var(--core-accent);
+  outline-offset: 3px;
+}
+
+.id-core-module-label {
+  font-weight: 500;
+}
+
+/* =========================================================
+   INTERACTION HINTS
+========================================================= */
+
+.id-core-instructions {
+  position: absolute;
+  right: 20px;
+  bottom: 24px;
+  left: 20px;
+  color: var(--core-muted);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.id-core-touch-hint {
+  display: none;
+}
+
+.id-core-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1100px) {
+  .id-core-module-label {
+    display: none;
+  }
+
+  .id-core-module-link {
+    justify-content: center;
+    min-width: 34px;
+    min-height: 34px;
+  }
+
+  .id-core-information {
+    width: min(280px, 35%);
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 768px) {
+  .id-core-experience {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .id-core-light {
+    background: #f4f7fc;
+  }
+
+  .id-core-dark {
+    background: #101d35;
+  }
+
+  .id-core-overlay {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .id-core-heading {
+    position: static;
+    max-width: 100%;
+    order: 0;
+  }
+
+  .id-core-heading h3 {
+    font-size: clamp(28px, 7vw, 44px);
+  }
+
+  .id-core-heading p {
+    font-size: 12px;
+  }
+
+  .id-core-status {
+    position: static;
+    order: 1;
+    font-size: 9px;
+  }
+
+  .id-core-information {
+    position: static;
+    width: 100%;
+    min-height: 155px;
+    order: 2;
+  }
+
+  .id-core-info-card {
+    padding: 18px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .id-core-module-navigation {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 3px;
+    transform: none;
+    order: 3;
+  }
+
+  .id-core-module-link {
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px;
+    border-color: var(--core-border);
+    font-size: 10px;
+  }
+
+  .id-core-module-link:hover,
+  .id-core-module-link.is-selected,
+  .id-core-module-link.is-hovered {
+    transform: none;
+  }
+
+  .id-core-instructions {
+    position: static;
+    order: 4;
+    font-size: 10px;
+  }
+}
+
+@media (pointer: coarse) {
+  .id-core-desktop-hint {
+    display: none;
+  }
+
+  .id-core-touch-hint {
+    display: inline;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .id-core-status-dot {
+    animation: none;
+  }
+
+  .id-core-module-link {
+    transition: none;
+  }
+
+  .id-core-module-link:hover,
+  .id-core-module-link.is-selected,
+  .id-core-module-link.is-hovered {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .id-core-info-card,
+  .id-core-module-link {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .id-core-module-link.is-selected {
+    outline: 2px solid Highlight;
+  }
+
+  .id-core-status-dot {
+    background: Highlight;
+    box-shadow: none;
+  }
+}

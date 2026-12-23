@@ -1,0 +1,362 @@
+/* =========================================================
+   IDEADOCK — CINEMATIC VISUAL SYSTEM
+   Beyond the Interface
+========================================================= */
+
+/* Curtain reveal */
+
+.id-curtain-reveal {
+  position: relative;
+
+  isolation: isolate;
+
+  overflow: hidden;
+}
+
+.id-curtain-content {
+  position: relative;
+
+  width: 100%;
+
+  transform-origin: center;
+}
+
+.id-curtain-panel {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 5;
+
+  pointer-events: none;
+
+  will-change: transform;
+}
+
+.id-curtain-left {
+  right: 50%;
+}
+
+.id-curtain-right {
+  left: 50%;
+}
+
+/* Keep keyboard-focused content visible */
+
+.id-curtain-reveal:focus-within .id-curtain-panel {
+  visibility: hidden;
+}
+
+.id-curtain-reveal:focus-within .id-curtain-content {
+  opacity: 1 !important;
+
+  transform: none !important;
+}
+
+/* =========================================================
+   ORGANIC MORPHING ARTWORK
+========================================================= */
+
+.id-morphing-shape {
+  position: relative;
+
+  display: grid;
+
+  place-items: center;
+
+  width: 100%;
+
+  aspect-ratio: 1;
+
+  pointer-events: none;
+
+  user-select: none;
+}
+
+.id-morphing-shape svg {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: visible;
+
+  filter: drop-shadow(0 20px 35px rgba(37, 99, 235, 0.16));
+}
+
+/* =========================================================
+   AMBIENT VISUAL FIELD
+========================================================= */
+
+.id-ambient-field {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 0;
+
+  overflow: hidden;
+
+  pointer-events: none;
+
+  user-select: none;
+}
+
+.id-ambient-glow {
+  position: absolute;
+
+  width: clamp(180px, 40vw, 600px);
+
+  aspect-ratio: 1;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    var(--id-ambient-color, #2563eb),
+    transparent 70%
+  );
+
+  opacity: 0.075;
+}
+
+.id-ambient-glow-one {
+  top: -15%;
+  left: -10%;
+}
+
+.id-ambient-glow-two {
+  right: -15%;
+  bottom: -20%;
+
+  opacity: 0.06;
+}
+
+.id-ambient-dark .id-ambient-glow {
+  opacity: 0.2;
+}
+
+.id-ambient-particle {
+  position: absolute;
+
+  display: block;
+
+  border-radius: 50%;
+}
+
+/* =========================================================
+   FLOATING VISUAL LAYERS
+========================================================= */
+
+.id-floating-layer {
+  position: relative;
+
+  min-width: 0;
+}
+
+.id-floating-content {
+  position: relative;
+
+  width: 100%;
+
+  transform-origin: center;
+}
+
+/* =========================================================
+   LIVING GLASS MATERIAL
+========================================================= */
+
+.id-living-glass {
+  position: relative;
+
+  isolation: isolate;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(255, 255, 255, 0.88);
+
+  border-radius: var(--id-living-radius, 24px);
+
+  background: rgba(255, 255, 255, 0.72);
+
+  color: var(--id-text, #111827);
+
+  backdrop-filter: blur(var(--id-living-blur, 18px));
+
+  -webkit-backdrop-filter: blur(var(--id-living-blur, 18px));
+
+  box-shadow:
+    0 18px 55px rgba(37, 99, 235, 0.1),
+    0 2px 8px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.id-living-glass-dark {
+  border-color: rgba(147, 197, 253, 0.22);
+
+  background: rgba(16, 29, 53, 0.65);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 18px 55px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.id-living-glass-content {
+  position: relative;
+
+  z-index: 2;
+
+  width: 100%;
+}
+
+.id-glass-reflection {
+  position: absolute;
+
+  top: -40%;
+  bottom: -40%;
+  left: 0;
+
+  z-index: 1;
+
+  width: 45%;
+
+  background: linear-gradient(
+    110deg,
+    transparent 15%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 85%
+  );
+
+  pointer-events: none;
+}
+
+.id-glass-pointer-light {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 1;
+
+  pointer-events: none;
+}
+
+/* =========================================================
+   CINEMATIC LAYOUT UTILITIES
+========================================================= */
+
+.id-cinematic-stage {
+  position: relative;
+
+  isolation: isolate;
+
+  overflow: clip;
+}
+
+.id-cinematic-content {
+  position: relative;
+
+  z-index: 1;
+}
+
+.id-cinematic-gradient {
+  background: linear-gradient(145deg, #ffffff 0%, #f4f7fc 45%, #dfebff 100%);
+}
+
+.id-cinematic-blue {
+  background: linear-gradient(145deg, #2563eb, #004ac6);
+
+  color: #ffffff;
+}
+
+.id-cinematic-grid {
+  background-image:
+    linear-gradient(rgba(37, 99, 235, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37, 99, 235, 0.055) 1px, transparent 1px);
+
+  background-size: 40px 40px;
+}
+
+/* =========================================================
+   RESPONSIVE PERFORMANCE
+========================================================= */
+
+@media (max-width: 768px) {
+  .id-living-glass {
+    backdrop-filter: blur(10px);
+
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .id-morphing-shape svg {
+    filter: none;
+  }
+
+  .id-ambient-glow {
+    opacity: 0.05;
+  }
+
+  .id-cinematic-grid {
+    background-size: 28px 28px;
+  }
+}
+
+/* Fallback for unsupported backdrop filters */
+
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .id-living-glass {
+    background: #f4f7fc;
+  }
+
+  .id-living-glass-dark {
+    background: #101d35;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .id-curtain-panel,
+  .id-glass-reflection,
+  .id-glass-pointer-light {
+    display: none !important;
+  }
+
+  .id-curtain-content,
+  .id-floating-content {
+    transform: none !important;
+
+    opacity: 1 !important;
+  }
+
+  .id-ambient-particle,
+  .id-ambient-glow {
+    transform: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .id-ambient-field,
+  .id-glass-reflection,
+  .id-glass-pointer-light {
+    display: none;
+  }
+
+  .id-living-glass,
+  .id-living-glass-dark {
+    background: Canvas;
+
+    color: CanvasText;
+
+    border: 1px solid CanvasText;
+
+    box-shadow: none;
+
+    backdrop-filter: none;
+  }
+}

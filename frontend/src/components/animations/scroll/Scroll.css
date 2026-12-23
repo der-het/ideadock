@@ -1,0 +1,274 @@
+/* =========================================================
+   IDEADOCK — ADVANCED SCROLL SYSTEM
+   Beyond the Interface
+========================================================= */
+
+/* Parallax */
+
+.id-parallax {
+  position: relative;
+
+  min-width: 0;
+}
+
+.id-parallax-content {
+  position: relative;
+
+  width: 100%;
+
+  transform-origin: center;
+}
+
+/* =========================================================
+   CINEMATIC REVEALS
+========================================================= */
+
+.id-scroll-reveal {
+  position: relative;
+
+  min-width: 0;
+}
+
+/* =========================================================
+   PINNED STORYTELLING
+========================================================= */
+
+.id-pinned-section {
+  position: relative;
+
+  width: 100%;
+
+  min-height: var(--id-pin-height, 250svh);
+}
+
+.id-pinned-content {
+  position: sticky;
+
+  top: var(--id-pin-top, 0px);
+
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content: center;
+
+  width: 100%;
+
+  min-height: calc(100svh - var(--id-pin-top, 0px));
+}
+
+.id-pinned-disabled {
+  min-height: auto;
+}
+
+.id-pinned-disabled .id-pinned-content {
+  position: relative;
+
+  top: auto;
+
+  min-height: auto;
+}
+
+/* =========================================================
+   HORIZONTAL SCROLL
+========================================================= */
+
+.id-horizontal-section {
+  position: relative;
+
+  width: 100%;
+
+  min-width: 0;
+}
+
+.id-horizontal-viewport {
+  width: 100%;
+
+  min-width: 0;
+}
+
+.id-horizontal-active .id-horizontal-viewport {
+  position: sticky;
+
+  top: var(--id-horizontal-top, 0px);
+
+  display: flex;
+
+  align-items: center;
+
+  height: calc(100svh - var(--id-horizontal-top, 0px));
+
+  overflow: clip;
+}
+
+.id-horizontal-track {
+  position: relative;
+
+  display: flex;
+
+  flex: 0 0 auto;
+
+  align-items: stretch;
+
+  width: max-content;
+
+  gap: clamp(16px, 3vw, 48px);
+
+  padding: 24px clamp(20px, 5vw, 80px);
+
+  box-sizing: border-box;
+}
+
+.id-horizontal-track > * {
+  flex: 0 0 auto;
+}
+
+.id-horizontal-active .id-horizontal-track {
+  will-change: transform;
+}
+
+/* Native scrolling fallback */
+
+.id-horizontal-native .id-horizontal-viewport {
+  position: relative;
+
+  overflow-x: auto;
+
+  overscroll-behavior-x: contain;
+
+  scroll-snap-type: x proximity;
+
+  scrollbar-width: thin;
+
+  scrollbar-color: #93c5fd transparent;
+
+  -webkit-overflow-scrolling: touch;
+}
+
+.id-horizontal-native .id-horizontal-track > * {
+  scroll-snap-align: center;
+}
+
+.id-horizontal-native .id-horizontal-track {
+  transform: none !important;
+}
+
+/* =========================================================
+   SCROLL-LINKED TRANSFORMATIONS
+========================================================= */
+
+.id-scroll-transform {
+  position: relative;
+
+  min-width: 0;
+
+  perspective: 1200px;
+}
+
+.id-scroll-transform-content {
+  position: relative;
+
+  width: 100%;
+
+  transform-style: preserve-3d;
+
+  transform-origin: center;
+}
+
+/* =========================================================
+   OPTIONAL SCROLL UTILITIES
+========================================================= */
+
+.id-scroll-stage {
+  position: relative;
+
+  min-height: 100svh;
+}
+
+.id-scroll-center {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+}
+
+.id-scroll-clip {
+  overflow: clip;
+}
+
+.id-scroll-depth {
+  perspective: 1400px;
+
+  transform-style: preserve-3d;
+}
+
+/* =========================================================
+   RESPONSIVE DESIGN
+========================================================= */
+
+@media (max-width: 899px) {
+  .id-horizontal-track {
+    gap: 16px;
+
+    padding: 16px 20px;
+  }
+
+  .id-scroll-stage {
+    min-height: auto;
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .id-parallax-content,
+  .id-scroll-transform-content,
+  .id-horizontal-track {
+    transform: none !important;
+
+    will-change: auto;
+  }
+
+  .id-scroll-reveal {
+    opacity: 1 !important;
+
+    transform: none !important;
+
+    filter: none !important;
+
+    clip-path: none !important;
+  }
+
+  .id-pinned-section {
+    min-height: auto !important;
+  }
+
+  .id-pinned-content {
+    position: relative;
+
+    top: auto;
+
+    min-height: auto;
+  }
+
+  .id-horizontal-section {
+    height: auto !important;
+  }
+
+  .id-horizontal-viewport {
+    position: relative !important;
+
+    top: auto !important;
+
+    height: auto !important;
+
+    overflow-x: auto !important;
+  }
+
+  .id-scroll-transform-content {
+    opacity: 1 !important;
+  }
+}

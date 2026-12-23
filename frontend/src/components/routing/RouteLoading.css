@@ -1,0 +1,436 @@
+﻿/* =====================================================
+   IDEADOCK - ROUTE LOADING AND ERROR RECOVERY
+   Batch 24.9.2
+===================================================== */
+
+.id-route-loading,
+.id-route-error {
+  --route-blue: #2563eb;
+  --route-deep: #004ac6;
+  --route-ice: #f4f7fc;
+  --route-glass: #dfebff;
+  --route-midnight: #101d35;
+  --route-muted: #64748b;
+
+  position: relative;
+
+  display: grid;
+
+  place-items: center;
+
+  min-height: 65vh;
+  min-height: 65svh;
+
+  width: 100%;
+
+  padding: 40px 20px;
+
+  background: #ffffff;
+
+  color: var(--route-midnight);
+
+  font-family:
+    "Plus Jakarta Sans",
+    Arial,
+    sans-serif;
+}
+
+.id-route-loading *,
+.id-route-error * {
+  box-sizing: border-box;
+}
+
+.id-route-sr-only {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  padding: 0;
+  margin: -1px;
+
+  overflow: hidden;
+
+  clip: rect(0, 0, 0, 0);
+
+  white-space: nowrap;
+
+  border: 0;
+}
+
+/* LOADING CONTENT */
+
+.id-route-loading-content {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 14px;
+
+  width: min(100%, 320px);
+
+  text-align: center;
+
+  animation:
+    id-route-appear
+    240ms ease-out both;
+}
+
+.id-route-loading-symbol {
+  position: relative;
+
+  width: 100px;
+  height: 100px;
+
+  margin-bottom: 14px;
+}
+
+.id-route-loading-ring {
+  position: absolute;
+
+  inset: 0;
+
+  border: 1px solid
+    rgba(37, 99, 235, 0.2);
+
+  border-radius: 50%;
+}
+
+.id-route-loading-ring.ring-one {
+  border-top-color: #2563eb;
+
+  animation:
+    id-route-spin
+    1.5s linear infinite;
+}
+
+.id-route-loading-ring.ring-two {
+  inset: 12px;
+
+  border-right-color: #60a5fa;
+
+  animation:
+    id-route-spin
+    1.8s linear infinite reverse;
+}
+
+.id-route-loading-ring.ring-three {
+  inset: 24px;
+
+  border-bottom-color: #004ac6;
+
+  animation:
+    id-route-spin
+    1.3s linear infinite;
+}
+
+.id-route-loading-core {
+  position: absolute;
+
+  inset: 39px;
+
+  border-radius: 7px;
+
+  background:
+    linear-gradient(
+      145deg,
+      #93c5fd,
+      #2563eb
+    );
+
+  transform: rotate(45deg);
+
+  animation:
+    id-route-core
+    1.8s ease-in-out infinite;
+}
+
+.id-route-loading-brand {
+  color: var(--route-blue);
+
+  font-size: 30px;
+  font-weight: 800;
+
+  letter-spacing: -0.065em;
+}
+
+.id-route-loading-brand > span {
+  color: #93c5fd;
+}
+
+.id-route-loading-label {
+  color: var(--route-muted);
+
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.id-route-loading-track {
+  position: relative;
+
+  width: 140px;
+  height: 3px;
+
+  margin-top: 12px;
+
+  overflow: hidden;
+
+  border-radius: 100px;
+
+  background: var(--route-glass);
+}
+
+.id-route-loading-track > span {
+  position: absolute;
+
+  top: 0;
+  bottom: 0;
+  left: 0;
+
+  width: 40%;
+
+  border-radius: inherit;
+
+  background: var(--route-blue);
+
+  animation:
+    id-route-progress
+    1.4s ease-in-out infinite;
+}
+
+/* ERROR RECOVERY */
+
+.id-route-error-content {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  width: min(100%, 540px);
+
+  padding: clamp(24px, 5vw, 48px);
+
+  border: 1px solid #dbe5f3;
+  border-radius: 24px;
+
+  background: var(--route-ice);
+
+  text-align: center;
+}
+
+.id-route-error-icon {
+  display: grid;
+
+  place-items: center;
+
+  width: 76px;
+  height: 76px;
+
+  margin-bottom: 24px;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 22px;
+
+  background: var(--route-glass);
+
+  color: var(--route-blue);
+}
+
+.id-route-error-eyebrow {
+  color: var(--route-blue);
+
+  font-size: 10px;
+  font-weight: 800;
+
+  letter-spacing: 0.12em;
+}
+
+.id-route-error-content h1 {
+  margin: 16px 0;
+
+  font-size: clamp(24px, 4vw, 38px);
+  font-weight: 800;
+
+  line-height: 1.15;
+
+  letter-spacing: -0.05em;
+}
+
+.id-route-error-content p {
+  margin: 0;
+
+  color: var(--route-muted);
+
+  font-size: 14px;
+
+  line-height: 1.8;
+}
+
+.id-route-error-actions {
+  display: flex;
+
+  justify-content: center;
+
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  margin-top: 28px;
+}
+
+.id-route-error-primary,
+.id-route-error-secondary {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  min-height: 46px;
+
+  padding: 12px 20px;
+
+  border: 1px solid var(--route-blue);
+  border-radius: 100px;
+
+  font: inherit;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  text-decoration: none;
+
+  transition:
+    background 180ms ease,
+    color 180ms ease;
+}
+
+.id-route-error-primary {
+  background: var(--route-blue);
+  color: #ffffff;
+}
+
+.id-route-error-primary:hover {
+  background: var(--route-deep);
+  color: #ffffff;
+}
+
+.id-route-error-secondary {
+  background: #ffffff;
+  color: var(--route-blue);
+}
+
+.id-route-error-secondary:hover {
+  background: var(--route-glass);
+}
+
+.id-route-error-primary:focus-visible,
+.id-route-error-secondary:focus-visible {
+  outline: 3px solid var(--route-blue);
+
+  outline-offset: 4px;
+}
+
+/* ANIMATIONS */
+
+@keyframes id-route-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes id-route-core {
+  0%,
+  100% {
+    transform:
+      rotate(45deg)
+      scale(0.85);
+  }
+
+  50% {
+    transform:
+      rotate(45deg)
+      scale(1.15);
+  }
+}
+
+@keyframes id-route-progress {
+  0% {
+    transform: translateX(-110%);
+  }
+
+  100% {
+    transform: translateX(360%);
+  }
+}
+
+@keyframes id-route-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+  .id-route-error-actions {
+    width: 100%;
+
+    flex-direction: column;
+  }
+
+  .id-route-error-primary,
+  .id-route-error-secondary {
+    width: 100%;
+  }
+
+  .id-route-loading-brand {
+    font-size: 26px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .id-route-loading *,
+  .id-route-error * {
+    animation: none !important;
+
+    transition: none !important;
+  }
+
+  .id-route-loading-track > span {
+    width: 100%;
+  }
+}
+
+/* FORCED COLORS */
+
+@media (forced-colors: active) {
+  .id-route-loading-ring {
+    border-color: CanvasText;
+  }
+
+  .id-route-loading-core {
+    background: CanvasText;
+  }
+
+  .id-route-error-primary,
+  .id-route-error-secondary {
+    border: 1px solid ButtonText;
+
+    background: ButtonFace;
+    color: ButtonText;
+  }
+}

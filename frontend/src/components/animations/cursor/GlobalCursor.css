@@ -1,0 +1,154 @@
+/* =========================================================
+   IDEADOCK — AERO 24
+   Global Cursor Styling
+========================================================= */
+
+.id-aero-cursor-canvas {
+  position: fixed;
+
+  top: 0;
+  left: 0;
+
+  width: 100vw;
+  height: 100vh;
+
+  display: block;
+
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  pointer-events: none !important;
+
+  user-select: none;
+  -webkit-user-select: none;
+
+  z-index: 2147483646;
+}
+
+/* Hide native cursor only while AERO is active. */
+
+html.id-aero-cursor-active,
+html.id-aero-cursor-active body,
+html.id-aero-cursor-active body *,
+html.id-aero-cursor-active body *::before,
+html.id-aero-cursor-active body *::after {
+  cursor: none !important;
+}
+
+/* Native interaction fallbacks. */
+
+html.id-aero-cursor-active input,
+html.id-aero-cursor-active textarea,
+html.id-aero-cursor-active [contenteditable="true"],
+html.id-aero-cursor-active [role="textbox"] {
+  cursor: text !important;
+}
+
+html.id-aero-cursor-active input[type="checkbox"],
+html.id-aero-cursor-active input[type="radio"],
+html.id-aero-cursor-active input[type="button"],
+html.id-aero-cursor-active input[type="submit"],
+html.id-aero-cursor-active input[type="file"],
+html.id-aero-cursor-active select {
+  cursor: pointer !important;
+}
+
+html.id-aero-cursor-active :disabled,
+html.id-aero-cursor-active [aria-disabled="true"] {
+  cursor: not-allowed !important;
+}
+
+html.id-aero-cursor-active [data-native-cursor],
+html.id-aero-cursor-active [data-native-cursor] * {
+  cursor: revert !important;
+}
+
+/* =========================================================
+   NATIVE MODAL DIALOG SUPPORT
+   Native dialogs appear above the custom cursor canvas.
+========================================================= */
+
+html:has(dialog:modal) .id-aero-cursor-canvas {
+  visibility: hidden !important;
+}
+
+html.id-aero-cursor-active:has(dialog:modal),
+html.id-aero-cursor-active:has(dialog:modal) body,
+html.id-aero-cursor-active:has(dialog:modal) body *,
+html.id-aero-cursor-active:has(dialog:modal) body *::before,
+html.id-aero-cursor-active:has(dialog:modal) body *::after {
+  cursor: auto !important;
+}
+
+html.id-aero-cursor-active dialog:modal::backdrop {
+  cursor: default !important;
+}
+
+html.id-aero-cursor-active dialog:modal button,
+html.id-aero-cursor-active dialog:modal button *,
+html.id-aero-cursor-active dialog:modal a[href],
+html.id-aero-cursor-active dialog:modal a[href] *,
+html.id-aero-cursor-active dialog:modal label,
+html.id-aero-cursor-active dialog:modal select,
+html.id-aero-cursor-active dialog:modal input[type="radio"],
+html.id-aero-cursor-active dialog:modal input[type="checkbox"],
+html.id-aero-cursor-active dialog:modal input[type="button"],
+html.id-aero-cursor-active dialog:modal input[type="submit"],
+html.id-aero-cursor-active dialog:modal [role="button"] {
+  cursor: pointer !important;
+}
+
+html.id-aero-cursor-active
+  dialog:modal
+  input:not(
+    [type="radio"],
+    [type="checkbox"],
+    [type="button"],
+    [type="submit"],
+    [type="file"],
+    [type="range"],
+    [type="color"]
+  ),
+html.id-aero-cursor-active dialog:modal textarea,
+html.id-aero-cursor-active dialog:modal [contenteditable="true"],
+html.id-aero-cursor-active dialog:modal [role="textbox"] {
+  cursor: text !important;
+}
+
+html.id-aero-cursor-active dialog:modal :disabled,
+html.id-aero-cursor-active dialog:modal :disabled *,
+html.id-aero-cursor-active dialog:modal [aria-disabled="true"],
+html.id-aero-cursor-active dialog:modal [aria-disabled="true"] * {
+  cursor: not-allowed !important;
+}
+
+/* Accessibility and touch-device protection. */
+
+@media (prefers-reduced-motion: reduce),
+  (pointer: coarse),
+  (hover: none),
+  (forced-colors: active) {
+  .id-aero-cursor-canvas {
+    display: none !important;
+  }
+
+  html.id-aero-cursor-active,
+  html.id-aero-cursor-active body,
+  html.id-aero-cursor-active body *,
+  html.id-aero-cursor-active body *::before,
+  html.id-aero-cursor-active body *::after {
+    cursor: revert !important;
+  }
+}
+
+/* Never include the cursor in printed documents. */
+
+@media print {
+  .id-aero-cursor-canvas {
+    display: none !important;
+  }
+}

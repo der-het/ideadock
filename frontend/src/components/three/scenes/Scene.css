@@ -1,0 +1,312 @@
+/* =========================================================
+   IDEADOCK — WEBGL SCENE FOUNDATION
+   Beyond the Interface
+========================================================= */
+
+.id-scene-root {
+  position: relative;
+
+  isolation: isolate;
+
+  width: 100%;
+
+  height: var(--id-scene-height, clamp(340px, 65vh, 760px));
+
+  min-width: 0;
+
+  overflow: hidden;
+}
+
+.id-scene-light {
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    #ffffff 0%,
+    #f4f7fc 55%,
+    #dfebff 100%
+  );
+
+  color: #101d35;
+}
+
+.id-scene-dark {
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    #233d65 0%,
+    #101d35 60%,
+    #0d1729 100%
+  );
+
+  color: #ffffff;
+}
+
+/* =========================================================
+   WEBGL CANVAS
+========================================================= */
+
+.id-webgl-canvas {
+  position: relative !important;
+
+  width: 100% !important;
+
+  height: 100% !important;
+
+  outline: none;
+}
+
+.id-webgl-canvas canvas {
+  display: block;
+
+  width: 100%;
+
+  height: 100%;
+
+  outline: none;
+}
+
+/* =========================================================
+   STATIC FALLBACK
+========================================================= */
+
+.id-scene-fallback {
+  position: absolute;
+
+  inset: 0;
+
+  display: grid;
+
+  place-items: center;
+
+  overflow: hidden;
+
+  color: #64748b;
+}
+
+.id-scene-fallback-dark {
+  color: #bfdbfe;
+}
+
+.id-scene-fallback-art {
+  display: block;
+
+  width: min(75%, 480px);
+
+  max-height: 85%;
+
+  filter: drop-shadow(0 20px 25px rgba(37, 99, 235, 0.12));
+}
+
+.id-scene-poster {
+  display: block;
+
+  width: 100%;
+
+  height: 100%;
+
+  object-fit: contain;
+
+  user-select: none;
+}
+
+/* =========================================================
+   LOADING PRESENTATION
+========================================================= */
+
+.id-scene-loading {
+  position: absolute;
+
+  right: 20px;
+
+  bottom: 24px;
+
+  left: 20px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  gap: 12px;
+
+  font-size: 10px;
+
+  font-weight: 600;
+
+  letter-spacing: 0.14em;
+
+  text-transform: uppercase;
+
+  pointer-events: none;
+}
+
+.id-scene-loading-track {
+  position: relative;
+
+  width: 110px;
+
+  height: 2px;
+
+  overflow: hidden;
+
+  border-radius: 10px;
+
+  background: rgba(147, 197, 253, 0.3);
+}
+
+.id-scene-loading-track::after {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+
+  left: 0;
+
+  width: 40%;
+
+  height: 100%;
+
+  border-radius: inherit;
+
+  background: #2563eb;
+
+  animation: id-scene-loading 1.4s ease-in-out infinite;
+}
+
+@keyframes id-scene-loading {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(350%);
+  }
+}
+
+/* =========================================================
+   SCENE LAYOUT UTILITIES
+========================================================= */
+
+.id-scene-rounded {
+  border-radius: 28px;
+}
+
+.id-scene-transparent {
+  background: transparent;
+}
+
+.id-scene-fullscreen {
+  height: 100svh;
+}
+
+.id-scene-overlay {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 2;
+
+  pointer-events: none;
+}
+
+.id-scene-overlay-interactive {
+  pointer-events: auto;
+}
+
+.id-scene-caption {
+  position: absolute;
+
+  bottom: 24px;
+
+  left: 24px;
+
+  z-index: 2;
+
+  font-size: 11px;
+
+  font-weight: 600;
+
+  letter-spacing: 0.12em;
+
+  text-transform: uppercase;
+
+  pointer-events: none;
+}
+
+/* =========================================================
+   RESPONSIVE DESIGN
+========================================================= */
+
+@media (max-width: 768px) {
+  .id-scene-root {
+    max-height: 650px;
+  }
+
+  .id-scene-rounded {
+    border-radius: 18px;
+  }
+
+  .id-scene-fallback-art {
+    width: 85%;
+
+    filter: none;
+  }
+
+  .id-scene-caption {
+    bottom: 16px;
+
+    left: 16px;
+
+    font-size: 9px;
+  }
+
+  .id-scene-loading {
+    bottom: 16px;
+
+    font-size: 9px;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .id-scene-loading-track::after {
+    animation: none;
+
+    width: 100%;
+
+    opacity: 0.6;
+  }
+}
+
+@media (forced-colors: active) {
+  .id-scene-root {
+    border: 1px solid CanvasText;
+
+    background: Canvas;
+
+    color: CanvasText;
+  }
+
+  .id-scene-loading-track {
+    background: GrayText;
+  }
+
+  .id-scene-loading-track::after {
+    background: Highlight;
+  }
+}
+
+@media print {
+  .id-scene-root {
+    max-height: 350px;
+
+    break-inside: avoid;
+  }
+
+  .id-scene-loading {
+    display: none;
+  }
+}

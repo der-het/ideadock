@@ -1,0 +1,164 @@
+/* =========================================================
+   IDEADOCK — BEYOND THE INTERFACE
+   Global Animation Design Foundation
+========================================================= */
+
+:root {
+  /* Brand surfaces */
+
+  --id-white: #ffffff;
+  --id-ice: #f4f7fc;
+  --id-glass: #dfebff;
+
+  --id-blue: #2563eb;
+  --id-blue-deep: #004ac6;
+  --id-blue-light: #93c5fd;
+
+  --id-midnight: #101d35;
+
+  --id-text: #111827;
+  --id-text-muted: #64748b;
+
+  --id-border: rgba(37, 99, 235, 0.12);
+
+  /* Optical materials */
+
+  --id-glass-surface: rgba(255, 255, 255, 0.72);
+
+  --id-glass-border: rgba(255, 255, 255, 0.85);
+
+  --id-glass-shadow:
+    0 12px 40px rgba(37, 99, 235, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04);
+
+  --id-depth-shadow:
+    0 30px 80px rgba(37, 99, 235, 0.12), 0 8px 24px rgba(15, 23, 42, 0.06);
+
+  /* Animation timing */
+
+  --id-duration-fast: 160ms;
+  --id-duration-normal: 320ms;
+  --id-duration-slow: 650ms;
+  --id-duration-cinematic: 1200ms;
+
+  --id-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --id-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --id-ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Layer management */
+
+  --id-layer-scene: 1;
+  --id-layer-content: 2;
+  --id-layer-floating: 10;
+  --id-layer-cursor: 2147483646;
+}
+
+/* =========================================================
+   PUBLIC EXPERIENCE
+========================================================= */
+
+.id-experience {
+  position: relative;
+  isolation: isolate;
+
+  background: var(--id-white);
+  color: var(--id-text);
+}
+
+.id-experience *,
+.id-experience *::before,
+.id-experience *::after {
+  box-sizing: border-box;
+}
+
+.id-experience ::selection {
+  color: var(--id-blue-deep);
+  background: var(--id-glass);
+}
+
+/* =========================================================
+   GLASS MATERIAL
+========================================================= */
+
+.id-glass {
+  background: var(--id-glass-surface);
+
+  border: 1px solid var(--id-glass-border);
+
+  box-shadow: var(--id-glass-shadow);
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* =========================================================
+   ANIMATION UTILITIES
+========================================================= */
+
+.id-perspective {
+  perspective: 1200px;
+}
+
+.id-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.id-mask {
+  overflow: hidden;
+}
+
+.id-visual-layer {
+  pointer-events: none;
+  user-select: none;
+}
+
+.id-gradient-text {
+  color: var(--id-blue);
+
+  background: linear-gradient(120deg, #004ac6 0%, #2563eb 45%, #60a5fa 100%);
+
+  background-clip: text;
+  -webkit-background-clip: text;
+
+  -webkit-text-fill-color: transparent;
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+.id-experience :focus-visible {
+  outline: 2px solid var(--id-blue);
+  outline-offset: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .id-experience,
+  .id-experience *,
+  .id-experience *::before,
+  .id-experience *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+
+    transition-duration: 0.01ms !important;
+
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =========================================================
+   HIGH CONTRAST FALLBACK
+========================================================= */
+
+@media (forced-colors: active) {
+  .id-gradient-text {
+    background: none;
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+  }
+
+  .id-glass {
+    background: Canvas;
+    border: 1px solid CanvasText;
+    backdrop-filter: none;
+  }
+}

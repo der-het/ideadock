@@ -1,0 +1,2012 @@
+/* =========================================================
+   IDEADOCK — BEYOND THE INTERFACE
+   ABOUT / PHILOSOPHY / ENGINEERING / TECHNOLOGY
+========================================================= */
+
+.id-about-engineering-experience {
+  --engineering-white: #ffffff;
+  --engineering-ice: #f4f7fc;
+  --engineering-glass: #dfebff;
+  --engineering-blue: #2563eb;
+  --engineering-deep: #004ac6;
+  --engineering-midnight: #101d35;
+  --engineering-muted: #64748b;
+
+  --engineering-gutter: clamp(20px, 5vw, 80px);
+
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  min-width: 0;
+
+  color: var(--engineering-midnight);
+  background: var(--engineering-white);
+}
+
+.id-about-engineering-experience *,
+.id-about-engineering-experience *::before,
+.id-about-engineering-experience *::after {
+  box-sizing: border-box;
+}
+
+.id-engineering-section {
+  position: relative;
+  isolation: isolate;
+
+  padding: clamp(45px, 8vw, 120px) var(--engineering-gutter);
+
+  min-width: 0;
+
+  overflow: clip;
+
+  scroll-margin-top: 90px;
+}
+
+.id-engineering-container {
+  position: relative;
+  z-index: 2;
+
+  width: 100%;
+  min-width: 0;
+  max-width: 1800px;
+
+  margin-inline: auto;
+}
+
+.id-engineering-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  color: #64748b;
+
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+}
+
+.id-engineering-topline > span:last-child {
+  text-align: right;
+}
+
+.id-engineering-header {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.5fr)
+    minmax(0, 0.5fr);
+
+  align-items: end;
+
+  gap: clamp(20px, 4vw, 60px);
+
+  margin: clamp(45px, 7vw, 100px) 0 clamp(35px, 5vw, 70px);
+}
+
+.id-engineering-header > * {
+  min-width: 0;
+}
+
+.id-engineering-eyebrow {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  margin-bottom: 25px;
+
+  color: #004ac6;
+
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+}
+
+.id-engineering-eyebrow > span {
+  flex-shrink: 0;
+
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+
+  background: #2563eb;
+
+  box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.1);
+}
+
+.id-engineering-header h2 {
+  margin: 0;
+
+  color: #004ac6;
+
+  font-size: clamp(40px, 6.2vw, 108px);
+
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.07em;
+}
+
+.id-engineering-header .id-kinetic-outline {
+  color: transparent;
+
+  -webkit-text-stroke: 1.5px #004ac6;
+}
+
+.id-engineering-header p {
+  max-width: 420px;
+
+  margin: 0;
+
+  color: #475569;
+
+  font-size: clamp(15px, 1.5vw, 20px);
+
+  line-height: 1.8;
+}
+
+.id-engineering-sr-only {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  padding: 0;
+  margin: -1px;
+
+  overflow: hidden;
+
+  clip: rect(0, 0, 0, 0);
+
+  white-space: nowrap;
+
+  border: 0;
+}
+
+/* =========================================================
+   PHILOSOPHY
+========================================================= */
+
+.id-philosophy-section {
+  background:
+    radial-gradient(ellipse at 100% 50%, #edf4ff, transparent 65%), #ffffff;
+}
+
+.id-philosophy-layout {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 0.85fr)
+    minmax(0, 1.15fr);
+
+  align-items: stretch;
+
+  gap: clamp(20px, 4vw, 60px);
+}
+
+.id-philosophy-layout > * {
+  min-width: 0;
+}
+
+.id-philosophy-options {
+  display: flex;
+  flex-direction: column;
+
+  justify-content: center;
+
+  gap: 14px;
+}
+
+.id-philosophy-option-surface {
+  border: 1px solid #dbeafe;
+  border-radius: 18px;
+
+  background: #ffffff;
+
+  transition:
+    border-color 250ms ease,
+    box-shadow 250ms ease;
+}
+
+.id-philosophy-option-surface.is-active {
+  border-color: #93c5fd;
+
+  box-shadow: 0 10px 35px rgba(37, 99, 235, 0.08);
+}
+
+.id-philosophy-option {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: clamp(15px, 2vw, 25px);
+
+  border: 0;
+
+  background: transparent;
+  color: #101d35;
+
+  font: inherit;
+  text-align: left;
+}
+
+.id-philosophy-option-icon {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 48px;
+  height: 48px;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 14px;
+
+  background: #dfebff;
+  color: #004ac6;
+
+  transition:
+    background 250ms ease,
+    color 250ms ease;
+}
+
+.id-philosophy-option-surface.is-active .id-philosophy-option-icon {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.id-philosophy-option-copy {
+  flex: 1;
+
+  min-width: 0;
+}
+
+.id-philosophy-option-copy > span {
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: #64748b;
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.id-philosophy-option-copy strong {
+  display: block;
+
+  color: #101d35;
+
+  font-size: clamp(17px, 1.7vw, 24px);
+
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+}
+
+.id-philosophy-option-copy p {
+  margin: 8px 0 0;
+
+  color: #475569;
+
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.id-philosophy-option > svg {
+  flex-shrink: 0;
+
+  color: #64748b;
+
+  transition:
+    color 250ms ease,
+    transform 250ms ease;
+}
+
+.id-philosophy-option:hover > svg {
+  color: #004ac6;
+
+  transform: translate(2px, -2px);
+}
+
+/* =========================================================
+   PHILOSOPHY ARTWORK
+========================================================= */
+
+.id-philosophy-artwork-tilt {
+  width: 100%;
+  height: 100%;
+
+  min-width: 0;
+}
+
+.id-philosophy-artwork {
+  --principle-color: #2563eb;
+
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  height: 100%;
+
+  min-height: 600px;
+
+  overflow: hidden;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 28px;
+
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    #ffffff,
+    #dfebff 55%,
+    #93c5fd
+  );
+}
+
+.id-philosophy-artwork-grid {
+  position: absolute;
+  inset: 0;
+
+  background-image:
+    linear-gradient(rgba(37, 99, 235, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37, 99, 235, 0.08) 1px, transparent 1px);
+
+  background-size: 45px 45px;
+
+  mask-image: radial-gradient(ellipse at center, #000000, transparent 80%);
+
+  pointer-events: none;
+}
+
+.id-philosophy-morph {
+  position: absolute;
+
+  top: 7%;
+  left: 5%;
+
+  width: 90%;
+  height: 75%;
+
+  opacity: 0.85;
+
+  pointer-events: none;
+}
+
+.id-philosophy-orbit {
+  position: absolute;
+
+  top: 42%;
+  left: 50%;
+
+  width: 75%;
+  height: 45%;
+
+  border: 1px solid rgba(37, 99, 235, 0.25);
+
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+.id-philosophy-orbit-one {
+  transform: translate(-50%, -50%) rotate(-35deg);
+}
+
+.id-philosophy-orbit-two {
+  transform: translate(-50%, -50%) rotate(35deg);
+}
+
+.id-philosophy-orbit-three {
+  transform: translate(-50%, -50%) rotate(90deg);
+
+  opacity: 0.6;
+}
+
+.id-philosophy-artwork-topline {
+  position: absolute;
+
+  top: 25px;
+  right: 25px;
+  left: 25px;
+
+  z-index: 3;
+
+  display: flex;
+  justify-content: space-between;
+
+  gap: 15px;
+
+  color: #004ac6;
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.id-philosophy-symbol-position {
+  position: absolute;
+
+  top: 27%;
+  left: 0;
+
+  z-index: 3;
+
+  display: flex;
+  justify-content: center;
+
+  width: 100%;
+
+  pointer-events: none;
+}
+
+.id-philosophy-symbol {
+  display: grid;
+  place-items: center;
+
+  width: clamp(125px, 14vw, 200px);
+  height: clamp(125px, 14vw, 200px);
+
+  border: 1px solid rgba(255, 255, 255, 0.85);
+
+  background: rgba(255, 255, 255, 0.65);
+
+  color: var(--principle-color);
+
+  box-shadow:
+    0 25px 65px rgba(37, 99, 235, 0.2),
+    inset 0 0 30px rgba(255, 255, 255, 0.7);
+}
+
+.id-philosophy-artwork-caption {
+  position: absolute;
+
+  right: 0;
+  bottom: 0;
+  left: 0;
+
+  z-index: 4;
+
+  min-height: 160px;
+
+  padding: clamp(25px, 4vw, 50px);
+
+  background: linear-gradient(transparent, rgba(255, 255, 255, 0.94) 45%);
+}
+
+.id-philosophy-artwork-caption strong {
+  display: block;
+
+  color: #004ac6;
+
+  font-size: clamp(30px, 4vw, 65px);
+
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.06em;
+
+  overflow-wrap: anywhere;
+}
+
+.id-philosophy-artwork-caption p {
+  max-width: 450px;
+
+  margin: 12px 0 0;
+
+  color: #334155;
+
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.id-philosophy-statement {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 25px;
+
+  margin-top: clamp(40px, 7vw, 90px);
+
+  padding-top: 35px;
+
+  border-top: 1px solid #dbeafe;
+}
+
+.id-philosophy-statement svg {
+  flex-shrink: 0;
+
+  color: #2563eb;
+}
+
+.id-philosophy-statement p {
+  max-width: 1000px;
+
+  margin: 0;
+
+  color: #101d35;
+
+  font-size: clamp(28px, 4.5vw, 65px);
+
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+}
+
+.id-philosophy-statement p > span {
+  color: #004ac6;
+}
+
+/* =========================================================
+   ENGINEERING SECTION
+========================================================= */
+
+.id-architecture-section {
+  background:
+    radial-gradient(ellipse at 20% 40%, #29466f, transparent 65%),
+    linear-gradient(145deg, #172b49, #101d35);
+
+  color: #ffffff;
+}
+
+.id-architecture-section .id-engineering-topline {
+  color: #bfdbfe;
+}
+
+.id-architecture-section .id-engineering-eyebrow {
+  color: #93c5fd;
+}
+
+.id-architecture-section .id-engineering-eyebrow > span {
+  background: #93c5fd;
+
+  box-shadow: 0 0 0 5px rgba(147, 197, 253, 0.12);
+}
+
+.id-architecture-section .id-engineering-header h2 {
+  color: #ffffff;
+
+  font-size: clamp(55px, 9vw, 140px);
+}
+
+.id-architecture-section .id-engineering-header .id-kinetic-outline {
+  color: transparent;
+
+  -webkit-text-stroke: 1.5px #bfdbfe;
+}
+
+.id-architecture-section .id-engineering-header p {
+  color: #dbeafe;
+}
+
+.id-architecture-layout {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.35fr)
+    minmax(0, 0.65fr);
+
+  align-items: center;
+
+  gap: clamp(20px, 3vw, 45px);
+}
+
+.id-architecture-layout > * {
+  min-width: 0;
+}
+
+/* =========================================================
+   SPATIAL ARCHITECTURE
+========================================================= */
+
+.id-architecture-artwork {
+  position: relative;
+  isolation: isolate;
+
+  min-height: 700px;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(147, 197, 253, 0.25);
+
+  border-radius: 28px;
+
+  background: radial-gradient(ellipse at center, #29466f, #142540 75%);
+
+  perspective: 1200px;
+}
+
+.id-architecture-background-grid {
+  position: absolute;
+  inset: 0;
+
+  background-image:
+    linear-gradient(rgba(147, 197, 253, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(147, 197, 253, 0.07) 1px, transparent 1px);
+
+  background-size: 40px 40px;
+
+  mask-image: radial-gradient(ellipse at center, #000000, transparent 90%);
+
+  pointer-events: none;
+}
+
+.id-architecture-topline,
+.id-architecture-bottomline {
+  position: absolute;
+
+  right: 25px;
+  left: 25px;
+
+  z-index: 5;
+
+  display: flex;
+  justify-content: space-between;
+
+  gap: 15px;
+
+  color: #bfdbfe;
+
+  font-size: 9px;
+  font-weight: 650;
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+
+  pointer-events: none;
+}
+
+.id-architecture-topline {
+  top: 25px;
+}
+
+.id-architecture-bottomline {
+  bottom: 25px;
+}
+
+.id-architecture-topline > span:last-child,
+.id-architecture-bottomline > span:last-child {
+  text-align: right;
+}
+
+.id-architecture-halo {
+  position: absolute;
+
+  top: 12%;
+  left: 10%;
+
+  width: 80%;
+  height: 75%;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    ellipse,
+    rgba(96, 165, 250, 0.17),
+    transparent 70%
+  );
+
+  pointer-events: none;
+}
+
+.id-architecture-spatial {
+  position: relative;
+
+  display: grid;
+  place-items: center;
+
+  min-height: 620px;
+
+  padding: 65px 40px 100px;
+
+  transform-style: preserve-3d;
+}
+
+.id-architecture-connections {
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  opacity: 0.7;
+
+  pointer-events: none;
+}
+
+.id-architecture-stack {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 20px;
+
+  width: min(100%, 470px);
+
+  transform-style: preserve-3d;
+}
+
+.id-architecture-plate {
+  --plate-color: #2563eb;
+
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+
+  gap: 15px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 72px;
+
+  padding: 14px 20px;
+
+  overflow: visible;
+
+  border: 1px solid rgba(191, 219, 254, 0.35);
+
+  border-radius: 12px;
+
+  background:
+    linear-gradient(130deg, rgba(191, 219, 254, 0.2), rgba(37, 99, 235, 0.15)),
+    #243e62;
+
+  color: #ffffff;
+
+  font: inherit;
+  text-align: left;
+
+  box-shadow:
+    0 7px 0 #102039,
+    0 8px 0 rgba(147, 197, 253, 0.25),
+    0 15px 30px rgba(0, 0, 0, 0.15);
+
+  transition:
+    border-color 250ms ease,
+    background 250ms ease,
+    box-shadow 250ms ease;
+}
+
+.id-architecture-plate.is-active {
+  border-color: #bfdbfe;
+
+  background:
+    linear-gradient(130deg, rgba(191, 219, 254, 0.25), rgba(37, 99, 235, 0.35)),
+    #254b85;
+
+  box-shadow:
+    0 7px 0 #142c52,
+    0 8px 0 #93c5fd,
+    0 15px 35px rgba(37, 99, 235, 0.25);
+}
+
+.id-architecture-plate-grid {
+  position: absolute;
+  inset: 0;
+
+  z-index: -1;
+
+  overflow: hidden;
+
+  border-radius: inherit;
+
+  background-image:
+    linear-gradient(rgba(191, 219, 254, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(191, 219, 254, 0.08) 1px, transparent 1px);
+
+  background-size: 16px 16px;
+
+  mask-image: linear-gradient(90deg, transparent, #000000);
+
+  pointer-events: none;
+}
+
+.id-architecture-plate-icon {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 45px;
+  height: 45px;
+
+  border: 1px solid rgba(191, 219, 254, 0.35);
+
+  border-radius: 10px;
+
+  background: rgba(255, 255, 255, 0.08);
+
+  color: #dbeafe;
+}
+
+.id-architecture-plate-label {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+
+  gap: 5px;
+
+  min-width: 0;
+}
+
+.id-architecture-plate-label span {
+  color: #bfdbfe;
+
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+}
+
+.id-architecture-plate-label strong {
+  color: #ffffff;
+
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.id-architecture-plate-circuits {
+  display: flex;
+  align-items: center;
+
+  gap: 5px;
+}
+
+.id-architecture-plate-circuits > span {
+  width: 5px;
+  height: 20px;
+
+  border-radius: 2px;
+
+  background: var(--plate-color);
+
+  box-shadow: 0 0 10px var(--plate-color);
+}
+
+.id-architecture-plate-circuits > span:nth-child(2) {
+  height: 13px;
+
+  opacity: 0.6;
+}
+
+.id-architecture-plate-circuits > span:nth-child(3) {
+  height: 8px;
+
+  opacity: 0.4;
+}
+
+.id-architecture-plate > svg {
+  flex-shrink: 0;
+
+  color: #bfdbfe;
+}
+
+.id-architecture-floating-label {
+  position: absolute;
+
+  right: 30px;
+  bottom: 60px;
+
+  z-index: 3;
+
+  pointer-events: none;
+}
+
+.id-architecture-floating-glass {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 14px 18px;
+
+  border: 1px solid rgba(191, 219, 254, 0.3);
+
+  background: rgba(37, 65, 105, 0.85);
+
+  color: #dbeafe;
+}
+
+.id-architecture-floating-glass > div {
+  display: flex;
+  flex-direction: column;
+
+  gap: 4px;
+}
+
+.id-architecture-floating-glass strong {
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.id-architecture-floating-glass span {
+  color: #bfdbfe;
+
+  font-size: 10px;
+}
+
+/* =========================================================
+   ARCHITECTURE DETAILS
+========================================================= */
+
+.id-architecture-information {
+  display: flex;
+  flex-direction: column;
+
+  gap: 18px;
+}
+
+.id-architecture-details-glass {
+  min-width: 0;
+
+  border: 1px solid rgba(191, 219, 254, 0.2);
+
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.id-architecture-details {
+  min-height: 420px;
+
+  padding: clamp(20px, 3vw, 40px);
+}
+
+.id-architecture-detail-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 15px;
+
+  color: #bfdbfe;
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.id-architecture-detail-topline > div {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 50px;
+  height: 50px;
+
+  border: 1px solid rgba(191, 219, 254, 0.3);
+
+  border-radius: 14px;
+
+  background: rgba(147, 197, 253, 0.12);
+}
+
+.id-architecture-details h3 {
+  margin: 25px 0 15px;
+
+  color: #ffffff;
+
+  font-size: clamp(26px, 3vw, 44px);
+
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+
+.id-architecture-technology-label {
+  display: inline-block;
+
+  padding: 8px 12px;
+
+  border: 1px solid rgba(191, 219, 254, 0.2);
+
+  border-radius: 8px;
+
+  background: rgba(147, 197, 253, 0.08);
+
+  color: #bfdbfe;
+
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.id-architecture-details > p {
+  margin: 22px 0 0;
+
+  color: #dbeafe;
+
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.id-architecture-responsibilities {
+  display: flex;
+  flex-direction: column;
+
+  gap: 10px;
+
+  margin-top: 25px;
+  padding-top: 20px;
+
+  border-top: 1px solid rgba(191, 219, 254, 0.2);
+}
+
+.id-architecture-responsibilities > span {
+  margin-bottom: 5px;
+
+  color: #93c5fd;
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.id-architecture-responsibilities > div {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 11px;
+
+  border: 1px solid rgba(191, 219, 254, 0.15);
+
+  border-radius: 9px;
+
+  background: rgba(255, 255, 255, 0.04);
+
+  color: #dbeafe;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.id-architecture-responsibilities svg {
+  flex-shrink: 0;
+
+  color: #93c5fd;
+}
+
+.id-architecture-disclaimer {
+  margin: 0;
+
+  color: #bfdbfe;
+
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.id-architecture-footer,
+.id-technology-footer {
+  display: flex;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  margin-top: clamp(40px, 6vw, 80px);
+
+  padding-top: 25px;
+
+  border-top: 1px solid rgba(191, 219, 254, 0.2);
+
+  color: #bfdbfe;
+
+  font-size: 9px;
+  font-weight: 650;
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+}
+
+.id-architecture-footer > span:last-child,
+.id-technology-footer > span:last-child {
+  text-align: right;
+}
+
+/* =========================================================
+   TECHNOLOGY
+========================================================= */
+
+.id-technology-section {
+  background:
+    radial-gradient(ellipse at 90% 45%, #dfebff, transparent 65%), #f4f7fc;
+}
+
+.id-technology-grid {
+  display: grid;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: 20px;
+}
+
+.id-technology-card-wrapper,
+.id-technology-card-tilt,
+.id-technology-card,
+.id-technology-editorial-wrapper {
+  height: 100%;
+
+  min-width: 0;
+}
+
+.id-technology-card {
+  overflow: hidden;
+
+  border: 1px solid #dbeafe;
+  border-radius: 24px;
+
+  background: #ffffff;
+
+  transition:
+    border-color 250ms ease,
+    box-shadow 250ms ease;
+}
+
+.id-technology-card.is-selected {
+  border-color: #93c5fd;
+
+  box-shadow: 0 15px 40px rgba(37, 99, 235, 0.1);
+}
+
+.id-technology-card-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  gap: 20px;
+
+  width: 100%;
+  height: 100%;
+
+  min-height: 330px;
+
+  padding: clamp(20px, 2.5vw, 35px);
+
+  border: 0;
+
+  background: transparent;
+  color: #101d35;
+
+  font: inherit;
+  text-align: left;
+}
+
+.id-technology-card-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 15px;
+
+  width: 100%;
+
+  color: #64748b;
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.id-technology-card-topline svg {
+  color: #004ac6;
+
+  transition: transform 250ms ease;
+}
+
+.id-technology-card-button:hover .id-technology-card-topline svg {
+  transform: translate(3px, -3px);
+}
+
+.id-technology-icon-wrapper {
+  margin-block: 10px;
+}
+
+.id-technology-card-icon {
+  display: grid;
+  place-items: center;
+
+  width: 80px;
+  height: 80px;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 22px;
+
+  background: linear-gradient(145deg, #ffffff, #dfebff);
+
+  color: #004ac6;
+
+  box-shadow: 0 10px 25px rgba(37, 99, 235, 0.1);
+}
+
+.id-technology-card-copy h3 {
+  margin: 0;
+
+  color: #101d35;
+
+  font-size: clamp(22px, 2.4vw, 35px);
+
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+
+.id-technology-card-copy p {
+  margin: 12px 0 0;
+
+  color: #475569;
+
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.id-technology-tags {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 7px;
+
+  margin-top: auto;
+}
+
+.id-technology-tags > span {
+  padding: 7px 10px;
+
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+
+  background: #f4f7fc;
+
+  color: #004ac6;
+
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* =========================================================
+   TECHNOLOGY EDITORIAL CARD
+========================================================= */
+
+.id-technology-editorial-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  gap: 18px;
+
+  height: 100%;
+  min-height: 330px;
+
+  padding: clamp(20px, 3vw, 40px);
+
+  overflow: hidden;
+
+  border-radius: 24px;
+
+  background:
+    radial-gradient(ellipse at 100% 0%, #60a5fa, transparent 65%), #004ac6;
+
+  color: #ffffff;
+}
+
+.id-technology-editorial-card svg {
+  margin-bottom: 10px;
+
+  color: #dbeafe;
+}
+
+.id-technology-editorial-card > span {
+  color: #dbeafe;
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.id-technology-editorial-card strong {
+  color: #ffffff;
+
+  font-size: clamp(30px, 3.5vw, 52px);
+
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.06em;
+}
+
+.id-technology-editorial-card p {
+  margin: 0;
+
+  color: #dbeafe;
+
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* =========================================================
+   TECHNOLOGY FOCUS
+========================================================= */
+
+.id-technology-focus {
+  margin-top: 25px;
+
+  padding: clamp(20px, 3vw, 35px);
+
+  border: 1px solid #bfdbfe;
+  border-radius: 22px;
+
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.id-technology-focus-content {
+  display: grid;
+
+  grid-template-columns:
+    auto
+    minmax(0, 1fr)
+    minmax(0, 0.9fr);
+
+  align-items: center;
+
+  gap: 25px;
+}
+
+.id-technology-focus-icon {
+  display: grid;
+  place-items: center;
+
+  width: 65px;
+  height: 65px;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 18px;
+
+  background: #dfebff;
+  color: #004ac6;
+}
+
+.id-technology-focus-copy > span {
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: #64748b;
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.id-technology-focus-copy strong {
+  display: block;
+
+  color: #101d35;
+
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.id-technology-focus-copy p {
+  margin: 8px 0 0;
+
+  color: #475569;
+
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.id-technology-focus-tools {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 8px;
+}
+
+.id-technology-focus-tools > span {
+  padding: 9px 12px;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+
+  background: #dfebff;
+  color: #004ac6;
+
+  font-size: 12px;
+  font-weight: 650;
+}
+
+/* =========================================================
+   TECHNOLOGY MARQUEE
+========================================================= */
+
+.id-technology-marquee {
+  margin: clamp(45px, 7vw, 90px) calc(-1 * var(--engineering-gutter)) 0;
+
+  padding-block: 25px;
+
+  overflow: hidden;
+
+  border-top: 1px solid #bfdbfe;
+  border-bottom: 1px solid #bfdbfe;
+
+  background: #ffffff;
+  color: #004ac6;
+
+  font-size: clamp(35px, 6vw, 90px);
+
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+
+.id-technology-footer {
+  margin-top: 30px;
+
+  border-color: #bfdbfe;
+
+  color: #64748b;
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+.id-about-engineering-experience button:focus-visible {
+  outline: 2px solid #004ac6;
+  outline-offset: 5px;
+}
+
+.id-architecture-section button:focus-visible {
+  outline-color: #bfdbfe;
+}
+
+.id-philosophy-option:focus-visible,
+.id-technology-card-button:focus-visible {
+  outline-offset: -4px;
+}
+
+/* =========================================================
+   LARGE TABLET
+========================================================= */
+
+@media (max-width: 1200px) {
+  .id-engineering-header {
+    grid-template-columns:
+      minmax(0, 1.4fr)
+      minmax(0, 0.6fr);
+  }
+
+  .id-engineering-header h2 {
+    font-size: clamp(40px, 6vw, 85px);
+  }
+
+  .id-philosophy-layout {
+    gap: 25px;
+  }
+
+  .id-philosophy-artwork {
+    min-height: 630px;
+  }
+
+  .id-architecture-layout {
+    grid-template-columns:
+      minmax(0, 1.2fr)
+      minmax(0, 0.8fr);
+  }
+
+  .id-architecture-spatial {
+    padding-inline: 25px;
+  }
+
+  .id-architecture-plate {
+    padding-inline: 14px;
+  }
+
+  .id-technology-grid {
+    gap: 15px;
+  }
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1000px) {
+  .id-engineering-header {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 25px;
+  }
+
+  .id-engineering-header h2 {
+    font-size: clamp(45px, 8vw, 90px);
+  }
+
+  .id-engineering-header p {
+    max-width: 650px;
+  }
+
+  .id-philosophy-layout,
+  .id-architecture-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .id-philosophy-artwork {
+    min-height: 550px;
+  }
+
+  .id-philosophy-options {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .id-philosophy-option-surface {
+    height: 100%;
+  }
+
+  .id-architecture-artwork {
+    min-height: 690px;
+  }
+
+  .id-architecture-details {
+    min-height: 0;
+  }
+
+  .id-technology-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .id-technology-focus-content {
+    grid-template-columns:
+      auto
+      minmax(0, 1fr);
+  }
+
+  .id-technology-focus-tools {
+    grid-column: 1 / -1;
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 768px) {
+  .id-about-engineering-experience {
+    --engineering-gutter: 20px;
+  }
+
+  .id-engineering-section {
+    padding-block: 45px;
+  }
+
+  .id-engineering-topline {
+    font-size: 9px;
+    letter-spacing: 0.07em;
+  }
+
+  .id-engineering-header {
+    margin: 40px 0 30px;
+  }
+
+  .id-engineering-eyebrow {
+    margin-bottom: 20px;
+
+    font-size: 9px;
+    letter-spacing: 0.07em;
+  }
+
+  .id-engineering-header h2 {
+    font-size: clamp(32px, 7.8vw, 60px);
+
+    letter-spacing: -0.06em;
+  }
+
+  .id-architecture-section .id-engineering-header h2 {
+    font-size: clamp(48px, 11vw, 85px);
+  }
+
+  .id-engineering-header .id-kinetic-outline,
+  .id-architecture-section .id-engineering-header .id-kinetic-outline {
+    -webkit-text-stroke-width: 1px;
+  }
+
+  .id-engineering-header p {
+    font-size: 15px;
+  }
+
+  .id-philosophy-options {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 10px;
+  }
+
+  .id-philosophy-option {
+    gap: 12px;
+
+    padding: 16px;
+  }
+
+  .id-philosophy-option-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .id-philosophy-option-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .id-philosophy-option-copy strong {
+    font-size: 19px;
+  }
+
+  .id-philosophy-option-copy p {
+    font-size: 12px;
+  }
+
+  .id-philosophy-artwork {
+    min-height: 440px;
+
+    border-radius: 20px;
+  }
+
+  .id-philosophy-artwork-topline {
+    top: 18px;
+    right: 18px;
+    left: 18px;
+
+    font-size: 8px;
+  }
+
+  .id-philosophy-symbol {
+    width: 130px;
+    height: 130px;
+  }
+
+  .id-philosophy-symbol svg {
+    width: 60px;
+    height: 60px;
+  }
+
+  .id-philosophy-artwork-caption {
+    min-height: 130px;
+
+    padding: 25px 20px;
+  }
+
+  .id-philosophy-artwork-caption strong {
+    font-size: clamp(30px, 8vw, 45px);
+  }
+
+  .id-philosophy-artwork-caption p {
+    font-size: 12px;
+  }
+
+  .id-philosophy-statement {
+    gap: 15px;
+
+    padding-top: 25px;
+  }
+
+  .id-philosophy-statement svg {
+    width: 35px;
+    height: 35px;
+  }
+
+  .id-philosophy-statement p {
+    font-size: clamp(25px, 6vw, 40px);
+  }
+
+  .id-architecture-artwork {
+    min-height: 660px;
+
+    border-radius: 20px;
+  }
+
+  .id-architecture-topline,
+  .id-architecture-bottomline {
+    right: 15px;
+    left: 15px;
+
+    font-size: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  .id-architecture-topline {
+    top: 18px;
+  }
+
+  .id-architecture-bottomline {
+    bottom: 18px;
+  }
+
+  .id-architecture-spatial {
+    min-height: 600px;
+
+    padding: 55px 18px 100px;
+  }
+
+  .id-architecture-stack {
+    gap: 16px;
+  }
+
+  .id-architecture-plate {
+    min-height: 65px;
+
+    gap: 10px;
+
+    padding: 10px 12px;
+  }
+
+  .id-architecture-plate-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .id-architecture-plate-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .id-architecture-plate-label strong {
+    font-size: 15px;
+  }
+
+  .id-architecture-plate-circuits {
+    gap: 3px;
+  }
+
+  .id-architecture-plate-circuits > span {
+    width: 3px;
+  }
+
+  .id-architecture-floating-label {
+    right: 18px;
+    bottom: 65px;
+  }
+
+  .id-architecture-floating-glass {
+    padding: 10px 12px;
+  }
+
+  .id-architecture-details {
+    padding: 22px;
+  }
+
+  .id-architecture-details h3 {
+    font-size: 30px;
+  }
+
+  .id-architecture-footer,
+  .id-technology-footer {
+    font-size: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  .id-technology-grid {
+    gap: 12px;
+  }
+
+  .id-technology-card-button {
+    min-height: 300px;
+
+    gap: 15px;
+
+    padding: 18px;
+  }
+
+  .id-technology-card-icon {
+    width: 60px;
+    height: 60px;
+
+    border-radius: 16px;
+  }
+
+  .id-technology-card-icon svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .id-technology-card-copy h3 {
+    font-size: 22px;
+  }
+
+  .id-technology-card-copy p {
+    font-size: 12px;
+  }
+
+  .id-technology-tags > span {
+    padding: 6px 8px;
+
+    font-size: 10px;
+  }
+
+  .id-technology-editorial-card {
+    min-height: 300px;
+
+    padding: 20px;
+  }
+
+  .id-technology-editorial-card svg {
+    width: 60px;
+    height: 60px;
+  }
+
+  .id-technology-editorial-card strong {
+    font-size: 30px;
+  }
+
+  .id-technology-focus-content {
+    gap: 15px;
+  }
+
+  .id-technology-focus-icon {
+    width: 50px;
+    height: 50px;
+  }
+
+  .id-technology-focus-copy strong {
+    font-size: 20px;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+  .id-about-engineering-experience {
+    --engineering-gutter: 16px;
+  }
+
+  .id-engineering-header h2 {
+    font-size: clamp(28px, 7.5vw, 36px);
+  }
+
+  .id-philosophy-artwork {
+    min-height: 390px;
+  }
+
+  .id-philosophy-option > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .id-architecture-plate-circuits {
+    display: none;
+  }
+
+  .id-architecture-plate-label strong {
+    font-size: 14px;
+  }
+
+  .id-architecture-plate-label span {
+    font-size: 7px;
+  }
+
+  .id-architecture-plate > svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .id-technology-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .id-technology-card-button {
+    min-height: 260px;
+  }
+
+  .id-technology-editorial-card {
+    min-height: 280px;
+  }
+
+  .id-technology-focus {
+    padding: 16px;
+  }
+
+  .id-technology-focus-tools > span {
+    font-size: 11px;
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .id-philosophy-option-surface,
+  .id-philosophy-option-icon,
+  .id-philosophy-option > svg,
+  .id-architecture-plate,
+  .id-technology-card,
+  .id-technology-card-topline svg {
+    transition: none;
+  }
+
+  .id-philosophy-option:hover > svg,
+  .id-technology-card-button:hover .id-technology-card-topline svg {
+    transform: none;
+  }
+
+  .id-architecture-spatial {
+    transform: none !important;
+  }
+}
+
+/* =========================================================
+   FORCED COLORS
+========================================================= */
+
+@media (forced-colors: active) {
+  .id-about-engineering-experience,
+  .id-philosophy-section,
+  .id-architecture-section,
+  .id-technology-section,
+  .id-philosophy-option-surface,
+  .id-architecture-artwork,
+  .id-architecture-details-glass,
+  .id-technology-card,
+  .id-technology-editorial-card,
+  .id-technology-focus {
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .id-about-engineering-experience h2,
+  .id-about-engineering-experience h3,
+  .id-about-engineering-experience p,
+  .id-about-engineering-experience strong,
+  .id-about-engineering-experience span {
+    color: CanvasText;
+  }
+
+  .id-about-engineering-experience .id-kinetic-outline {
+    color: CanvasText;
+
+    -webkit-text-stroke: 0;
+  }
+
+  .id-architecture-plate {
+    border: 1px solid ButtonText;
+
+    background: ButtonFace;
+    color: ButtonText;
+
+    box-shadow: none;
+  }
+
+  .id-architecture-plate.is-active,
+  .id-technology-card.is-selected,
+  .id-philosophy-option-surface.is-active {
+    border: 2px solid Highlight;
+  }
+
+  .id-philosophy-artwork-grid,
+  .id-philosophy-morph,
+  .id-philosophy-orbit,
+  .id-architecture-background-grid,
+  .id-architecture-halo,
+  .id-architecture-connections,
+  .id-architecture-plate-grid {
+    display: none;
+  }
+
+  .id-about-engineering-experience button:focus-visible {
+    outline-color: Highlight;
+  }
+}

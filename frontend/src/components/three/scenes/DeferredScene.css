@@ -1,0 +1,207 @@
+﻿/* =====================================================
+   IDEADOCK - DEFERRED 3D SCENE INFRASTRUCTURE
+   Batch 24.9.3
+===================================================== */
+
+.id-deferred-scene {
+  position: relative;
+
+  isolation: isolate;
+
+  width: 100%;
+  min-width: 0;
+
+  min-height:
+    var(
+      --id-deferred-height,
+      420px
+    );
+
+  background: #f4f7fc;
+}
+
+.id-deferred-scene-dark {
+  background: #101d35;
+}
+
+.id-deferred-scene-placeholder {
+  position: relative;
+
+  display: grid;
+
+  place-items: stretch;
+
+  width: 100%;
+
+  min-height:
+    var(
+      --id-deferred-height,
+      420px
+    );
+}
+
+.id-deferred-scene-placeholder > * {
+  width: 100%;
+
+  min-height:
+    var(
+      --id-deferred-height,
+      420px
+    );
+}
+
+.id-physics-static {
+  position: relative;
+
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content: center;
+
+  min-height: inherit;
+
+  padding: clamp(24px, 5vw, 64px);
+
+  overflow: hidden;
+
+  border: 1px solid #dbe5f3;
+  border-radius: 24px;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 30%,
+      #dfebff,
+      #f4f7fc 70%
+    );
+}
+
+.id-physics-static-header {
+  position: relative;
+
+  z-index: 1;
+
+  margin-bottom: 28px;
+
+  text-align: center;
+}
+
+.id-physics-static-header h3 {
+  margin: 0 0 10px;
+
+  color: #004ac6;
+
+  font-size:
+    clamp(24px, 4vw, 42px);
+
+  font-weight: 800;
+
+  letter-spacing: -0.05em;
+}
+
+.id-physics-static-header p {
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 13px;
+
+  line-height: 1.7;
+}
+
+.id-physics-static-grid {
+  position: relative;
+
+  z-index: 1;
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 14px;
+
+  width: min(100%, 760px);
+
+  margin-inline: auto;
+}
+
+.id-physics-static-card {
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content: center;
+
+  align-items: center;
+
+  gap: 10px;
+
+  min-height: 100px;
+
+  padding: 16px 10px;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 18px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 8px 24px
+    rgba(37, 99, 235, 0.07);
+
+  color: #2563eb;
+
+  text-align: center;
+}
+
+.id-physics-static-card span {
+  color: #101d35;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  overflow-wrap: anywhere;
+}
+
+.id-physics-static-card:last-child {
+  grid-column: 2;
+}
+
+@media (max-width: 600px) {
+  .id-physics-static-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+  }
+
+  .id-physics-static-card {
+    min-height: 84px;
+  }
+
+  .id-physics-static-card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .id-deferred-scene-placeholder *,
+  .id-physics-static * {
+    animation: none !important;
+
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .id-physics-static-card {
+    border: 1px solid CanvasText;
+
+    background: Canvas;
+
+    color: CanvasText;
+
+    box-shadow: none;
+  }
+}
