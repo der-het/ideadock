@@ -247,7 +247,7 @@ const activateCompanyProfile = async (account, adminId, note, reviewedAt) => {
     // an upsert with conditional startup validation.
     company = await Company.create({
       companyType: "independent",
-      startup: null,
+
       owner: account._id,
 
       name: account.companyName,

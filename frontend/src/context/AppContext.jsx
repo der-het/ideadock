@@ -15,6 +15,10 @@ import { disconnectSocket } from "../services/socketService";
 
 const AppContext = createContext(null);
 
+// ========================================
+// USER NORMALIZATION
+// ========================================
+
 const normalizeUser = (user) => {
   if (!user) return null;
 
@@ -33,49 +37,32 @@ const normalizeUser = (user) => {
   };
 };
 
-const getArray = (data, keys = []) => {
-  if (Array.isArray(data)) {
-    return data;
-  }
-
-  for (const key of keys) {
-    if (Array.isArray(data?.[key])) {
-      return data[key];
-    }
-  }
-
-  return [];
-};
-
 const getId = (value) => String(value?._id || value?.id || value || "");
+
+// ========================================
+// APP PROVIDER
+// ========================================
 
 export function AppProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [authError, setAuthError] = useState("");
 
-  const [startups, setStartups] = useState([]);
-  const [joinRequests, setJoinRequests] = useState([]);
-  const [bookmarks, setBookmarks] = useState([]);
-  const [loading, setLoading] = useState(true);
-
   const sessionVersion = useRef(0);
-  const startupVersion = useRef(0);
-  const requestVersion = useRef(0);
-
   const userRef = useRef(null);
 
   const currentUserId = getId(currentUser);
 
+  // ========================================
+  // CLEAR SESSION
+  // ========================================
+
   const clearUserState = useCallback(() => {
     sessionVersion.current += 1;
-    requestVersion.current += 1;
 
     userRef.current = null;
 
     setCurrentUser(null);
-    setJoinRequests([]);
-    setBookmarks([]);
     setAuthLoading(false);
     setAuthError("");
 
@@ -83,28 +70,15 @@ export function AppProvider({ children }) {
     sessionStorage.removeItem("sc_bookmarks");
   }, []);
 
+  // ========================================
+  // STORE USER
+  // ========================================
+
   const storeUser = useCallback((rawUser) => {
     const user = normalizeUser(rawUser);
 
     if (!user) {
       throw new Error("Invalid user information.");
-    }
-
-    const previousId = getId(userRef.current);
-    const nextId = getId(user);
-
-    if (previousId !== nextId) {
-      setJoinRequests([]);
-
-      try {
-        const saved = JSON.parse(
-          localStorage.getItem(`sc_bookmarks_${nextId}`) || "[]",
-        );
-
-        setBookmarks(Array.isArray(saved) ? saved : []);
-      } catch {
-        setBookmarks([]);
-      }
     }
 
     userRef.current = user;
@@ -115,6 +89,10 @@ export function AppProvider({ children }) {
 
     return user;
   }, []);
+
+  // ========================================
+  // REFRESH SESSION
+  // ========================================
 
   const refreshSession = useCallback(
     async (showLoading = false) => {
@@ -148,6 +126,7 @@ export function AppProvider({ children }) {
         const status = error.response?.status;
 
         if (status === 401 || status === 403) {
+          disconnectSocket();
           authService.logout();
           clearUserState();
         } else {
@@ -165,6 +144,10 @@ export function AppProvider({ children }) {
     },
     [clearUserState, storeUser],
   );
+
+  // ========================================
+  // SESSION EVENT LISTENERS
+  // ========================================
 
   useEffect(() => {
     refreshSession(true);
@@ -203,90 +186,21 @@ export function AppProvider({ children }) {
     };
   }, [refreshSession, clearUserState]);
 
-  const fetchStartups = useCallback(async (showLoading = true) => {
-    const version = ++startupVersion.current;
-
-    if (showLoading) {
-      setLoading(true);
-    }
-
-    try {
-      const { data } = await api.get("/startups");
-
-      const records = getArray(data, ["data", "startups"]);
-
-      if (version === startupVersion.current) {
-        setStartups(records);
-      }
-
-      return records;
-    } catch (error) {
-      console.error("Unable to fetch startups:", error.message);
-
-      return [];
-    } finally {
-      if (version === startupVersion.current) {
-        setLoading(false);
-      }
-    }
-  }, []);
-
-  const fetchUserRequests = useCallback(async (userId) => {
-    const user = userRef.current;
-    const id = userId || getId(user);
-    const token = getToken();
-
-    if (!id || !token || user?.role !== "user") {
-      setJoinRequests([]);
-      return [];
-    }
-
-    const version = ++requestVersion.current;
-
-    try {
-      const { data } = await api.get(`/requests/user/${id}`);
-
-      const records = getArray(data, ["data", "joinRequests", "requests"]);
-
-      if (version === requestVersion.current && token === getToken()) {
-        setJoinRequests(records);
-      }
-
-      return records;
-    } catch (error) {
-      console.error("Unable to fetch requests:", error.message);
-
-      return [];
-    }
-  }, []);
-
-  const syncData = useCallback(
-    async (showLoading = false) => {
-      const user = userRef.current;
-
-      const operations = [fetchStartups(showLoading)];
-
-      if (user?.role === "user") {
-        operations.push(fetchUserRequests(getId(user)));
-      }
-
-      return Promise.all(operations);
-    },
-    [fetchStartups, fetchUserRequests],
-  );
+  // ========================================
+  // COMPANY VERIFICATION REFRESH
+  // ========================================
 
   useEffect(() => {
-    if (authLoading) return;
-
-    syncData(true);
+    if (authLoading || !currentUserId || currentUser?.role !== "company") {
+      return;
+    }
 
     const handleRefresh = () => {
-      if (document.visibilityState === "visible") {
-        syncData(false);
-
-        if (userRef.current?.role === "company") {
-          refreshSession(false);
-        }
+      if (
+        document.visibilityState === "visible" &&
+        userRef.current?.role === "company"
+      ) {
+        refreshSession(false);
       }
     };
 
@@ -302,11 +216,12 @@ export function AppProvider({ children }) {
       window.removeEventListener("focus", handleRefresh);
 
       document.removeEventListener("visibilitychange", handleRefresh);
-
-      startupVersion.current += 1;
-      requestVersion.current += 1;
     };
-  }, [authLoading, currentUserId, syncData, refreshSession]);
+  }, [authLoading, currentUserId, currentUser?.role, refreshSession]);
+
+  // ========================================
+  // ESTABLISH AUTHENTICATED SESSION
+  // ========================================
 
   const establishSession = useCallback(
     (data) => {
@@ -317,7 +232,6 @@ export function AppProvider({ children }) {
       disconnectSocket();
 
       sessionVersion.current += 1;
-      requestVersion.current += 1;
 
       setToken(data.token);
 
@@ -336,6 +250,10 @@ export function AppProvider({ children }) {
     [storeUser],
   );
 
+  // ========================================
+  // LOGIN
+  // ========================================
+
   const login = async (email, password) => {
     try {
       const credentials =
@@ -351,6 +269,10 @@ export function AppProvider({ children }) {
       };
     }
   };
+
+  // ========================================
+  // REGISTER
+  // ========================================
 
   const register = async (details) => {
     try {
@@ -377,47 +299,19 @@ export function AppProvider({ children }) {
     }
   };
 
+  // ========================================
+  // LOGOUT
+  // ========================================
+
   const logout = useCallback(() => {
+    disconnectSocket();
     authService.logout();
     clearUserState();
   }, [clearUserState]);
 
-  const submitJoinRequest = async (startupId, roleId, roleTitle, note = "") => {
-    const user = userRef.current;
-
-    if (!user || user.role !== "user" || !getToken()) {
-      return {
-        success: false,
-        message: "An individual account is required.",
-      };
-    }
-
-    try {
-      const payload = {
-        startupId,
-        roleRequested: roleTitle,
-        message: note,
-      };
-
-      if (roleId) {
-        payload.roleId = roleId;
-      }
-
-      const { data } = await api.post("/requests", payload);
-
-      await fetchUserRequests(getId(user));
-
-      return {
-        success: true,
-        data,
-      };
-    } catch (error) {
-      return {
-        success: false,
-        message: getErrorMessage(error, "Unable to submit request."),
-      };
-    }
-  };
+  // ========================================
+  // UPDATE PROFILE
+  // ========================================
 
   const updateProfile = async (details) => {
     try {
@@ -462,6 +356,13 @@ export function AppProvider({ children }) {
         };
       }
 
+      if (data?.success === false) {
+        return {
+          success: false,
+          message: data.message || "Unable to update profile.",
+        };
+      }
+
       const user = storeUser({
         ...userRef.current,
         ...(data.user || data.data || data),
@@ -479,12 +380,23 @@ export function AppProvider({ children }) {
     }
   };
 
+  // ========================================
+  // CHANGE PASSWORD
+  // ========================================
+
   const changePassword = async (currentPassword, newPassword) => {
     try {
       const data = await authService.changePassword(
         currentPassword,
         newPassword,
       );
+
+      if (data?.success === false) {
+        return {
+          success: false,
+          message: data.message || "Unable to change password.",
+        };
+      }
 
       return {
         success: true,
@@ -498,31 +410,9 @@ export function AppProvider({ children }) {
     }
   };
 
-  const toggleBookmark = (startupId) => {
-    const id = getId(startupId);
-    const userId = getId(userRef.current);
-
-    if (!userId || !id) return;
-
-    setBookmarks((previous) => {
-      const exists = previous.some((item) => getId(item) === id);
-
-      return exists
-        ? previous.filter((item) => getId(item) !== id)
-        : [...previous, id];
-    });
-  };
-
-  useEffect(() => {
-    if (!currentUserId) return;
-
-    localStorage.setItem(
-      `sc_bookmarks_${currentUserId}`,
-      JSON.stringify(bookmarks),
-    );
-
-    sessionStorage.setItem("sc_bookmarks", JSON.stringify(bookmarks));
-  }, [bookmarks, currentUserId]);
+  // ========================================
+  // CONTEXT VALUES
+  // ========================================
 
   const value = {
     currentUser,
@@ -532,19 +422,19 @@ export function AppProvider({ children }) {
     authLoading,
     authError,
 
+    loading: authLoading,
+
     isAuthenticated: Boolean(currentUser),
+
     isAdmin: currentUser?.role === "admin",
+
     isCompany: currentUser?.role === "company",
+
     isIndividual: currentUser?.role === "user",
 
     isVerifiedCompany:
       currentUser?.role === "company" &&
       currentUser?.verificationStatus === "approved",
-
-    startups,
-    joinRequests,
-    bookmarks,
-    loading,
 
     login,
     register,
@@ -553,18 +443,14 @@ export function AppProvider({ children }) {
 
     updateProfile,
     changePassword,
-
-    toggleBookmark,
-    submitJoinRequest,
-
-    fetchStartups,
-    fetchUserRequests,
-    syncData,
-    setJoinRequests,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
+
+// ========================================
+// CUSTOM HOOK
+// ========================================
 
 export function useApp() {
   const context = useContext(AppContext);

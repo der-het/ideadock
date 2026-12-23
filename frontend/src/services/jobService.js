@@ -15,11 +15,7 @@ const extractArray = (data, keys) => {
 };
 
 export const getJobCompanyName = (job) =>
-  job?.company?.name ||
-  job?.companyName ||
-  job?.startup?.startupName ||
-  job?.startup?.name ||
-  "Company";
+  job?.company?.name || job?.companyName || "Company";
 
 export const getJobs = async (filters = {}) => {
   const { data } = await api.get("/jobs", {

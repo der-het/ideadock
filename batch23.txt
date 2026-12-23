@@ -1,0 +1,3104 @@
+
+========================================
+FILE: backend/src/controllers/workspaceController.js
+========================================
+
+const mongoose = require("mongoose");
+
+const Workspace = require("../models/Workspace");
+const WorkspaceMember = require("../models/WorkspaceMember");
+const Company = require("../models/Company");
+const JobPosting = require("../models/JobPosting");
+const JobApplication = require("../models/JobApplication");
+const User = require("../models/User");
+
+const {
+  sameId,
+  accessError,
+  assertCompanyActive,
+  assertWorkspaceCompany,
+} = require("../services/workspaceAccessService");
+
+const { assertRecruitmentActive } = require("../services/recruitmentService");
+
+// Single-process workspace operation locks.
+const workspaceLocks = new Set();
+
+const withWorkspaceLock = async (id, callback) => {
+  const key = String(id).toLowerCase();
+
+  if (workspaceLocks.has(key)) {
+    throw accessError(
+      "Another workspace operation is in progress. Try again.",
+      409,
+    );
+  }
+
+  workspaceLocks.add(key);
+
+  try {
+    return await callback();
+  } finally {
+    workspaceLocks.delete(key);
+  }
+};
+
+const fail = (res, error, fallback) => {
+  console.error(fallback, error);
+
+  if (error.code === 11000) {
+    return res.status(409).json({
+      success: false,
+      message: "A workspace slot or membership is already occupied",
+    });
+  }
+
+  if (error.name === "ValidationError" || error.name === "CastError") {
+    return res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+
+  return res.status(error.statusCode || 500).json({
+    success: false,
+    message: error.statusCode ? error.message : fallback,
+  });
+};
+
+const populateWorkspace = (query) => {
+  return query
+    .populate("company", "name logo companyType status verificationStatus")
+
+    .populate("owner", "name email avatar companyName")
+    .populate("teamLeader", "name avatar title")
+    .populate("reviewedBy", "name");
+};
+
+const populateMember = (query) => {
+  return query.populate("user", "name email avatar title skills location bio");
+};
+
+const validateId = (id, label = "ID") => {
+  if (!mongoose.isValidObjectId(id)) {
+    throw accessError(`Invalid ${label}`, 400);
+  }
+};
+
+// CHECK APPLICANT ELIGIBILITY
+const getEligibleApplications = async (company, applicationIds) => {
+  const applications = await JobApplication.find({
+    _id: { $in: applicationIds },
+    status: "accepted",
+    workspace: null,
+  });
+
+  if (applications.length !== applicationIds.length) {
+    throw accessError("One or more applications are unavailable", 409);
+  }
+
+  const jobs = await JobPosting.find({
+    _id: {
+      $in: applications.map((application) => application.job),
+    },
+    owner: company.owner,
+  });
+
+  const jobMap = new Map(jobs.map((job) => [String(job._id), job]));
+
+  const applicantIds = new Set();
+
+  for (const application of applications) {
+    const job = jobMap.get(String(application.job));
+
+    if (!job) {
+      throw accessError("Application does not belong to your recruitment", 403);
+    }
+
+    if (
+      company.companyType !== "independent" ||
+      !sameId(job.company, company._id) ||
+      !sameId(application.company, company._id)
+    ) {
+      throw accessError("Application belongs to another company", 403);
+    }
+
+    await assertRecruitmentActive(job);
+
+    const applicantId = String(application.applicant);
+
+    if (
+      sameId(application.applicant, company.owner) ||
+      applicantIds.has(applicantId)
+    ) {
+      throw accessError("Select distinct applicants other than the owner", 400);
+    }
+
+    applicantIds.add(applicantId);
+  }
+
+  const users = await User.countDocuments({
+    _id: { $in: [...applicantIds] },
+    role: "user",
+  });
+
+  if (users !== applicantIds.size) {
+    throw accessError("An applicant account is unavailable", 409);
+  }
+
+  const locked = await WorkspaceMember.exists({
+    user: { $in: [...applicantIds] },
+    membershipLocked: true,
+  });
+
+  if (locked) {
+    throw accessError(
+      "An applicant already belongs to an active workspace",
+      409,
+    );
+  }
+
+  return applications;
+};
+
+// REQUEST WORKSPACE
+const requestWorkspace = async (req, res) => {
+  try {
+    const { companyId, name, description = "", applicationIds } = req.body;
+
+    validateId(companyId, "company ID");
+
+    if (typeof name !== "string" || !name.trim() || name.trim().length > 100) {
+      throw accessError("A valid workspace name is required", 400);
+    }
+
+    if (typeof description !== "string" || description.length > 2000) {
+      throw accessError("Invalid workspace description", 400);
+    }
+
+    if (
+      !Array.isArray(applicationIds) ||
+      applicationIds.length < 1 ||
+      applicationIds.length > 100
+    ) {
+      throw accessError("Select between 1 and 100 accepted applicants", 400);
+    }
+
+    applicationIds.forEach((id) => validateId(id, "application ID"));
+
+    const uniqueIds = [
+      ...new Set(applicationIds.map((id) => String(id).toLowerCase())),
+    ];
+
+    if (uniqueIds.length !== applicationIds.length) {
+      throw accessError("Duplicate applications are not allowed", 400);
+    }
+
+    const workspace = await withWorkspaceLock(
+      `company:${companyId}`,
+      async () => {
+        const company = await Company.findOne({
+          _id: companyId,
+          owner: req.user._id,
+          companyType: "independent",
+        });
+
+        if (!company) {
+          throw accessError("Company not found", 404);
+        }
+
+        await assertCompanyActive(company);
+
+        await getEligibleApplications(company, uniqueIds);
+
+        const occupied = await Workspace.find({
+          company: company._id,
+          occupiesSlot: true,
+        }).select("slot");
+
+        const usedSlots = new Set(occupied.map((item) => item.slot));
+
+        const slot = [1, 2].find((value) => !usedSlots.has(value));
+
+        if (!slot) {
+          throw accessError("Maximum two workspaces allowed", 409);
+        }
+
+        return Workspace.create({
+          company: company._id,
+
+          owner: req.user._id,
+          teamLeader: req.user._id,
+          name: name.trim(),
+          description: description.trim(),
+          slot,
+          requestedApplications: uniqueIds,
+          status: "pending",
+          occupiesSlot: true,
+        });
+      },
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: "Workspace request submitted",
+      workspace,
+    });
+  } catch (error) {
+    return fail(res, error, "Unable to request workspace");
+  }
+};
+
+// MY WORKSPACES
+const getMyWorkspaces = async (req, res) => {
+  try {
+    const companyIds = await Company.distinct("_id", {
+      companyType: "independent",
+    });
+    const memberships = await WorkspaceMember.find({
+      user: req.user._id,
+      status: {
+        $in: ["active", "leave_requested"],
+      },
+    }).select("workspace");
+
+    const workspaces = await populateWorkspace(
+      Workspace.find({
+        company: { $in: companyIds },
+        $or: [
+          { owner: req.user._id },
+          {
+            _id: {
+              $in: memberships.map((membership) => membership.workspace),
+            },
+            status: {
+              $in: ["active", "suspended"],
+            },
+          },
+        ],
+      }).sort({ createdAt: -1 }),
+    );
+
+    return res.json({
+      success: true,
+      workspaces,
+    });
+  } catch (error) {
+    return fail(res, error, "Unable to load workspaces");
+  }
+};
+
+// WORKSPACE DETAILS
+const getWorkspace = async (req, res) => {
+  try {
+    const workspace = await populateWorkspace(
+      Workspace.findById(req.workspace._id),
+    );
+
+    if (!workspace) {
+      throw accessError("Workspace not found", 404);
+    }
+
+    const members = await populateMember(
+      WorkspaceMember.find({
+        workspace: workspace._id,
+        status: {
+          $in: ["active", "leave_requested"],
+        },
+      }).sort({ joinedAt: 1 }),
+    );
+
+    return res.json({
+      success: true,
+      workspace,
+      members,
+      myRole: req.workspaceAccess.myRole,
+    });
+  } catch (error) {
+    return fail(res, error, "Unable to load workspace");
+  }
+};
+
+// ADMIN WORKSPACE LIST
+const getAdminWorkspaces = async (req, res) => {
+  try {
+    const filter = {};
+    const { status } = req.query;
+
+    if (status && status !== "all") {
+      if (
+        !["pending", "active", "rejected", "suspended", "closed"].includes(
+          status,
+        )
+      ) {
+        throw accessError("Invalid workspace status", 400);
+      }
+
+      filter.status = status;
+    }
+
+    const workspaces = await populateWorkspace(
+      Workspace.find(filter).sort({
+        createdAt: -1,
+      }),
+    );
+
+    return res.json({
+      success: true,
+      workspaces,
+    });
+  } catch (error) {
+    return fail(res, error, "Unable to load admin workspaces");
+  }
+};
+
+// CLEAN UP AN INTERRUPTED PENDING APPROVAL
+const cleanupPendingApproval = async (workspaceId) => {
+  const pending = await Workspace.exists({
+    _id: workspaceId,
+    status: "pending",
+  });
+
+  if (!pending) {
+    throw accessError("Workspace is no longer pending", 409);
+  }
+
+  await JobApplication.updateMany(
+    {
+      workspace: workspaceId,
+    },
+    {
+      $set: {
+        workspace: null,
+      },
+    },
+  );
+
+  await WorkspaceMember.deleteMany({
+    workspace: workspaceId,
+  });
+};
+
+// ADMIN APPROVAL OR REJECTION
+const reviewWorkspace = async (req, res) => {
+  try {
+    validateId(req.params.id, "workspace ID");
+
+    const { status, adminNote = "" } = req.body;
+
+    if (!["active", "rejected"].includes(status)) {
+      throw accessError("Invalid workspace decision", 400);
+    }
+
+    if (typeof adminNote !== "string" || adminNote.length > 1000) {
+      throw accessError("Invalid admin note", 400);
+    }
+
+    if (status === "rejected" && !adminNote.trim()) {
+      throw accessError("Rejection reason is required", 400);
+    }
+
+    await withWorkspaceLock(req.params.id, async () => {
+      const workspace = await Workspace.findOne({
+        _id: req.params.id,
+        status: "pending",
+      });
+
+      if (!workspace) {
+        throw accessError("Pending workspace not found", 404);
+      }
+
+      // Recover any incomplete previous approval.
+      await cleanupPendingApproval(workspace._id);
+
+      try {
+        if (status === "active") {
+          const company = await assertWorkspaceCompany(workspace);
+
+          const applications = await getEligibleApplications(
+            company,
+            workspace.requestedApplications,
+          );
+
+          if (!applications.length) {
+            throw accessError("At least one applicant is required", 400);
+          }
+
+          // Create owner membership.
+          await WorkspaceMember.create({
+            workspace: workspace._id,
+            user: workspace.owner,
+            role: "owner",
+            status: "active",
+            membershipLocked: false,
+            joinedAt: new Date(),
+          });
+
+          // Create each membership separately.
+          // Unique membership indexes prevent
+          // a user joining two active workspaces.
+          for (const application of applications) {
+            await WorkspaceMember.create({
+              workspace: workspace._id,
+              user: application.applicant,
+              application: application._id,
+              role: "member",
+              status: "active",
+              membershipLocked: true,
+              joinedAt: new Date(),
+            });
+
+            const reserved = await JobApplication.updateOne(
+              {
+                _id: application._id,
+                status: "accepted",
+                workspace: null,
+              },
+              {
+                $set: {
+                  workspace: workspace._id,
+                },
+              },
+            );
+
+            if (reserved.modifiedCount !== 1) {
+              throw accessError("Applicant availability has changed", 409);
+            }
+          }
+
+          // Recheck company authorization.
+          await assertWorkspaceCompany(workspace);
+        }
+
+        // Publish workspace only after every
+        // required membership has been created.
+        const updated = await Workspace.findOneAndUpdate(
+          {
+            _id: workspace._id,
+            status: "pending",
+            occupiesSlot: true,
+          },
+          {
+            $set: {
+              status,
+              occupiesSlot: status === "active",
+              reviewedBy: req.user._id,
+              reviewedAt: new Date(),
+              adminNote: adminNote.trim(),
+            },
+          },
+          {
+            returnDocument: "after",
+            runValidators: true,
+          },
+        );
+
+        if (!updated) {
+          throw accessError("Workspace status has changed", 409);
+        }
+      } catch (error) {
+        // Only roll back if approval was not
+        // successfully committed.
+        try {
+          const current = await Workspace.findById(workspace._id).select(
+            "status",
+          );
+
+          if (current?.status === "pending") {
+            await cleanupPendingApproval(workspace._id);
+          }
+        } catch (rollbackError) {
+          console.error(
+            "WORKSPACE APPROVAL CLEANUP FAILED:",
+            workspace._id,
+            rollbackError,
+          );
+
+          throw accessError(
+            "Approval interrupted. Retry the pending workspace review.",
+            500,
+          );
+        }
+
+        throw error;
+      }
+    });
+
+    const workspace = await populateWorkspace(
+      Workspace.findById(req.params.id),
+    );
+
+    return res.json({
+      success: true,
+      message: `Workspace ${status}`,
+      workspace,
+    });
+  } catch (error) {
+    return fail(res, error, "Unable to review workspace");
+  }
+};
+
+// SYNCHRONIZE LEADER MEMBERSHIP ROLES
+const synchronizeLeader = async (workspace) => {
+  await WorkspaceMember.updateMany(
+    {
+      workspace: workspace._id,
+      role: "leader",
+    },
+    {
+      $set: {
+        role: "member",
+      },
+    },
+  );
+
+  if (!sameId(workspace.teamLeader, workspace.owner)) {
+    const result = await WorkspaceMember.updateOne(
+      {
+        workspace: workspace._id,
+        user: workspace.teamLeader,
+        status: {
+          $in: ["active", "leave_requested"],
+        },
+      },
+      {
+        $set: {
+          role: "leader",
+        },
+      },
+    );
+
+    if (result.matchedCount !== 1) {
+      await Workspace.updateOne(
+        {
+          _id: workspace._id,
+          teamLeader: workspace.teamLeader,
+        },
+        {
+          $set: {
+            teamLeader: workspace.owner,
+          },
+        },
+      );
+    }
+  }
+};
+
+// APPOINT TEAM LEADER
+const appointLeader = async (req, res) => {
+  try {
+    const { userId } = req.body;
+
+    validateId(userId, "user ID");
+
+    await withWorkspaceLock(req.workspace._id, async () => {
+      const workspace = await Workspace.findOne({
+        _id: req.workspace._id,
+        owner: req.user._id,
+        status: "active",
+      });
+
+      if (!workspace) {
+        throw accessError("Workspace unavailable", 409);
+      }
+
+      await assertWorkspaceCompany(workspace);
+
+      const member = await WorkspaceMember.findOne({
+        workspace: workspace._id,
+        user: userId,
+        status: "active",
+      });
+
+      if (!member) {
+        throw accessError("Select an active workspace member", 400);
+      }
+
+      const previousLeader = workspace.teamLeader;
+
+      // Remove previous leader permissions first.
+      await WorkspaceMember.updateMany(
+        {
+          workspace: workspace._id,
+          role: "leader",
+        },
+        {
+          $set: {
+            role: "member",
+          },
+        },
+      );
+
+      try {
+        const updated = await Workspace.findOneAndUpdate(
+          {
+            _id: workspace._id,
+            status: "active",
+            owner: req.user._id,
+            teamLeader: previousLeader,
+          },
+          {
+            $set: {
+              teamLeader: userId,
+            },
+          },
+          {
+            returnDocument: "after",
+          },
+        );
+
+        if (!updated) {
+          throw accessError("Workspace leadership changed", 409);
+        }
+
+        await synchronizeLeader(updated);
+      } catch (error) {
+        try {
+          const current = await Workspace.findById(workspace._id);
+
+          if (current?.status === "active") {
+            await synchronizeLeader(current);
+          }
+        } catch (repairError) {
+          console.error("LEADER SYNCHRONIZATION FAILED:", repairError);
+        }
+
+        throw error;
+      }
+    });
+
+    return res.json({
+      success: true,
+      message: "Team leader updated",
+      workspace: await populateWorkspace(Workspace.findById(req.workspace._id)),
+    });
+  } catch (error) {
+    return fail(res, error, "Unable to appoint team leader");
+  }
+};
+
+// REQUEST LEAVE
+const requestLeave = async (req, res) => {
+  try {
+    const { reason = "" } = req.body;
+
+    if (typeof reason !== "string" || !reason.trim() || reason.length > 1000) {
+      throw accessError("A valid leave reason is required", 400);
+    }
+
+    const membership = await withWorkspaceLock(req.workspace._id, async () => {
+      const workspace = await Workspace.findOne({
+        _id: req.workspace._id,
+        status: "active",
+      });
+
+      if (!workspace) {
+        throw accessError("Workspace unavailable", 409);
+      }
+
+      if (sameId(workspace.owner, req.user._id)) {
+        throw accessError("Workspace owners cannot request leave", 400);
+      }
+
+      await assertWorkspaceCompany(workspace);
+
+      const updated = await WorkspaceMember.findOneAndUpdate(
+        {
+          workspace: workspace._id,
+          user: req.user._id,
+          status: "active",
+        },
+        {
+          $set: {
+            status: "leave_requested",
+            leaveReason: reason.trim(),
+            leaveRequestedAt: new Date(),
+          },
+        },
+        {
+          returnDocument: "after",
+          runValidators: true,
+        },
+      );
+
+      if (!updated) {
+        throw accessError(
+          "Active membership not found or leave is already pending",
+          409,
+        );
+      }
+
+      return updated;
+    });
+
+    return res.json({
+      success: true,
+      message: "Leave request submitted",
+      membership,
+    });
+  } catch (error) {
+    return fail(res, error, "Unable to request leave");
+  }
+};
+
+// SHARED MEMBER RELEASE FUNCTION
+const releaseMember = async (
+  workspaceId,
+  userId,
+  finalStatus,
+  allowedStatuses,
+  ownerId = null,
+) => {
+  return withWorkspaceLock(workspaceId, async () => {
+    const filter = {
+      _id: workspaceId,
+      status: {
+        $in: ["active", "suspended"],
+      },
+    };
+
+    if (ownerId) {
+      filter.owner = ownerId;
+    }
+
+    const workspace = await Workspace.findOne(filter);
+
+    if (!workspace) {
+      throw accessError("Workspace not found", 404);
+    }
+
+    if (sameId(workspace.owner, userId)) {
+      throw accessError("Workspace owner cannot be removed", 400);
+    }
+
+    const member = await WorkspaceMember.findOne({
+      workspace: workspace._id,
+      user: userId,
+      status: {
+        $in: allowedStatuses,
+      },
+    });
+
+    if (!member) {
+      throw accessError("Workspace member not found", 404);
+    }
+
+    // Restore owner leadership before releasing
+    // a departing team leader.
+    if (sameId(workspace.teamLeader, userId)) {
+      await WorkspaceMember.updateOne(
+        {
+          _id: member._id,
+        },
+        {
+          $set: {
+            role: "member",
+          },
+        },
+      );
+
+      await Workspace.updateOne(
+        {
+          _id: workspace._id,
+          teamLeader: userId,
+        },
+        {
+          $set: {
+            teamLeader: workspace.owner,
+          },
+        },
+      );
+    }
+
+    const membership = await WorkspaceMember.findOneAndUpdate(
+      {
+        _id: member._id,
+        status: {
+          $in: allowedStatuses,
+        },
+      },
+      {
+        $set: {
+          status: finalStatus,
+          role: "member",
+          membershipLocked: false,
+          leftAt: new Date(),
+        },
+      },
+      {
+        returnDocument: "after",
+        runValidators: true,
+      },
+    );
+
+    if (!membership) {
+      throw accessError("Membership status has changed", 409);
+    }
+
+    return membership;
+  });
+};
+
+// OWNER REVIEWS LEAVE REQUEST
+const reviewLeave = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    validateId(userId, "user ID");
+
+    const decision = req.body.decision || req.body.status;
+
+    if (["approve", "approved"].includes(decision)) {
+      const membership = await releaseMember(
+        req.workspace._id,
+        userId,
+        "left",
+        ["leave_requested"],
+        req.user._id,
+      );
+
+      return res.json({
+        success: true,
+        message: "Leave request approved",
+        membership,
+      });
+    }
+
+    if (["reject", "rejected"].includes(decision)) {
+      const membership = await withWorkspaceLock(
+        req.workspace._id,
+        async () => {
+          const workspace = await Workspace.findOne({
+            _id: req.workspace._id,
+            owner: req.user._id,
+            status: "active",
+          });
+
+          if (!workspace) {
+            throw accessError("Workspace unavailable", 409);
+          }
+
+          await assertWorkspaceCompany(workspace);
+
+          const updated = await WorkspaceMember.findOneAndUpdate(
+            {
+              workspace: workspace._id,
+              user: userId,
+              status: "leave_requested",
+            },
+            {
+              $set: {
+                status: "active",
+                leaveReason: "",
+                leaveRequestedAt: null,
+              },
+            },
+            {
+              returnDocument: "after",
+            },
+          );
+
+          if (!updated) {
+            throw accessError("Leave request not found", 404);
+          }
+
+          return updated;
+        },
+      );
+
+      return res.json({
+        success: true,
+        message: "Leave request rejected",
+        membership,
+      });
+    }
+
+    throw accessError("Invalid leave decision", 400);
+  } catch (error) {
+    return fail(res, error, "Unable to review leave request");
+  }
+};
+
+// OWNER REMOVES MEMBER
+const removeMember = async (req, res) => {
+  try {
+    validateId(req.params.userId, "user ID");
+
+    const membership = await releaseMember(
+      req.workspace._id,
+      req.params.userId,
+      "removed",
+      ["active", "leave_requested"],
+      req.user._id,
+    );
+
+    return res.json({
+      success: true,
+      message: "Member removed",
+      membership,
+    });
+  } catch (error) {
+    return fail(res, error, "Unable to remove member");
+  }
+};
+
+// ADMIN MEMBER LIST
+const getAdminMembers = async (req, res) => {
+  try {
+    validateId(req.params.id, "workspace ID");
+
+    const exists = await Workspace.exists({
+      _id: req.params.id,
+    });
+
+    if (!exists) {
+      throw accessError("Workspace not found", 404);
+    }
+
+    const members = await populateMember(
+      WorkspaceMember.find({
+        workspace: req.params.id,
+      }).sort({
+        joinedAt: 1,
+      }),
+    );
+
+    return res.json({
+      success: true,
+      members,
+    });
+  } catch (error) {
+    return fail(res, error, "Unable to load workspace members");
+  }
+};
+
+// ADMIN REMOVES MEMBER
+const adminRemoveMember = async (req, res) => {
+  try {
+    validateId(req.params.id, "workspace ID");
+
+    validateId(req.params.userId, "user ID");
+
+    const membership = await releaseMember(
+      req.params.id,
+      req.params.userId,
+      "removed",
+      ["active", "leave_requested"],
+    );
+
+    return res.json({
+      success: true,
+      message: "Member removed by administrator",
+      membership,
+    });
+  } catch (error) {
+    return fail(res, error, "Unable to remove workspace member");
+  }
+};
+
+// COMPLETE CLOSED WORKSPACE CLEANUP
+const cleanupClosedWorkspace = async (workspaceId) => {
+  await WorkspaceMember.updateMany(
+    {
+      workspace: workspaceId,
+      status: {
+        $in: ["active", "leave_requested"],
+      },
+    },
+    {
+      $set: {
+        status: "removed",
+        membershipLocked: false,
+        leftAt: new Date(),
+      },
+    },
+  );
+
+  await WorkspaceMember.updateMany(
+    {
+      workspace: workspaceId,
+      role: "leader",
+    },
+    {
+      $set: {
+        role: "member",
+      },
+    },
+  );
+
+  // Release slot only after membership cleanup.
+  await Workspace.updateOne(
+    {
+      _id: workspaceId,
+      status: "closed",
+    },
+    {
+      $set: {
+        occupiesSlot: false,
+      },
+    },
+  );
+};
+
+// ADMIN WORKSPACE STATUS
+const updateWorkspaceStatus = async (req, res) => {
+  try {
+    validateId(req.params.id, "workspace ID");
+
+    const { status } = req.body;
+
+    if (!["active", "suspended", "closed"].includes(status)) {
+      throw accessError("Invalid workspace status", 400);
+    }
+
+    await withWorkspaceLock(req.params.id, async () => {
+      const workspace = await Workspace.findById(req.params.id);
+
+      if (!workspace) {
+        throw accessError("Workspace not found", 404);
+      }
+
+      // Retry interrupted closure cleanup.
+      if (workspace.status === "closed" && status === "closed") {
+        await cleanupClosedWorkspace(workspace._id);
+
+        return;
+      }
+
+      const transitions = {
+        active: ["suspended", "closed"],
+        suspended: ["active", "closed"],
+      };
+
+      if (!transitions[workspace.status]?.includes(status)) {
+        throw accessError("Invalid workspace status transition", 400);
+      }
+
+      if (status === "active") {
+        await assertWorkspaceCompany(workspace);
+      }
+
+      const changes = {
+        status,
+        reviewedBy: req.user._id,
+        reviewedAt: new Date(),
+      };
+
+      if (status === "closed") {
+        changes.teamLeader = workspace.owner;
+      }
+
+      // Disable workspace access first.
+      const updated = await Workspace.findOneAndUpdate(
+        {
+          _id: workspace._id,
+          status: workspace.status,
+        },
+        {
+          $set: changes,
+        },
+        {
+          returnDocument: "after",
+          runValidators: true,
+        },
+      );
+
+      if (!updated) {
+        throw accessError("Workspace status has changed", 409);
+      }
+
+      if (status === "closed") {
+        await cleanupClosedWorkspace(workspace._id);
+      }
+    });
+
+    return res.json({
+      success: true,
+      message: `Workspace ${status}`,
+      workspace: await populateWorkspace(Workspace.findById(req.params.id)),
+    });
+  } catch (error) {
+    return fail(res, error, "Unable to update workspace status");
+  }
+};
+
+module.exports = {
+  requestWorkspace,
+  getMyWorkspaces,
+  getWorkspace,
+  getWorkspaceById: getWorkspace,
+  getAdminWorkspaces,
+  reviewWorkspace,
+  appointLeader,
+  requestLeave,
+  reviewLeave,
+  removeMember,
+  getAdminMembers,
+  adminRemoveMember,
+  updateWorkspaceStatus,
+};
+
+
+========================================
+FILE: backend/src/routes/workspaceRoutes.js
+========================================
+
+const express = require("express");
+
+const router = express.Router();
+
+const { protect, adminProtect } = require("../middleware/authMiddleware");
+
+const {
+  workspaceProtect,
+  workspaceOwner,
+} = require("../middleware/workspaceMiddleware");
+
+const {
+  requestWorkspace,
+  getMyWorkspaces,
+  getWorkspace,
+  getAdminWorkspaces,
+  reviewWorkspace,
+  appointLeader,
+  requestLeave,
+  reviewLeave,
+  removeMember,
+  getAdminMembers,
+  adminRemoveMember,
+  updateWorkspaceStatus,
+} = require("../controllers/workspaceController");
+
+// ---------------------------------------
+// ADMIN ROUTES
+// ---------------------------------------
+
+router.get("/admin/all", adminProtect, getAdminWorkspaces);
+
+router.put("/admin/:id/review", adminProtect, reviewWorkspace);
+
+router.put("/admin/:id/status", adminProtect, updateWorkspaceStatus);
+
+router.get("/admin/:id/members", adminProtect, getAdminMembers);
+
+router.delete("/admin/:id/members/:userId", adminProtect, adminRemoveMember);
+
+// ---------------------------------------
+// COMPANY AND INDIVIDUAL ROUTES
+// ---------------------------------------
+
+router.post("/", protect, requestWorkspace);
+
+router.get("/my", protect, getMyWorkspaces);
+
+// ---------------------------------------
+// WORKSPACE INTERNAL ROUTES
+// ---------------------------------------
+
+router.get("/:id", protect, workspaceProtect, getWorkspace);
+
+router.put(
+  "/:id/leader",
+  protect,
+  workspaceProtect,
+  workspaceOwner,
+  appointLeader,
+);
+
+router.post("/:id/leave", protect, workspaceProtect, requestLeave);
+
+router.put(
+  "/:id/leave/:userId",
+  protect,
+  workspaceProtect,
+  workspaceOwner,
+  reviewLeave,
+);
+
+router.delete(
+  "/:id/members/:userId",
+  protect,
+  workspaceProtect,
+  workspaceOwner,
+  removeMember,
+);
+
+module.exports = router;
+
+
+========================================
+FILE: backend/src/models/Workspace.js
+========================================
+
+const mongoose = require("mongoose");
+
+const workspaceSchema = new mongoose.Schema(
+  {
+    company: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Company",
+      required: true,
+      index: true,
+    },
+
+    owner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
+
+    teamLeader: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 100,
+    },
+
+    description: {
+      type: String,
+      trim: true,
+      maxlength: 2000,
+      default: "",
+    },
+
+    slot: {
+      type: Number,
+      enum: [1, 2],
+      required: true,
+    },
+
+    requestedApplications: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "JobApplication",
+      },
+    ],
+
+    status: {
+      type: String,
+      enum: ["pending", "active", "rejected", "suspended", "closed"],
+      default: "pending",
+      index: true,
+    },
+
+    occupiesSlot: {
+      type: Boolean,
+      default: true,
+    },
+
+    reviewedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+
+    reviewedAt: {
+      type: Date,
+      default: null,
+    },
+
+    adminNote: {
+      type: String,
+      maxlength: 1000,
+      default: "",
+    },
+  },
+  {
+    timestamps: true,
+  },
+);
+
+workspaceSchema.index(
+  {
+    company: 1,
+    slot: 1,
+  },
+  {
+    unique: true,
+    partialFilterExpression: {
+      occupiesSlot: true,
+    },
+    name: "unique_company_workspace_slot",
+  },
+);
+
+workspaceSchema.index({
+  owner: 1,
+  status: 1,
+});
+
+module.exports = mongoose.model("Workspace", workspaceSchema);
+
+
+========================================
+FILE: backend/src/models/WorkspaceMember.js
+========================================
+
+const mongoose = require("mongoose");
+
+const workspaceMemberSchema = new mongoose.Schema(
+  {
+    workspace: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Workspace",
+      required: true,
+      index: true,
+    },
+
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+
+    application: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "JobApplication",
+      default: null,
+    },
+
+    role: {
+      type: String,
+      enum: ["owner", "leader", "member"],
+      default: "member",
+    },
+
+    status: {
+      type: String,
+      enum: ["active", "leave_requested", "left", "removed"],
+      default: "active",
+    },
+
+    membershipLocked: {
+      type: Boolean,
+      default: true,
+    },
+
+    joinedAt: {
+      type: Date,
+      default: Date.now,
+    },
+
+    leaveReason: {
+      type: String,
+      default: "",
+      maxlength: 1000,
+    },
+
+    leaveRequestedAt: {
+      type: Date,
+      default: null,
+    },
+
+    leftAt: {
+      type: Date,
+      default: null,
+    },
+  },
+  {
+    timestamps: true,
+  },
+);
+
+// Prevent duplicate membership in the same workspace
+workspaceMemberSchema.index(
+  {
+    workspace: 1,
+    user: 1,
+  },
+  {
+    unique: true,
+  },
+);
+
+// Enforce one workspace per regular member.
+// Owners are exempt from this restriction.
+workspaceMemberSchema.index(
+  {
+    user: 1,
+  },
+  {
+    name: "unique_locked_workspace_member",
+    unique: true,
+    partialFilterExpression: {
+      membershipLocked: true,
+    },
+  },
+);
+
+module.exports = mongoose.model("WorkspaceMember", workspaceMemberSchema);
+
+
+========================================
+FILE: backend/src/models/JobApplication.js
+========================================
+
+const mongoose = require("mongoose");
+
+const jobApplicationSchema = new mongoose.Schema(
+  {
+    job: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "JobPosting",
+      required: true,
+      index: true,
+    },
+
+    company: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Company",
+      required: true,
+      index: true,
+    },
+
+    applicant: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
+
+    coverLetter: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 3000,
+    },
+
+    portfolioUrl: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+      default: "",
+    },
+
+    status: {
+      type: String,
+      enum: ["pending", "accepted", "rejected", "withdrawn"],
+      default: "pending",
+      index: true,
+    },
+
+    decisionNote: {
+      type: String,
+      maxlength: 1000,
+      default: "",
+    },
+
+    reviewedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+
+    reviewedAt: {
+      type: Date,
+      default: null,
+    },
+
+    workspace: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Workspace",
+      default: null,
+    },
+  },
+  {
+    timestamps: true,
+  },
+);
+
+jobApplicationSchema.index(
+  {
+    job: 1,
+    applicant: 1,
+  },
+  {
+    unique: true,
+  },
+);
+
+jobApplicationSchema.index({
+  company: 1,
+  status: 1,
+  createdAt: -1,
+});
+
+jobApplicationSchema.index({
+  applicant: 1,
+  createdAt: -1,
+});
+
+module.exports = mongoose.model("JobApplication", jobApplicationSchema);
+
+
+========================================
+FILE: backend/src/models/JobPosting.js
+========================================
+
+const mongoose = require("mongoose");
+
+const jobPostingSchema = new mongoose.Schema(
+  {
+    company: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Company",
+      required: true,
+      index: true,
+    },
+
+    owner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
+
+    title: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 120,
+    },
+
+    description: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 5000,
+    },
+
+    requirements: {
+      type: String,
+      default: "",
+      maxlength: 3000,
+    },
+
+    skills: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
+
+    employmentType: {
+      type: String,
+      enum: [
+        "full-time",
+        "part-time",
+        "internship",
+        "volunteer",
+        "co-founder",
+        "freelance",
+      ],
+      default: "full-time",
+    },
+
+    workMode: {
+      type: String,
+      enum: ["remote", "onsite", "hybrid"],
+      default: "remote",
+    },
+
+    location: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    compensation: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    vacancies: {
+      type: Number,
+      min: 1,
+      max: 100,
+      default: 1,
+      validate: Number.isInteger,
+    },
+
+    acceptedCount: {
+      type: Number,
+      min: 0,
+      default: 0,
+    },
+
+    deadline: {
+      type: Date,
+      default: null,
+    },
+
+    status: {
+      type: String,
+      enum: ["open", "closed"],
+      default: "open",
+      index: true,
+    },
+  },
+  {
+    timestamps: true,
+  },
+);
+
+jobPostingSchema.index({
+  company: 1,
+  status: 1,
+  createdAt: -1,
+});
+
+jobPostingSchema.index({
+  owner: 1,
+  createdAt: -1,
+});
+
+jobPostingSchema.index({
+  status: 1,
+  createdAt: -1,
+});
+
+module.exports = mongoose.model("JobPosting", jobPostingSchema);
+
+
+========================================
+FILE: backend/src/middleware/workspaceMiddleware.js
+========================================
+
+const {
+  getWorkspaceAccess,
+  sameId,
+} = require("../services/workspaceAccessService");
+
+const workspaceProtect = async (req, res, next) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+    }
+
+    const workspaceId = req.params.workspaceId || req.params.id;
+
+    const access = await getWorkspaceAccess(workspaceId, req.user._id);
+
+    req.workspace = access.workspace;
+    req.company = access.company;
+    req.membership = access.membership;
+    req.workspaceAccess = access;
+
+    next();
+  } catch (error) {
+    console.error("Workspace access:", error.message);
+
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.statusCode
+        ? error.message
+        : "Unable to verify workspace access",
+    });
+  }
+};
+
+const workspaceOwner = (req, res, next) => {
+  if (
+    !req.workspace ||
+    !req.user ||
+    !sameId(req.workspace.owner, req.user._id)
+  ) {
+    return res.status(403).json({
+      success: false,
+      message: "Workspace owner access required",
+    });
+  }
+
+  next();
+};
+
+const workspaceLeader = (req, res, next) => {
+  if (!req.workspace || !req.user) {
+    return res.status(403).json({
+      success: false,
+      message: "Workspace access required",
+    });
+  }
+
+  const isOwner = sameId(req.workspace.owner, req.user._id);
+
+  const isLeader = sameId(req.workspace.teamLeader, req.user._id);
+
+  if (!isOwner && !isLeader) {
+    return res.status(403).json({
+      success: false,
+      message: "Team leader or owner access required",
+    });
+  }
+
+  if (!isOwner && req.membership?.status !== "active") {
+    return res.status(403).json({
+      success: false,
+      message: "Active leadership is required",
+    });
+  }
+
+  next();
+};
+
+module.exports = {
+  workspaceProtect,
+  workspaceOwner,
+  workspaceLeader,
+};
+
+
+========================================
+FILE: backend/src/services/workspaceAccessService.js
+========================================
+
+const mongoose = require("mongoose");
+
+const Workspace = require("../models/Workspace");
+const WorkspaceMember = require("../models/WorkspaceMember");
+const Company = require("../models/Company");
+const User = require("../models/User");
+
+// ========================================
+// COMMON HELPERS
+// ========================================
+
+const sameId = (first, second) => {
+  if (!first || !second) return false;
+
+  return String(first._id || first) === String(second._id || second);
+};
+
+const accessError = (message, statusCode = 403) => {
+  const error = new Error(message);
+
+  error.statusCode = statusCode;
+
+  return error;
+};
+
+// ========================================
+// COMPANY ACCESS VALIDATION
+// ========================================
+
+const assertCompanyActive = async (company, session = null) => {
+  if (
+    !company ||
+    company.companyType !== "independent" ||
+    company.status !== "active"
+  ) {
+    throw accessError("Company is unavailable or suspended");
+  }
+
+  if (company.verificationStatus !== "approved") {
+    throw accessError("Company verification is required");
+  }
+
+  const owner = await User.exists({
+    _id: company.owner,
+    role: "company",
+    verificationStatus: "approved",
+  }).session(session);
+
+  if (!owner) {
+    throw accessError("Company account is not approved");
+  }
+
+  return company;
+};
+
+// ========================================
+// WORKSPACE COMPANY VALIDATION
+// ========================================
+
+const assertWorkspaceCompany = async (workspace, session = null) => {
+  if (
+    !workspace ||
+    !workspace.company ||
+    !mongoose.isValidObjectId(workspace.company._id || workspace.company)
+  ) {
+    throw accessError("Workspace company is invalid");
+  }
+
+  const company = await Company.findById(
+    workspace.company._id || workspace.company,
+  ).session(session);
+
+  await assertCompanyActive(company, session);
+
+  if (!sameId(company.owner, workspace.owner)) {
+    throw accessError("Workspace ownership is invalid");
+  }
+
+  return company;
+};
+
+// ========================================
+// WORKSPACE MEMBERSHIP AND PERMISSIONS
+// ========================================
+
+const getWorkspaceAccess = async (workspaceId, userId, session = null) => {
+  if (
+    !mongoose.isValidObjectId(workspaceId) ||
+    !mongoose.isValidObjectId(userId)
+  ) {
+    throw accessError("Invalid workspace or user ID", 400);
+  }
+
+  const workspace = await Workspace.findOne({
+    _id: workspaceId,
+    status: "active",
+  }).session(session);
+
+  if (!workspace) {
+    throw accessError("Active workspace not found", 404);
+  }
+
+  const company = await assertWorkspaceCompany(workspace, session);
+
+  const membership = await WorkspaceMember.findOne({
+    workspace: workspace._id,
+    user: userId,
+    status: {
+      $in: ["active", "leave_requested"],
+    },
+  }).session(session);
+
+  if (!membership) {
+    throw accessError("You are not a member of this workspace");
+  }
+
+  const isOwner = sameId(workspace.owner, userId);
+
+  const isLeader = isOwner || sameId(workspace.teamLeader, userId);
+
+  return {
+    workspace,
+    company,
+    membership,
+    isOwner,
+    isLeader,
+    myRole: isOwner ? "owner" : isLeader ? "leader" : "member",
+  };
+};
+
+// ========================================
+// EXPORTS
+// ========================================
+
+module.exports = {
+  sameId,
+  accessError,
+  assertCompanyActive,
+  assertWorkspaceCompany,
+  getWorkspaceAccess,
+};
+
+
+========================================
+FILE: frontend/src/pages/jobs/ReceivedApplications.jsx
+========================================
+
+import React, { useEffect, useState, useCallback, useRef } from "react";
+
+import { Link, useSearchParams } from "react-router-dom";
+
+import {
+  Users,
+  UserRound,
+  Search,
+  RefreshCw,
+  ExternalLink,
+} from "lucide-react";
+
+import { useApp } from "../../context/AppContext";
+
+import {
+  getReceivedApplications,
+  reviewApplication,
+  getMyJobs,
+  getJobCompanyName,
+} from "../../services/jobService";
+
+import { getErrorMessage, getAssetUrl } from "../../services/api";
+
+import "../company/IndependentCompany.css";
+
+const getId = (value) => String(value?._id || value?.id || value || "");
+
+const safeUrl = (value) => {
+  try {
+    const url = new URL(value);
+
+    return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+  } catch {
+    return "";
+  }
+};
+
+export default function ReceivedApplications() {
+  const { currentUser } = useApp();
+
+  const [searchParams] = useSearchParams();
+
+  const [applications, setApplications] = useState([]);
+  const [jobs, setJobs] = useState([]);
+
+  const [jobFilter, setJobFilter] = useState(
+    searchParams.get("jobId") || "all",
+  );
+
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const [search, setSearch] = useState("");
+  const [notes, setNotes] = useState({});
+
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState("");
+
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const versionRef = useRef(0);
+
+  const isCompany = currentUser?.role === "company";
+
+  const canReview =
+    currentUser?.role === "user" ||
+    (isCompany && currentUser.verificationStatus === "approved");
+
+  const loadData = useCallback(async () => {
+    const version = ++versionRef.current;
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const [records, jobRecords] = await Promise.all([
+        getReceivedApplications(),
+        getMyJobs(),
+      ]);
+
+      if (version !== versionRef.current) return;
+
+      setApplications(records);
+      setJobs(jobRecords);
+    } catch (error) {
+      if (version !== versionRef.current) return;
+
+      setApplications([]);
+      setJobs([]);
+
+      setError(getErrorMessage(error, "Unable to load received applications."));
+    } finally {
+      if (version === versionRef.current) {
+        setLoading(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    loadData();
+
+    return () => {
+      versionRef.current += 1;
+    };
+  }, [loadData, currentUser?._id]);
+
+  const handleReview = async (application, status) => {
+    if (busyId || !canReview || application.status !== "pending") {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `${status === "accepted" ? "Accept" : "Reject"} this application?`,
+    );
+
+    if (!confirmed) return;
+
+    setBusyId(application._id);
+    setError("");
+    setSuccess("");
+
+    try {
+      await reviewApplication(
+        application._id,
+        status,
+        (notes[application._id] || "").trim(),
+      );
+
+      setSuccess(`Application ${status} successfully.`);
+
+      setNotes((previous) => ({
+        ...previous,
+        [application._id]: "",
+      }));
+
+      await loadData();
+    } catch (error) {
+      setError(getErrorMessage(error, "Unable to review application."));
+    } finally {
+      setBusyId("");
+    }
+  };
+
+  const filtered = applications.filter((application) => {
+    const applicant = application.applicant || {};
+    const job = application.job || {};
+
+    const matchesJob = jobFilter === "all" || getId(job) === jobFilter;
+
+    const matchesStatus =
+      statusFilter === "all" || application.status === statusFilter;
+
+    const text = [
+      applicant.name,
+      applicant.email,
+      applicant.title,
+      job.title,
+      ...(applicant.skills || []),
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+    return (
+      matchesJob && matchesStatus && text.includes(search.trim().toLowerCase())
+    );
+  });
+
+  const stats = [
+    {
+      label: "Total applicants",
+      value: applications.length,
+    },
+    {
+      label: "Pending",
+      value: applications.filter((item) => item.status === "pending").length,
+    },
+    {
+      label: "Accepted",
+      value: applications.filter((item) => item.status === "accepted").length,
+    },
+    {
+      label: "Ready for workspace",
+      value: applications.filter(
+        (item) => item.status === "accepted" && !item.workspace,
+      ).length,
+    },
+  ];
+
+  return (
+    <main className="ic-page">
+      <Link
+        className="ic-text-link"
+        to={isCompany ? "/company/dashboard" : "/dashboard"}
+      >
+        ← Back to dashboard
+      </Link>
+
+      <header className="ic-dashboard-header">
+        <div>
+          <span className="ic-eyebrow">TALENT MANAGEMENT</span>
+
+          <h1>Received applications</h1>
+
+          <p className="ic-muted">Review applicants and build your team.</p>
+        </div>
+
+        <div className="ic-actions">
+          <button
+            className="ic-button ic-button-secondary"
+            onClick={loadData}
+            disabled={loading || Boolean(busyId)}
+          >
+            <RefreshCw size={16} />
+            Refresh
+          </button>
+
+          <Link
+            to={isCompany ? "/company/dashboard" : "/dashboard"}
+            className="ic-button"
+          >
+            Manage company
+          </Link>
+        </div>
+      </header>
+
+      {error && <div className="ic-alert ic-alert-error">{error}</div>}
+
+      {success && <div className="ic-alert ic-alert-success">{success}</div>}
+
+      {!canReview && (
+        <div className="ic-alert">
+          Company verification is required before reviewing applicants.
+        </div>
+      )}
+
+      <section className="ic-stats">
+        {stats.map((stat) => (
+          <article key={stat.label} className="ic-stat">
+            <Users size={22} />
+            <strong>{stat.value}</strong>
+            <span>{stat.label}</span>
+          </article>
+        ))}
+      </section>
+
+      <section className="ic-panel" style={{ marginTop: 24 }}>
+        <div className="ic-form ic-form-grid">
+          <label>
+            <span>
+              <Search size={16} style={{ display: "inline" }} /> Search
+              applicants
+            </span>
+
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Name, job or skill..."
+            />
+          </label>
+
+          <label>
+            Job listing
+            <select
+              value={jobFilter}
+              onChange={(event) => setJobFilter(event.target.value)}
+            >
+              <option value="all">All jobs</option>
+
+              {jobs.map((job) => (
+                <option key={job._id} value={job._id}>
+                  {job.title}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label>
+            Application status
+            <select
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value)}
+            >
+              <option value="all">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="accepted">Accepted</option>
+              <option value="rejected">Rejected</option>
+              <option value="withdrawn">Withdrawn</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section style={{ marginTop: 24 }}>
+        {loading ? (
+          <div className="ic-empty">Loading applicants...</div>
+        ) : filtered.length === 0 ? (
+          <div className="ic-panel ic-empty">
+            <Users size={38} />
+
+            <h3>No applications found</h3>
+
+            <p>
+              Applications will appear here when individuals apply for your job
+              listings.
+            </p>
+          </div>
+        ) : (
+          filtered.map((application) => {
+            const applicant = application.applicant || {};
+
+            const job = application.job || {};
+
+            const portfolio = safeUrl(application.portfolioUrl);
+
+            return (
+              <article
+                className="ic-panel"
+                key={application._id}
+                style={{ marginBottom: 20 }}
+              >
+                <div className="ic-section-heading">
+                  <div className="ic-company-heading">
+                    <div className="ic-company-logo">
+                      {applicant.avatar ? (
+                        <img
+                          src={getAssetUrl(applicant.avatar)}
+                          alt=""
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                            borderRadius: 12,
+                          }}
+                        />
+                      ) : (
+                        <UserRound size={27} />
+                      )}
+                    </div>
+
+                    <div>
+                      <h3>{applicant.name || "Applicant"}</h3>
+
+                      <p className="ic-muted">
+                        {applicant.title || "Individual"}
+                      </p>
+
+                      <p className="ic-muted">{applicant.email}</p>
+                    </div>
+                  </div>
+
+                  <span className={`ic-status ${application.status}`}>
+                    {application.status}
+                  </span>
+                </div>
+
+                <div style={{ marginTop: 20 }}>
+                  <strong>Applied for: {job.title}</strong>
+
+                  <p className="ic-muted">
+                    {getJobCompanyName({
+                      ...job,
+                      company: job.company || application.company,
+                    })}
+                  </p>
+
+                  <p className="ic-muted">
+                    Applied on{" "}
+                    {new Date(application.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+
+                <div className="ic-actions" style={{ marginTop: 15 }}>
+                  {(applicant.skills || []).map((skill, index) => (
+                    <span className="ic-status" key={`${skill}-${index}`}>
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+
+                <h3 style={{ marginTop: 24 }}>Cover letter</h3>
+
+                <p
+                  className="ic-muted"
+                  style={{
+                    whiteSpace: "pre-wrap",
+                    overflowWrap: "anywhere",
+                    lineHeight: 1.8,
+                    marginTop: 10,
+                  }}
+                >
+                  {application.coverLetter || "No cover letter provided."}
+                </p>
+
+                {portfolio && (
+                  <a
+                    href={portfolio}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ic-button ic-button-secondary"
+                    style={{ marginTop: 16 }}
+                  >
+                    <ExternalLink size={16} />
+                    View portfolio
+                  </a>
+                )}
+
+                {application.decisionNote && (
+                  <div className="ic-alert">
+                    <strong>Decision note</strong>
+                    <p>{application.decisionNote}</p>
+                  </div>
+                )}
+
+                {application.status === "pending" && canReview && (
+                  <div className="ic-form" style={{ marginTop: 24 }}>
+                    <label>
+                      Decision note (optional)
+                      <textarea
+                        rows={3}
+                        maxLength={1000}
+                        value={notes[application._id] || ""}
+                        onChange={(event) =>
+                          setNotes((previous) => ({
+                            ...previous,
+                            [application._id]: event.target.value,
+                          }))
+                        }
+                        placeholder="Add feedback for this applicant..."
+                      />
+                    </label>
+
+                    <div className="ic-actions">
+                      <button
+                        className="ic-button"
+                        disabled={Boolean(busyId)}
+                        onClick={() => handleReview(application, "accepted")}
+                      >
+                        Accept applicant
+                      </button>
+
+                      <button
+                        className="ic-button ic-button-secondary"
+                        disabled={Boolean(busyId)}
+                        onClick={() => handleReview(application, "rejected")}
+                      >
+                        Reject applicant
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {application.status === "accepted" && (
+                  <div
+                    className="ic-alert ic-alert-success"
+                    style={{ marginTop: 20 }}
+                  >
+                    {application.workspace ? (
+                      <>
+                        Assigned to a workspace.{" "}
+                        <Link
+                          to={`/workspaces/${getId(application.workspace)}`}
+                        >
+                          View workspace
+                        </Link>
+                      </>
+                    ) : (
+                      <>
+                        Applicant accepted and available for workspace creation.{" "}
+                        <Link
+                          to={isCompany ? "/company/dashboard" : "/dashboard"}
+                        >
+                          Manage workspaces
+                        </Link>
+                      </>
+                    )}
+                  </div>
+                )}
+              </article>
+            );
+          })
+        )}
+      </section>
+    </main>
+  );
+}
+
+
+========================================
+FILE: frontend/src/pages/company/CompanyDashboard.jsx
+========================================
+
+import React, { useState, useEffect, useCallback, useRef } from "react";
+
+import { Link } from "react-router-dom";
+
+import {
+  Building2,
+  BriefcaseBusiness,
+  Users,
+  LayoutDashboard,
+  Settings,
+  Plus,
+  RefreshCw,
+  ShieldCheck,
+  Clock3,
+  CircleAlert,
+  ArrowUpRight,
+  FolderKanban,
+} from "lucide-react";
+
+import { getIndependentCompany } from "../../services/independentCompanyService";
+
+import { getMyJobs, getReceivedApplications } from "../../services/jobService";
+
+import { getErrorMessage } from "../../services/api";
+
+import CompanyJobForm from "./CompanyJobForm";
+import CompanyProfile from "./CompanyProfile";
+import WorkspaceRequestForm from "./WorkspaceRequestForm";
+
+import "./IndependentCompany.css";
+
+const getId = (value) => String(value?._id || value || "");
+
+const statusLabels = {
+  pending: "Verification pending",
+  approved: "Verified company",
+  rejected: "Verification rejected",
+  suspended: "Company suspended",
+};
+
+export default function CompanyDashboard() {
+  const [dashboard, setDashboard] = useState(null);
+  const [jobs, setJobs] = useState([]);
+  const [applications, setApplications] = useState([]);
+  const [tab, setTab] = useState("overview");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const requestVersion = useRef(0);
+
+  const loadDashboard = useCallback(async () => {
+    const version = ++requestVersion.current;
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const data = await getIndependentCompany();
+
+      if (version !== requestVersion.current) return;
+
+      setDashboard(data);
+
+      if (data.canRecruit && data.company) {
+        const [jobData, applicationData] = await Promise.all([
+          getMyJobs(),
+          getReceivedApplications(),
+        ]);
+
+        if (version !== requestVersion.current) return;
+
+        const companyId = getId(data.company);
+
+        setJobs(
+          (Array.isArray(jobData) ? jobData : []).filter(
+            (job) => getId(job.company) === companyId,
+          ),
+        );
+
+        setApplications(
+          (Array.isArray(applicationData) ? applicationData : []).filter(
+            (application) => getId(application.company) === companyId,
+          ),
+        );
+      } else {
+        setJobs([]);
+        setApplications([]);
+      }
+    } catch (error) {
+      if (version !== requestVersion.current) return;
+
+      setError(getErrorMessage(error, "Unable to load company dashboard."));
+    } finally {
+      if (version === requestVersion.current) {
+        setLoading(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    loadDashboard();
+
+    return () => {
+      requestVersion.current += 1;
+    };
+  }, [loadDashboard]);
+
+  const account = dashboard?.account;
+  const company = dashboard?.company;
+  const workspaces = dashboard?.workspaces || [];
+
+  const status = account?.verificationStatus || "pending";
+
+  const canRecruit = Boolean(dashboard?.canRecruit);
+
+  const eligibleApplications = applications.filter(
+    (application) =>
+      application.status === "accepted" && !application.workspace,
+  );
+
+  const occupiedSlots = dashboard?.occupiedSlots || 0;
+
+  const openJobs = jobs.filter(
+    (job) =>
+      job.status === "open" &&
+      job.acceptedCount < job.vacancies &&
+      (!job.deadline || new Date(job.deadline) > new Date()),
+  ).length;
+
+  const pendingApplications = applications.filter(
+    (application) => application.status === "pending",
+  ).length;
+
+  const acceptedApplications = applications.filter(
+    (application) => application.status === "accepted",
+  ).length;
+
+  const menu = [
+    {
+      id: "overview",
+      label: "Overview",
+      icon: LayoutDashboard,
+    },
+    {
+      id: "publish",
+      label: "Publish a job",
+      icon: Plus,
+    },
+    {
+      id: "workspaces",
+      label: "Workspaces",
+      icon: FolderKanban,
+    },
+    {
+      id: "profile",
+      label: "Company profile",
+      icon: Settings,
+    },
+  ];
+
+  const handleSaved = async (message) => {
+    setNotice(message);
+    setTab("overview");
+    await loadDashboard();
+  };
+
+  if (loading && !dashboard) {
+    return (
+      <main className="ic-page">
+        <div className="ic-empty">Loading company dashboard...</div>
+      </main>
+    );
+  }
+
+  if (!dashboard) {
+    return (
+      <main className="ic-page">
+        <div className="ic-alert ic-alert-error">
+          {error || "Company account unavailable."}
+        </div>
+
+        <button className="ic-button" onClick={loadDashboard}>
+          Try again
+        </button>
+      </main>
+    );
+  }
+
+  return (
+    <main className="ic-page">
+      <header className="ic-dashboard-header">
+        <div className="ic-company-heading">
+          <div className="ic-company-logo">
+            <Building2 size={30} />
+          </div>
+
+          <div>
+            <span className="ic-eyebrow">COMPANY PORTAL</span>
+
+            <h1>{company?.name || account?.companyName}</h1>
+
+            <p className="ic-muted">Welcome, {account?.name}</p>
+          </div>
+        </div>
+
+        <div className="ic-actions">
+          <span className={`ic-status ${status}`}>
+            {statusLabels[status] || status}
+          </span>
+
+          <button
+            className="ic-button ic-button-secondary"
+            onClick={loadDashboard}
+            disabled={loading}
+          >
+            <RefreshCw size={16} />
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      {error && <div className="ic-alert ic-alert-error">{error}</div>}
+
+      {notice && (
+        <div className="ic-alert ic-alert-success">
+          {notice}
+
+          <button
+            type="button"
+            onClick={() => setNotice("")}
+            aria-label="Dismiss notification"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
+      {!canRecruit ? (
+        <section className="ic-verification-panel">
+          <div className="ic-verification-icon">
+            {status === "pending" ? (
+              <Clock3 size={36} />
+            ) : (
+              <CircleAlert size={36} />
+            )}
+          </div>
+
+          <h2>
+            {status === "pending"
+              ? "Your company is under review"
+              : status === "rejected"
+                ? "Company verification rejected"
+                : status === "suspended"
+                  ? "Your company has been suspended"
+                  : "Recruitment is currently unavailable"}
+          </h2>
+
+          <p className="ic-muted">
+            Recruitment and workspace features become available after your
+            company account and company profile are approved.
+          </p>
+
+          {account?.verificationNote && (
+            <div className="ic-alert">
+              <strong>Administrator note</strong>
+              <p>{account.verificationNote}</p>
+            </div>
+          )}
+
+          <div className="ic-verification-steps">
+            <div>
+              <ShieldCheck size={22} />
+              Account registered
+            </div>
+
+            <div>
+              <Clock3 size={22} />
+              Administrator verification
+            </div>
+
+            <div>
+              <BriefcaseBusiness size={22} />
+              Recruitment activation
+            </div>
+          </div>
+
+          <button
+            className="ic-button"
+            onClick={loadDashboard}
+            disabled={loading}
+          >
+            {loading ? "Checking..." : "Check verification status"}
+          </button>
+        </section>
+      ) : (
+        <div className="ic-dashboard-layout">
+          <aside className="ic-sidebar">
+            <span className="ic-eyebrow">MANAGEMENT</span>
+
+            {menu.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                className={tab === id ? "active" : ""}
+                onClick={() => setTab(id)}
+              >
+                <Icon size={19} />
+                {label}
+              </button>
+            ))}
+
+            <Link to="/my-jobs">
+              <BriefcaseBusiness size={19} />
+              Manage jobs
+            </Link>
+
+            <Link to="/received-applications">
+              <Users size={19} />
+              Applicants
+            </Link>
+
+            <Link to="/workspaces">
+              <FolderKanban size={19} />
+              My workspaces
+            </Link>
+          </aside>
+
+          <section className="ic-dashboard-content">
+            {tab === "overview" && (
+              <>
+                <div className="ic-section-heading">
+                  <div>
+                    <h2>Company overview</h2>
+                    <p className="ic-muted">
+                      Manage recruitment and collaboration.
+                    </p>
+                  </div>
+
+                  <button
+                    className="ic-button"
+                    onClick={() => setTab("publish")}
+                  >
+                    <Plus size={18} />
+                    Publish job
+                  </button>
+                </div>
+
+                <div className="ic-stats">
+                  {[
+                    {
+                      label: "Open jobs",
+                      value: openJobs,
+                      icon: BriefcaseBusiness,
+                    },
+                    {
+                      label: "Pending applicants",
+                      value: pendingApplications,
+                      icon: Clock3,
+                    },
+                    {
+                      label: "Accepted applicants",
+                      value: acceptedApplications,
+                      icon: Users,
+                    },
+                    {
+                      label: "Workspace slots",
+                      value: `${occupiedSlots}/2`,
+                      icon: FolderKanban,
+                    },
+                  ].map(({ label, value, icon: Icon }) => (
+                    <article className="ic-stat" key={label}>
+                      <Icon size={22} />
+                      <strong>{value}</strong>
+                      <span>{label}</span>
+                    </article>
+                  ))}
+                </div>
+
+                <div className="ic-quick-grid">
+                  <Link to="/my-jobs" className="ic-quick-card">
+                    <BriefcaseBusiness size={24} />
+                    <h3>Manage recruitment</h3>
+                    <p>View and manage your job listings.</p>
+                    <ArrowUpRight size={18} />
+                  </Link>
+
+                  <Link to="/received-applications" className="ic-quick-card">
+                    <Users size={24} />
+                    <h3>Review applicants</h3>
+                    <p>Accept or reject job applications.</p>
+                    <ArrowUpRight size={18} />
+                  </Link>
+
+                  <button
+                    className="ic-quick-card"
+                    onClick={() => setTab("workspaces")}
+                  >
+                    <FolderKanban size={24} />
+                    <h3>Build your team</h3>
+                    <p>Create and manage team workspaces.</p>
+                    <ArrowUpRight size={18} />
+                  </button>
+
+                  <button
+                    className="ic-quick-card"
+                    onClick={() => setTab("profile")}
+                  >
+                    <Building2 size={24} />
+                    <h3>Company profile</h3>
+                    <p>Update your company information.</p>
+                    <ArrowUpRight size={18} />
+                  </button>
+                </div>
+
+                <div className="ic-panel">
+                  <div className="ic-section-heading">
+                    <h3>Recent job listings</h3>
+                    <Link to="/my-jobs">View all</Link>
+                  </div>
+
+                  {!jobs.length ? (
+                    <div className="ic-empty">
+                      No job listings yet. Publish your first opportunity.
+                    </div>
+                  ) : (
+                    jobs.slice(0, 5).map((job) => (
+                      <div className="ic-list-row" key={job._id}>
+                        <div>
+                          <strong>{job.title}</strong>
+                          <p className="ic-muted">
+                            {job.employmentType} · {job.workMode}
+                          </p>
+                        </div>
+
+                        <span className={`ic-status ${job.status}`}>
+                          {job.status}
+                        </span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </>
+            )}
+
+            {tab === "publish" && (
+              <CompanyJobForm
+                company={company}
+                onSaved={() => handleSaved("Job published successfully.")}
+                onCancel={() => setTab("overview")}
+              />
+            )}
+
+            {tab === "profile" && (
+              <CompanyProfile
+                company={company}
+                onSaved={() => handleSaved("Company profile updated.")}
+              />
+            )}
+
+            {tab === "workspaces" && (
+              <>
+                <div className="ic-section-heading">
+                  <div>
+                    <h2>Company workspaces</h2>
+                    <p className="ic-muted">
+                      {occupiedSlots} of 2 slots occupied
+                    </p>
+                  </div>
+                </div>
+
+                <div className="ic-panel">
+                  {!workspaces.length ? (
+                    <div className="ic-empty">No workspaces created yet.</div>
+                  ) : (
+                    workspaces.map((workspace) => (
+                      <div className="ic-list-row" key={workspace._id}>
+                        <div>
+                          <strong>{workspace.name}</strong>
+                          <p className="ic-muted">Slot {workspace.slot}</p>
+
+                          {workspace.adminNote && <p>{workspace.adminNote}</p>}
+                        </div>
+
+                        <div className="ic-actions">
+                          <span className={`ic-status ${workspace.status}`}>
+                            {workspace.status}
+                          </span>
+
+                          {workspace.status === "active" && (
+                            <Link
+                              className="ic-button"
+                              to={`/workspaces/${workspace._id}`}
+                            >
+                              Open
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {occupiedSlots >= 2 ? (
+                  <div className="ic-alert">
+                    Maximum workspace limit reached.
+                  </div>
+                ) : eligibleApplications.length === 0 ? (
+                  <div className="ic-panel">
+                    <h3>Recruit your first team member</h3>
+
+                    <p className="ic-muted">
+                      Accept at least one job applicant before requesting a
+                      workspace.
+                    </p>
+
+                    <Link className="ic-button" to="/received-applications">
+                      Review applicants
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="ic-panel sc-company-page">
+                    <WorkspaceRequestForm
+                      company={company}
+                      applications={eligibleApplications}
+                      onSuccess={() =>
+                        handleSaved("Workspace request submitted for approval.")
+                      }
+                      onCancel={() => setTab("overview")}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        </div>
+      )}
+    </main>
+  );
+}
+
+
+========================================
+FILE: frontend/src/services/workspaceService.js
+========================================
+
+import api from "./api";
+
+// Company operations
+
+// Workspace operations
+
+export const requestWorkspace = async (details) => {
+  const { data } = await api.post("/workspaces", details);
+
+  return data.workspace;
+};
+
+export const getMyWorkspaces = async () => {
+  const { data } = await api.get("/workspaces/my");
+
+  return data;
+};
+
+export const getWorkspace = async (id) => {
+  const { data } = await api.get(`/workspaces/${id}`);
+
+  return data;
+};
+
+export const appointLeader = async (workspaceId, userId) => {
+  const { data } = await api.put(`/workspaces/${workspaceId}/leader`, {
+    userId,
+  });
+
+  return data;
+};
+
+export const requestLeave = async (workspaceId, reason = "") => {
+  const { data } = await api.post(`/workspaces/${workspaceId}/leave`, {
+    reason,
+  });
+
+  return data;
+};
+
+export const reviewLeave = async (workspaceId, userId, decision) => {
+  const { data } = await api.put(`/workspaces/${workspaceId}/leave/${userId}`, {
+    decision,
+  });
+
+  return data;
+};
+
+export const removeMember = async (workspaceId, userId) => {
+  const { data } = await api.delete(
+    `/workspaces/${workspaceId}/members/${userId}`,
+  );
+
+  return data;
+};
+
+// Admin workspace operations
+
+export const getAdminWorkspaces = async (filters = {}) => {
+  const { data } = await api.get("/workspaces/admin/all", {
+    params: filters,
+  });
+
+  return data.workspaces;
+};
+
+export const reviewWorkspace = async (id, status, adminNote = "") => {
+  const { data } = await api.put(`/workspaces/admin/${id}/review`, {
+    status,
+    adminNote,
+  });
+
+  return data.workspace;
+};
+
+export const updateWorkspaceStatus = async (id, status) => {
+  const { data } = await api.put(`/workspaces/admin/${id}/status`, {
+    status,
+  });
+
+  return data.workspace;
+};
+
+export const getAdminMembers = async (id) => {
+  const { data } = await api.get(`/workspaces/admin/${id}/members`);
+
+  return data.members;
+};
+
+export const adminRemoveMember = async (workspaceId, userId) => {
+  const { data } = await api.delete(
+    `/workspaces/admin/${workspaceId}/members/${userId}`,
+  );
+
+  return data;
+};
+
+
+========================================
+FILE: frontend/src/services/teamService.js
+========================================
+
+import api from "./api";
+
+export const getWorkspaceDetails = async (workspaceId) => {
+  const { data } = await api.get(`/workspaces/${workspaceId}`);
+
+  return data.data || data;
+};
+
+export const appointTeamLeader = async (workspaceId, userId) => {
+  const { data } = await api.put(`/workspaces/${workspaceId}/leader`, {
+    userId,
+  });
+
+  return data;
+};
+
+export const requestWorkspaceLeave = async (workspaceId, reason = "") => {
+  const { data } = await api.post(`/workspaces/${workspaceId}/leave`, {
+    reason,
+  });
+
+  return data;
+};
+
+export const reviewWorkspaceLeave = async (workspaceId, userId, status) => {
+  const decisions = {
+    approved: "approve",
+    rejected: "reject",
+    approve: "approve",
+    reject: "reject",
+  };
+
+  const decision = decisions[status];
+
+  if (!decision) {
+    throw new Error("Invalid membership decision.");
+  }
+
+  const { data } = await api.put(`/workspaces/${workspaceId}/leave/${userId}`, {
+    decision,
+  });
+
+  return data;
+};
+
+export const removeWorkspaceMember = async (workspaceId, userId) => {
+  const { data } = await api.delete(
+    `/workspaces/${workspaceId}/members/${userId}`,
+  );
+
+  return data;
+};
+

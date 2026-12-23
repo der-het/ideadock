@@ -20,8 +20,6 @@ import {
   getJobCompanyName,
 } from "../../services/jobService";
 
-import { getMyApprovedStartups } from "../../services/startupService";
-
 import { getIndependentCompany } from "../../services/independentCompanyService";
 
 import { getErrorMessage } from "../../services/api";
@@ -34,7 +32,7 @@ export default function MyJobs() {
   const { currentUser } = useApp();
 
   const [jobs, setJobs] = useState([]);
-  const [startups, setStartups] = useState([]);
+
   const [company, setCompany] = useState(null);
 
   const [canRecruit, setCanRecruit] = useState(false);
@@ -62,43 +60,36 @@ export default function MyJobs() {
     setError("");
 
     try {
-      if (isCompany) {
-        const account = await getIndependentCompany();
-
-        if (version !== requestVersion.current) {
-          return;
-        }
-
-        setCompany(account.company || null);
-        setStartups([]);
-
-        setCanRecruit(Boolean(account.canRecruit && account.company));
-
-        if (!account.canRecruit) {
-          setJobs([]);
-          return;
-        }
-
-        const records = await getMyJobs();
-
-        if (version === requestVersion.current) {
-          setJobs(records);
-        }
-      } else {
-        const [records, approvedStartups] = await Promise.all([
-          getMyJobs(),
-          getMyApprovedStartups(),
-        ]);
-
-        if (version !== requestVersion.current) {
-          return;
-        }
-
+      if (!isCompany) {
         setCompany(null);
-        setJobs(records);
-        setStartups(approvedStartups);
+        setJobs([]);
+        setCanRecruit(false);
 
-        setCanRecruit(approvedStartups.length > 0);
+        return;
+      }
+
+      const account = await getIndependentCompany();
+
+      if (version !== requestVersion.current) {
+        return;
+      }
+
+      setCompany(account.company || null);
+
+      const allowed = Boolean(account.canRecruit && account.company);
+
+      setCanRecruit(allowed);
+
+      if (!allowed) {
+        setJobs([]);
+
+        return;
+      }
+
+      const records = await getMyJobs();
+
+      if (version === requestVersion.current) {
+        setJobs(records);
       }
     } catch (error) {
       if (version !== requestVersion.current) {
@@ -106,6 +97,8 @@ export default function MyJobs() {
       }
 
       setCanRecruit(false);
+
+      setJobs([]);
 
       setError(
         getErrorMessage(error, "Unable to load recruitment information."),
@@ -274,10 +267,10 @@ export default function MyJobs() {
         <div className="ic-alert">
           {isCompany
             ? "Company verification is required before publishing jobs."
-            : "An approved startup is required for legacy founder recruitment."}
+            : "Only verified company accounts can publish jobs."}
 
-          <Link to={isCompany ? "/company/dashboard" : "/companies"}>
-            {isCompany ? "View verification status" : "View startup companies"}
+          <Link to={isCompany ? "/company/dashboard" : "/dashboard"}>
+            {isCompany ? "View verification status" : "Back to dashboard"}
           </Link>
         </div>
       )}
@@ -287,7 +280,6 @@ export default function MyJobs() {
           <JobForm
             job={editingJob}
             company={company}
-            startups={startups}
             onSaved={handleSaved}
             onCancel={() => {
               setShowForm(false);

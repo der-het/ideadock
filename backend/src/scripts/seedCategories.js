@@ -255,7 +255,7 @@ const categories = [
   {
     name: "Other & Emerging Industries",
     subcategories: [
-      "Interdisciplinary Startups",
+      "Interdisciplinary Projects",
       "Experimental Technology",
       "New Business Models",
       "Other",
@@ -306,7 +306,7 @@ const seedCategories = async () => {
       } else {
         await Category.create({
           name: item.name,
-          description: `Startups in ${item.name}`,
+          description: `Professional opportunities in ${item.name}`,
           subcategories: item.subcategories,
           isActive: true,
         });

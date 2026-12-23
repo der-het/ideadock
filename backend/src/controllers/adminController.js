@@ -1,75 +1,123 @@
-// backend/src/controllers/adminController.js
-const User = require("../models/User");
-const Startup = require("../models/Startup");
-const Category = require("../models/Category");
-const JoinRequest = require("../models/JoinRequest");
+const mongoose = require("mongoose");
 
-// @desc    Get dashboard summary/analytics stats
-// @route   GET /api/admin/stats
-// @access  Public (Admin)
+const User = require("../models/User");
+const Category = require("../models/Category");
+const Company = require("../models/Company");
+const JobPosting = require("../models/JobPosting");
+const JobApplication = require("../models/JobApplication");
+const Workspace = require("../models/Workspace");
+
+// Admin dashboard statistics
 const getAdminStats = async (req, res) => {
   try {
-    const totalUsers = await User.countDocuments();
-    const totalStartups = await Startup.countDocuments();
-    const pendingStartups = await Startup.countDocuments({ status: "pending" });
-    const approvedStartups = await Startup.countDocuments({
-      status: "approved",
-    });
-    const totalCategories = await Category.countDocuments();
-    const totalJoinRequests = await JoinRequest.countDocuments();
-    const pendingJoinRequests = await JoinRequest.countDocuments({
-      status: "pending",
+    const companyIds = await Company.distinct("_id", {
+      companyType: "independent",
     });
 
-    res.status(200).json({
+    const [
+      totalUsers,
+      totalCompanies,
+      pendingCompanies,
+      approvedCompanies,
+      totalCategories,
+      totalJobs,
+      totalApplications,
+      totalWorkspaces,
+      activeWorkspaces,
+    ] = await Promise.all([
+      User.countDocuments(),
+
+      User.countDocuments({
+        role: "company",
+      }),
+
+      User.countDocuments({
+        role: "company",
+        verificationStatus: "pending",
+      }),
+
+      User.countDocuments({
+        role: "company",
+        verificationStatus: "approved",
+      }),
+
+      Category.countDocuments(),
+
+      JobPosting.countDocuments({
+        company: { $in: companyIds },
+      }),
+
+      JobApplication.countDocuments({
+        company: { $in: companyIds },
+      }),
+
+      Workspace.countDocuments({
+        company: { $in: companyIds },
+      }),
+
+      Workspace.countDocuments({
+        company: { $in: companyIds },
+        status: "active",
+      }),
+    ]);
+
+    return res.status(200).json({
       success: true,
       stats: {
         totalUsers,
-        totalStartups,
-        pendingStartups,
-        approvedStartups,
+        totalCompanies,
+        pendingCompanies,
+        approvedCompanies,
         totalCategories,
-        totalJoinRequests,
-        pendingJoinRequests,
+        totalJobs,
+        totalApplications,
+        totalWorkspaces,
+        activeWorkspaces,
       },
     });
   } catch (error) {
-    res.status(500).json({
+    console.error("Admin statistics error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Unable to load admin statistics",
     });
   }
 };
 
-// @desc    Get all registered users
-// @route   GET /api/admin/users
-// @access  Public (Admin)
+// Get registered users
 const getAllUsers = async (req, res) => {
   try {
     const users = await User.find().select("-password").sort({ createdAt: -1 });
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       count: users.length,
       users,
     });
   } catch (error) {
-    res.status(500).json({
+    console.error("Get users error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Unable to load users",
     });
   }
 };
 
-// @desc    Update a user (Role / Profile)
-// @route   PUT /api/admin/users/:id
-// @access  Public (Admin)
+// Update user profile
 const updateUser = async (req, res) => {
   try {
-    const { name, email, role, bio, skills, title, location, avatar } =
-      req.body;
+    const { id } = req.params;
 
-    const user = await User.findById(req.params.id);
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid user ID",
+      });
+    }
+
+    const user = await User.findById(id);
 
     if (!user) {
       return res.status(404).json({
@@ -78,380 +126,249 @@ const updateUser = async (req, res) => {
       });
     }
 
-    user.name = name || user.name;
-    user.email = email || user.email;
-    user.role = role || user.role;
-    user.bio = bio !== undefined ? bio : user.bio;
-    user.title = title !== undefined ? title : user.title;
-    user.location = location !== undefined ? location : user.location;
-    user.avatar = avatar !== undefined ? avatar : user.avatar;
+    const { name, email, role, bio, skills, title, location, avatar } =
+      req.body;
 
-    if (skills !== undefined) {
-      if (typeof skills === "string") {
-        try {
-          user.skills = JSON.parse(skills);
-        } catch (e) {
-          user.skills = skills.split(",").map((s) => s.trim());
+    // Account types must not be changed through profile editing.
+    if (role !== undefined && role !== user.role) {
+      return res.status(400).json({
+        success: false,
+        message: "Account type cannot be changed",
+      });
+    }
+
+    if (name !== undefined) {
+      if (typeof name !== "string" || !name.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: "Name is required",
+        });
+      }
+
+      user.name = name.trim();
+    }
+
+    if (email !== undefined) {
+      if (typeof email !== "string" || !email.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: "Email is required",
+        });
+      }
+
+      const normalizedEmail = email.trim().toLowerCase();
+
+      const existing = await User.exists({
+        _id: { $ne: id },
+        email: normalizedEmail,
+      });
+
+      if (existing) {
+        return res.status(409).json({
+          success: false,
+          message: "Email is already registered",
+        });
+      }
+
+      user.email = normalizedEmail;
+    }
+
+    const profileFields = {
+      bio,
+      title,
+      location,
+      avatar,
+    };
+
+    for (const [field, value] of Object.entries(profileFields)) {
+      if (value !== undefined) {
+        if (typeof value !== "string") {
+          return res.status(400).json({
+            success: false,
+            message: `Invalid ${field}`,
+          });
         }
-      } else if (Array.isArray(skills)) {
-        user.skills = skills;
+
+        user[field] = value.trim();
       }
     }
 
-    const updatedUser = await user.save();
+    if (skills !== undefined) {
+      let parsedSkills = skills;
 
-    res.status(200).json({
+      if (typeof skills === "string") {
+        try {
+          parsedSkills = JSON.parse(skills);
+        } catch {
+          parsedSkills = skills.split(",");
+        }
+      }
+
+      if (!Array.isArray(parsedSkills)) {
+        return res.status(400).json({
+          success: false,
+          message: "Skills must be an array",
+        });
+      }
+
+      user.skills = [
+        ...new Set(
+          parsedSkills
+            .filter((skill) => typeof skill === "string")
+            .map((skill) => skill.trim())
+            .filter(Boolean),
+        ),
+      ];
+    }
+
+    await user.save();
+
+    const updatedUser = await User.findById(id).select("-password");
+
+    return res.status(200).json({
       success: true,
       message: "User updated successfully",
-      user: {
-        _id: updatedUser._id,
-        name: updatedUser.name,
-        email: updatedUser.email,
-        role: updatedUser.role,
-        bio: updatedUser.bio,
-        title: updatedUser.title,
-        location: updatedUser.location,
-        avatar: updatedUser.avatar,
-        skills: updatedUser.skills,
-      },
+      user: updatedUser,
     });
   } catch (error) {
-    res.status(500).json({
+    console.error("Update user error:", error);
+
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "Email is already registered",
+      });
+    }
+
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
+    return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Unable to update user",
     });
   }
 };
 
-// @desc    Delete a user
-// @route   DELETE /api/admin/users/:id
-// @access  Public (Admin)
+// Delete user safely
 const deleteUser = async (req, res) => {
   try {
-    const user = await User.findById(req.params.id);
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid user ID",
+      });
+    }
+
+    const user = await User.findById(id);
 
     if (!user) {
       return res.status(404).json({
         success: false,
         message: "User not found",
+      });
+    }
+
+    if (String(req.user._id) === String(user._id) || user.role === "admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Administrator accounts cannot be deleted here",
+      });
+    }
+
+    if (user.role === "company") {
+      return res.status(409).json({
+        success: false,
+        message: "Suspend the company through company management instead",
+      });
+    }
+
+    const [
+      company,
+      job,
+      application,
+      workspace,
+      membership,
+      message,
+      task,
+      comment,
+      archivedIdea,
+      archivedRequest,
+    ] = await Promise.all([
+      Company.exists({ owner: id }),
+
+      JobPosting.exists({ owner: id }),
+
+      JobApplication.exists({
+        $or: [{ applicant: id }, { reviewedBy: id }],
+      }),
+
+      Workspace.exists({
+        $or: [{ owner: id }, { teamLeader: id }, { reviewedBy: id }],
+      }),
+
+      mongoose.model("WorkspaceMember").exists({
+        user: id,
+      }),
+
+      mongoose.model("Message").exists({
+        $or: [{ sender: id }, { receiver: id }],
+      }),
+
+      mongoose.model("Task").exists({
+        $or: [{ assignedTo: id }, { createdBy: id }, { reviewedBy: id }],
+      }),
+
+      mongoose.model("TaskComment").exists({
+        author: id,
+      }),
+
+      mongoose.connection.collection("startups").findOne({
+        user: user._id,
+      }),
+
+      mongoose.connection.collection("joinrequests").findOne({
+        user: user._id,
+      }),
+    ]);
+
+    if (
+      company ||
+      job ||
+      application ||
+      workspace ||
+      membership ||
+      message ||
+      task ||
+      comment ||
+      archivedIdea ||
+      archivedRequest
+    ) {
+      return res.status(409).json({
+        success: false,
+        message:
+          "This user has associated records and cannot be safely deleted",
       });
     }
 
     await user.deleteOne();
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "User deleted successfully",
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-};
-
-// @desc    Get all startups
-// @route   GET /api/admin/startups
-// @access  Public (Admin)
-const getAdminStartups = async (req, res) => {
-  try {
-    const startups = await Startup.find().sort({ createdAt: -1 });
-    res.status(200).json({ success: true, startups });
-  } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
-  }
-};
-
-// @desc    Create a startup from Admin Panel
-// @route   POST /api/admin/startups
-// @access  Public (Admin)
-const createAdminStartup = async (req, res) => {
-  try {
-    const {
-      title,
-      name,
-      startupName,
-      description,
-      category: categoryInput,
-      user: userInput,
-      seatsNeeded,
-
-      // NEW FIELDS
-      founded,
-      size,
-      funding,
-
-      requiredSkills,
-      whatsappNumber,
-      status: statusInput,
-    } = req.body;
-
-    // 1. Resolve Category ObjectId
-    const categoryName = categoryInput || "General";
-
-    let categoryDoc = await Category.findOne({
-      name: {
-        $regex: new RegExp(`^${categoryName}$`, "i"),
-      },
-    });
-
-    if (!categoryDoc) {
-      categoryDoc = await Category.create({
-        name: categoryName,
-      });
-    }
-
-    // 2. Resolve User ObjectId
-    let userId = userInput || req.user?._id;
-
-    if (!userId) {
-      const fallbackUser = await User.findOne();
-
-      if (fallbackUser) {
-        userId = fallbackUser._id;
-      } else {
-        const defaultUser = await User.create({
-          name: "System Admin",
-          email: "admin@startupconnect.com",
-          password: "password123",
-          role: "admin",
-        });
-
-        userId = defaultUser._id;
-      }
-    }
-
-    // 3. Normalize Status
-    let formattedStatus = (statusInput || "approved").toLowerCase();
-
-    if (formattedStatus === "active") {
-      formattedStatus = "approved";
-    }
-
-    if (!["pending", "approved", "rejected"].includes(formattedStatus)) {
-      formattedStatus = "approved";
-    }
-
-    // 4. Normalize required skills
-    let formattedSkills = [];
-
-    if (Array.isArray(requiredSkills)) {
-      formattedSkills = requiredSkills;
-    } else if (typeof requiredSkills === "string") {
-      formattedSkills = requiredSkills
-        .split(",")
-        .map((skill) => skill.trim())
-        .filter(Boolean);
-    } else {
-      formattedSkills = ["Full Stack", "General"];
-    }
-
-    // 5. Construct startup payload
-    const startupData = {
-      startupName: startupName || title || name || "Untitled Venture",
-
-      description:
-        description || "A novel venture concept added via the admin console.",
-
-      category: categoryDoc._id,
-
-      user: userId,
-
-      seatsNeeded: Number(seatsNeeded) || 1,
-
-      // =========================================
-      // NEW FIELDS
-      // =========================================
-
-      founded:
-        founded !== undefined && founded !== null && founded !== ""
-          ? Number(founded)
-          : null,
-
-      size: size || "",
-
-      funding: funding || "",
-
-      // =========================================
-
-      requiredSkills: formattedSkills,
-
-      whatsappNumber: whatsappNumber || "+1234567890",
-
-      status: formattedStatus,
-    };
-
-    // 6. Save startup
-    const newStartup = await Startup.create(startupData);
-
-    // 7. Populate category and user
-    await newStartup.populate("category", "name");
-
-    await newStartup.populate("user", "name email");
-
-    // 8. Send response
-    return res.status(201).json({
-      success: true,
-      startup: newStartup,
-    });
-  } catch (error) {
-    console.error("Error creating startup in adminController:", error);
+    console.error("Delete user error:", error);
 
     return res.status(500).json({
       success: false,
-      message: error.message,
-    });
-  }
-};
-
-// @desc    Delete a startup
-// @route   DELETE /api/admin/startups/:id
-// @access  Public (Admin)
-const deleteAdminStartup = async (req, res) => {
-  try {
-    await Startup.findByIdAndDelete(req.params.id);
-    res
-      .status(200)
-      .json({ success: true, message: "Startup deleted successfully" });
-  } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
-  }
-};
-
-// @desc    Get all join requests for admin dashboard
-// @route   GET /api/admin/join-requests
-// @access  Public (Admin)
-const getAdminJoinRequests = async (req, res) => {
-  try {
-    const joinRequests = await JoinRequest.find()
-      .populate("startup", "startupName title name")
-      .populate("user", "name email")
-      .sort({ createdAt: -1 });
-
-    res.status(200).json({ success: true, joinRequests });
-  } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
-  }
-};
-
-// @desc    Update join request status (approve/reject)
-// @route   PUT /api/admin/join-requests/:id
-// @access  Public (Admin)
-// @desc    Update join request status (approve/reject)
-// @route   PUT /api/admin/join-requests/:id
-// @access  Public (Admin)
-const updateJoinRequestStatus = async (req, res) => {
-  try {
-    const { status } = req.body;
-
-    // -----------------------------------------
-    // Validate status
-    // -----------------------------------------
-    const newStatus = String(status || "").toLowerCase();
-
-    if (!["pending", "approved", "rejected"].includes(newStatus)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid status. Use pending, approved or rejected.",
-      });
-    }
-
-    // -----------------------------------------
-    // Find the join request
-    // -----------------------------------------
-    const joinRequest = await JoinRequest.findById(req.params.id);
-
-    if (!joinRequest) {
-      return res.status(404).json({
-        success: false,
-        message: "Join request not found",
-      });
-    }
-
-    // -----------------------------------------
-    // Prevent approving an already approved request
-    // -----------------------------------------
-    if (joinRequest.status === "approved" && newStatus === "approved") {
-      return res.status(400).json({
-        success: false,
-        message: "This join request is already approved",
-      });
-    }
-
-    // -----------------------------------------
-    // APPROVE REQUEST
-    // -----------------------------------------
-    if (newStatus === "approved") {
-      // Find startup and decrease seat atomically
-      const startup = await Startup.findOneAndUpdate(
-        {
-          _id: joinRequest.startup,
-          seatsNeeded: { $gt: 0 },
-        },
-        {
-          $inc: { seatsNeeded: -1 },
-        },
-        {
-          returnDocument: "after",
-        },
-      );
-
-      // No startup or no seats available
-      if (!startup) {
-        return res.status(400).json({
-          success: false,
-          message: "No seats are available in this startup",
-        });
-      }
-
-      // Approve request
-      joinRequest.status = "approved";
-      await joinRequest.save();
-
-      return res.status(200).json({
-        success: true,
-        message: "Join request approved successfully",
-        joinRequest,
-        startup: {
-          _id: startup._id,
-          startupName: startup.startupName,
-          seatsNeeded: startup.seatsNeeded,
-        },
-      });
-    }
-
-    // -----------------------------------------
-    // REJECT REQUEST
-    // -----------------------------------------
-    if (newStatus === "rejected") {
-      joinRequest.status = "rejected";
-      await joinRequest.save();
-
-      return res.status(200).json({
-        success: true,
-        message: "Join request rejected successfully",
-        joinRequest,
-      });
-    }
-
-    // -----------------------------------------
-    // PENDING
-    // -----------------------------------------
-    joinRequest.status = "pending";
-    await joinRequest.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "Join request status updated successfully",
-      joinRequest,
-    });
-  } catch (error) {
-    console.error("Error updating join request status:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: error.message,
+      message: "Unable to delete user",
     });
   }
 };
@@ -461,9 +378,4 @@ module.exports = {
   getAllUsers,
   updateUser,
   deleteUser,
-  getAdminStartups,
-  createAdminStartup,
-  deleteAdminStartup,
-  getAdminJoinRequests,
-  updateJoinRequestStatus,
 };

@@ -212,7 +212,7 @@ export default function WorkspaceDashboard() {
           </nav>
 
           {myRole === "owner" && (
-            <Link to="/companies" className="sc-ws-company-link">
+            <Link to="/company/dashboard" className="sc-ws-company-link">
               Company management
             </Link>
           )}

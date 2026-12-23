@@ -5,18 +5,8 @@ const jobPostingSchema = new mongoose.Schema(
     company: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Company",
-      default: null,
+      required: true,
       index: true,
-    },
-
-    startup: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Startup",
-      default: null,
-      index: true,
-      required: function () {
-        return !this.company;
-      },
     },
 
     owner: {

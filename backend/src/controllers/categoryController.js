@@ -1,6 +1,5 @@
 const mongoose = require("mongoose");
 const Category = require("../models/Category");
-const Startup = require("../models/Startup");
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -241,15 +240,17 @@ const deleteCategory = async (req, res) => {
       });
     }
 
-    const startupCount = await Startup.countDocuments({
-      category: id,
-    });
+    const legacyCategoryInUse = await mongoose.connection
+      .collection("startups")
+      .findOne({
+        category: category._id,
+      });
 
-    if (startupCount > 0) {
+    if (legacyCategoryInUse) {
       return res.status(409).json({
         success: false,
-        message: "Category is in use. Deactivate it instead.",
-        startupCount,
+        message:
+          "Category is in use by archived records. Deactivate it instead.",
       });
     }
 

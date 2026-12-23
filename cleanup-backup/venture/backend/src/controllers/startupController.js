@@ -2,6 +2,10 @@
 
 const Startup = require("../models/Startup");
 const JoinRequest = require("../models/JoinRequest");
+const JobPosting = require("../models/JobPosting");
+const JobApplication = require("../models/JobApplication");
+const Workspace = require("../models/Workspace");
+const Company = require("../models/Company");
 
 // @desc    Create a new startup post
 // @route   POST /api/startups

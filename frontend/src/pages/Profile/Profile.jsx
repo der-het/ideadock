@@ -1,5 +1,5 @@
-import { useState, useMemo } from "react";
-import axios from "axios";
+import { useState } from "react";
+import { getAssetUrl } from "../../services/api";
 import { useApp } from "../../context/AppContext.jsx";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -7,7 +7,6 @@ import {
   CheckCircle,
   X,
   Save,
-  Bookmark,
   Edit3,
   Sparkles,
   Compass,
@@ -65,14 +64,7 @@ const PasswordInput = ({
 };
 
 export default function Profile() {
-  const {
-    currentUser,
-    user,
-    updateProfile,
-    bookmarks = [],
-    startups = [],
-    joinRequests = [],
-  } = useApp();
+  const { currentUser, user, updateProfile, changePassword } = useApp();
 
   // Active user
   const activeUser = currentUser || user;
@@ -98,7 +90,6 @@ export default function Profile() {
   const [notificationMessage, setNotificationMessage] = useState("");
 
   // Active tab
-  const [activeTab, setActiveTab] = useState("overview");
 
   // ================================
   // CHANGE PASSWORD STATE
@@ -119,13 +110,6 @@ export default function Profile() {
   // ================================
   // DYNAMIC STATS
   // ================================
-  const dynamicTeamsJoined = useMemo(() => {
-    if (!Array.isArray(joinRequests)) return 0;
-
-    return joinRequests.filter(
-      (req) => req.status === "accepted" || req.status === "approved",
-    ).length;
-  }, [joinRequests]);
 
   const dynamicEndorsements =
     activeUser?.endorsements ?? activeUser?.stats?.endorsements ?? 0;
@@ -159,16 +143,10 @@ export default function Profile() {
   // ================================
   // STARTUPS
   // ================================
-  const startupList = Array.isArray(startups)
-    ? startups
-    : startups?.startups || [];
 
   // ================================
   // BOOKMARKS
   // ================================
-  const bookmarkedStartups = useMemo(() => {
-    return startupList.filter((s) => bookmarks.includes(s._id || s.id));
-  }, [startupList, bookmarks]);
 
   // ================================
   // OPEN PROFILE EDIT
@@ -209,53 +187,48 @@ export default function Profile() {
 
     const skillsArray = editedSkillsString
       .split(",")
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
-
-    const userId = activeUser._id || activeUser.id;
+      .map((skill) => skill.trim())
+      .filter(Boolean);
 
     try {
       setIsSaving(true);
 
-      if (updateProfile) {
-        if (avatarFile) {
-          const formData = new FormData();
+      let payload;
 
-          formData.append("userId", userId);
-          formData.append("name", editedName);
-          formData.append("title", editedTitle);
-          formData.append("location", editedLocation);
-          formData.append("bio", editedBio);
-          formData.append("skills", JSON.stringify(skillsArray));
-          formData.append("avatar", avatarFile);
+      if (avatarFile) {
+        payload = new FormData();
 
-          await updateProfile(formData);
-        } else {
-          await updateProfile({
-            userId,
-            name: editedName,
-            title: editedTitle,
-            location: editedLocation,
-            bio: editedBio,
-            skills: skillsArray,
-          });
-        }
+        payload.append("name", editedName.trim());
+        payload.append("title", editedTitle.trim());
+        payload.append("location", editedLocation.trim());
+        payload.append("bio", editedBio.trim());
+        payload.append("skills", JSON.stringify(skillsArray));
+        payload.append("avatar", avatarFile);
+      } else {
+        payload = {
+          name: editedName.trim(),
+          title: editedTitle.trim(),
+          location: editedLocation.trim(),
+          bio: editedBio.trim(),
+          skills: skillsArray,
+        };
+      }
+
+      const result = await updateProfile(payload);
+
+      if (!result?.success) {
+        throw new Error(result?.message || "Failed to update profile.");
       }
 
       setShowEditModal(false);
-
       setNotificationMessage("Profile updated successfully!");
       setShowNotification(true);
 
       setTimeout(() => {
         setShowNotification(false);
       }, 4000);
-    } catch (err) {
-      console.error("Failed to update profile:", err);
-
-      setNotificationMessage(
-        err.response?.data?.message || "Failed to update profile.",
-      );
+    } catch (error) {
+      setNotificationMessage(error.message || "Failed to update profile.");
 
       setShowNotification(true);
 
@@ -370,7 +343,7 @@ export default function Profile() {
       return path;
     }
 
-    return `http://localhost:5000${path}`;
+    return getAssetUrl(path);
   };
 
   const avatarUrl = getAvatarUrl(activeUser.avatar);
@@ -471,117 +444,7 @@ export default function Profile() {
       ========================================== */}
       <div className="gap-8 items-start">
         <div className="lg:col-span-8 space-y-6">
-          <div className="pt-2">
-            {/* OVERVIEW */}
-            {activeTab === "overview" && (
-              <div className="space-y-6">
-                {/* BIO */}
-                <div className="bg-white border border-gray-100 p-6 sm:p-8 rounded-[2rem] shadow-xs text-left space-y-4">
-                  <h3 className="font-extrabold text-gray-900 text-sm font-mono uppercase tracking-wider">
-                    Candidate Bio
-                  </h3>
-
-                  <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-line">
-                    {activeUser.bio ||
-                      "Please customize your co-founder card to write a personalized bio."}
-                  </p>
-                </div>
-
-                {/* SKILLS */}
-                <div className="bg-white border border-gray-100 p-6 sm:p-8 rounded-[2rem] shadow-xs text-left space-y-4">
-                  <h3 className="font-extrabold text-gray-900 text-sm font-mono uppercase tracking-wider">
-                    Technical Capability Lattice
-                  </h3>
-
-                  <div className="flex flex-wrap gap-2">
-                    {Array.isArray(activeUser.skills) &&
-                    activeUser.skills.length > 0 ? (
-                      activeUser.skills.map((skill) => (
-                        <span
-                          key={skill}
-                          className="px-3 py-1.5 bg-gray-50 border border-gray-100 text-xs font-bold text-gray-900 rounded-lg shadow-2xs font-mono uppercase"
-                        >
-                          {skill}
-                        </span>
-                      ))
-                    ) : (
-                      <p className="text-xs text-gray-400">
-                        No specific technical capabilities selected. Customize
-                        your profile to add skills.
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* BOOKMARKS */}
-            {activeTab === "bookmarks" && (
-              <div className="space-y-4">
-                {bookmarkedStartups.length === 0 ? (
-                  <div className="bg-white border border-gray-100 p-12 rounded-[2rem] text-center space-y-3">
-                    <Bookmark className="w-8 h-8 text-gray-300 mx-auto" />
-
-                    <h4 className="font-bold text-gray-900 text-sm">
-                      No bookmarks active
-                    </h4>
-
-                    <p className="text-xs text-gray-400">
-                      Save active listings to monitor co-founding opportunities
-                      here.
-                    </p>
-
-                    <Link
-                      to="/browse"
-                      className="text-xs font-bold text-black underline block"
-                    >
-                      Browse directory
-                    </Link>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {bookmarkedStartups.map((s) => {
-                      const startupId = s._id || s.id;
-
-                      return (
-                        <div
-                          key={startupId}
-                          className="bg-white border border-gray-100 p-5 rounded-2xl flex items-center gap-4 text-left shadow-2xs hover:border-black transition-all group relative"
-                        >
-                          {s.image && (
-                            <div className="w-12 h-12 rounded-xl border p-1 shrink-0 bg-gray-50 flex items-center justify-center">
-                              <img
-                                src={s.image}
-                                alt={s.startupName || s.name}
-                                className="w-full h-full object-contain rounded-lg"
-                              />
-                            </div>
-                          )}
-
-                          <div className="min-w-0 pr-4">
-                            <Link
-                              to={`/startup/${startupId}`}
-                              className="font-bold text-gray-900 text-sm hover:underline block truncate"
-                            >
-                              {s.startupName || s.name}
-                            </Link>
-
-                            <p className="text-[10px] text-gray-400 font-mono truncate">
-                              {s.category?.name || s.category}
-                            </p>
-
-                            <p className="text-xs text-gray-500 truncate mt-0.5">
-                              {s.description}
-                            </p>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+          <div className="pt-2">{/* OVERVIEW */}</div>
         </div>
       </div>
 

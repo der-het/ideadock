@@ -11,8 +11,8 @@ const accounts = [
     icon: UserRound,
     path: "/register/individual",
     features: [
-      "Explore startup ideas",
-      "Submit your own startup ideas",
+      "Explore jobs and internships",
+      "Apply for professional opportunities",
       "Discover and apply for jobs",
       "Join company workspaces",
       "Collaborate with your team",

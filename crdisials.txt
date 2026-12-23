@@ -1,7 +1,12 @@
 
-
+normal user
 email : work@gmail.com
 pass  : work@12345
+
+email : demo@gmail.com
+pass  : demo@12345
+
+
 
 
 email : admin@gmail.com

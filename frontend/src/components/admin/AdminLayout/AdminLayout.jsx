@@ -12,11 +12,6 @@ import {
 export default function AdminLayout() {
   const navItems = [
     {
-      label: "Manage Startup Ideas",
-      path: "/admin/startups",
-      icon: Lightbulb,
-    },
-    {
       label: "Manage Users",
       path: "/admin/users",
       icon: Users,
@@ -26,11 +21,7 @@ export default function AdminLayout() {
       path: "/admin/categories",
       icon: Tags,
     },
-    {
-      label: "Join Requests",
-      path: "/admin/requests",
-      icon: UserPlus,
-    },
+
     {
       label: "Companies",
       path: "/admin/companies",

@@ -1,246 +1,256 @@
 import { Link } from "react-router-dom";
 import { useApp } from "../../context/AppContext.jsx";
-import landingPageImage from "../../../public/landing-page.png";
 import { motion } from "motion/react";
+
 import {
-  Brain,
-  Dna,
-  Leaf,
-  CreditCard,
-  Sparkles,
-  Sprout,
-  ShieldAlert,
-  GraduationCap,
   ArrowRight,
+  BriefcaseBusiness,
+  Building2,
   Users,
-  Rocket,
-  Network,
-  Milestone,
-  Landmark,
-  PlayCircle,
-  Eye,
+  ShieldCheck,
+  MessageSquare,
+  ClipboardList,
+  Search,
+  Sparkles,
+  UserPlus,
+  LayoutDashboard,
 } from "lucide-react";
-import {
-  SECTORS,
-  TRENDING_MISSIONS,
-  TIMELINE_STEPS,
-  IMAGES,
-} from "../../constants/data.js";
+
 import "./Landing.css";
 
-const iconMap = {
-  Brain: <Brain className="w-6 h-6 text-indigo-600" />,
-  Dna: <Dna className="w-6 h-6 text-emerald-600" />,
-  Leaf: <Leaf className="w-6 h-6 text-teal-600" />,
-  CreditCard: <CreditCard className="w-6 h-6 text-cyan-600" />,
-  Sparkles: <Sparkles className="w-6 h-6 text-amber-600" />,
-  Sprout: <Sprout className="w-6 h-6 text-lime-600" />,
-  ShieldAlert: <ShieldAlert className="w-6 h-6 text-rose-600" />,
-  GraduationCap: <GraduationCap className="w-6 h-6 text-violet-600" />,
+const features = [
+  {
+    icon: BriefcaseBusiness,
+    title: "Job Opportunities",
+    description:
+      "Discover jobs and internships published by verified companies.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Company Verification",
+    description:
+      "Company accounts undergo administrator verification before recruitment.",
+  },
+  {
+    icon: Users,
+    title: "Recruitment Management",
+    description:
+      "Publish opportunities, review applicants and select suitable candidates.",
+  },
+  {
+    icon: LayoutDashboard,
+    title: "Team Workspaces",
+    description:
+      "Create dedicated workspaces for accepted applicants and team members.",
+  },
+  {
+    icon: MessageSquare,
+    title: "Team Communication",
+    description:
+      "Communicate through workspace group chats and authorized private messages.",
+  },
+  {
+    icon: ClipboardList,
+    title: "Task Management",
+    description:
+      "Assign responsibilities, set deadlines and review team progress.",
+  },
+];
+
+const workflow = [
+  {
+    step: "01",
+    icon: UserPlus,
+    title: "Create an Account",
+    description:
+      "Register as an individual or create a company account for verification.",
+  },
+  {
+    step: "02",
+    icon: Search,
+    title: "Discover Opportunities",
+    description:
+      "Browse available jobs or publish recruitment opportunities as a verified company.",
+  },
+  {
+    step: "03",
+    icon: Users,
+    title: "Recruit and Connect",
+    description:
+      "Submit applications, review candidates and accept suitable applicants.",
+  },
+  {
+    step: "04",
+    icon: LayoutDashboard,
+    title: "Collaborate Together",
+    description:
+      "Join approved workspaces, communicate with your team and manage tasks.",
+  },
+];
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: {
+    opacity: 0,
+    y: 20,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+  },
 };
 
 export default function Landing() {
   const { currentUser } = useApp();
 
-  // Simple staggered animation configs
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.1 },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { type: "spring", stiffness: 100 },
-    },
-  };
+  const dashboardPath =
+    currentUser?.role === "admin"
+      ? "/admin"
+      : currentUser?.role === "company"
+        ? "/company/dashboard"
+        : "/dashboard";
 
   return (
     <div className="overflow-x-hidden min-h-screen bg-linear-to-b from-gray-50/50 via-white to-gray-50/30">
-      {/* Hero Section */}
+      {/* Hero section */}
       <section className="relative pt-12 pb-20 md:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Hero text */}
-          <div className="lg:col-span-7 text-left space-y-6">
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="lg:col-span-7 text-left space-y-6"
+          >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 px-3 py-1.5 bg-gray-100 rounded-full text-xs font-semibold text-gray-800 border border-gray-200/50"
+              variants={itemVariants}
+              className="inline-flex items-center gap-2 px-3 py-1.5 bg-gray-100 rounded-full text-xs font-semibold text-gray-800 border border-gray-200"
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-              <span>Syndicated Co-founder Matching Engine</span>
+              <Sparkles className="w-4 h-4 text-indigo-600" />
+              Recruitment & Team Collaboration
             </motion.div>
 
             <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
+              variants={itemVariants}
               className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-gray-900 leading-tight"
             >
-              Collaborate with{" "}
-              <span className="bg-linear-to-r from-gray-900 via-indigo-900 to-black bg-clip-text text-transparent">
-                Visionaries
-              </span>{" "}
-              to Build the Future.
+              Find Opportunities.
+              <span className="block text-indigo-700">Build Better Teams.</span>
             </motion.h1>
 
             <motion.p
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
+              variants={itemVariants}
               className="text-lg text-gray-500 max-w-xl leading-relaxed"
             >
-              The unified sandbox where deep-tech founders post open ledgers,
-              modular technical stacks, and seed equity allocations to match
-              directly with vetted co-builders.
+              IdeaDock connects individuals with verified companies through job
+              opportunities, recruitment management and collaborative team
+              workspaces.
             </motion.p>
 
             <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
+              variants={itemVariants}
               className="flex flex-wrap items-center gap-4 pt-2"
             >
               <Link
-                to="/register"
-                className="bg-black hover:bg-gray-900 text-white font-semibold px-6 py-3.5 rounded-full shadow-md hover:shadow-lg flex items-center gap-2 group transition-all duration-200"
+                to="/jobs"
+                className="bg-black hover:bg-gray-900 text-white font-semibold px-6 py-3.5 rounded-full shadow-md flex items-center gap-2 transition-all"
               >
-                Explore Ventures
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                Explore Jobs
+                <ArrowRight size={18} />
               </Link>
-              {!currentUser && (
-                <Link
-                  to="/register"
-                  className="bg-white border border-gray-200 hover:border-black font-semibold text-gray-700 hover:text-black px-6 py-3.5 rounded-full transition-colors flex items-center gap-2"
-                >
-                  Join the Syndicate
-                </Link>
-              )}
-            </motion.div>
-          </div>
 
-          {/* Hero image/mockup */}
+              <Link
+                to={currentUser ? dashboardPath : "/register"}
+                className="bg-white border border-gray-200 hover:border-black font-semibold text-gray-700 px-6 py-3.5 rounded-full transition-colors"
+              >
+                {currentUser ? "Open Dashboard" : "Create Account"}
+              </Link>
+            </motion.div>
+          </motion.div>
+
+          {/* Hero image */}
           <div className="lg:col-span-5 relative">
             <motion.div
-              initial={{ opacity: 0, x: 50, scale: 0.95 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              transition={{
-                type: "spring",
-                damping: 20,
-                stiffness: 80,
-                delay: 0.2,
-              }}
-              className="relative rounded-3xl overflow-hidden shadow-2xl border border-gray-100 max-w-md lg:max-w-none mx-auto bg-white p-2 group"
+              initial={{ opacity: 0, x: 40 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6 }}
+              className="relative rounded-3xl overflow-hidden shadow-2xl border border-gray-100 bg-white p-2"
             >
               <img
-                src={landingPageImage}
-                alt="StartupConnect workspace"
-                referrerPolicy="no-referrer"
-                className="rounded-2xl object-cover w-full aspect-4/3 shadow-inner group-hover:scale-[1.02] transition-transform duration-700"
+                src="/landing-page.png"
+                alt="IdeaDock recruitment and collaboration"
+                className="rounded-2xl object-cover w-full aspect-4/3"
               />
-              <div className="absolute inset-0 bg-linear-to-t from-black/20 via-transparent to-transparent pointer-events-none rounded-2xl" />
             </motion.div>
 
-            {/* Float badges */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-              className="absolute -bottom-6 -left-6 bg-white border border-gray-100 p-4 rounded-2xl shadow-xl hidden sm:flex items-center gap-3"
-            >
-              <div className="p-2.5 bg-green-50 rounded-xl text-green-600">
-                <Users className="w-5 h-5" />
+            <div className="absolute -bottom-6 -left-6 bg-white border border-gray-100 p-4 rounded-2xl shadow-xl hidden sm:flex items-center gap-3">
+              <div className="p-3 bg-green-50 rounded-xl text-green-600">
+                <ShieldCheck size={22} />
               </div>
+
               <div>
-                <p className="text-xs font-mono text-gray-400 font-semibold uppercase tracking-wider">
-                  Matched Founders
+                <p className="text-xs text-gray-500 font-semibold">
+                  Company Accounts
                 </p>
-                <p className="text-lg font-bold text-gray-900">
-                  1,248 Specialists
-                </p>
-              </div>
-            </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
-              className="absolute -top-6 -right-6 bg-white border border-gray-100 p-4 rounded-2xl shadow-xl hidden sm:flex items-center gap-3"
-            >
-              <div className="p-2.5 bg-indigo-50 rounded-xl text-indigo-600">
-                <Rocket className="w-5 h-5" />
+                <p className="font-bold text-gray-900">Admin Verified</p>
               </div>
+            </div>
+
+            <div className="absolute -top-6 -right-6 bg-white border border-gray-100 p-4 rounded-2xl shadow-xl hidden sm:flex items-center gap-3">
+              <div className="p-3 bg-indigo-50 rounded-xl text-indigo-600">
+                <Users size={22} />
+              </div>
+
               <div>
-                <p className="text-xs font-mono text-gray-400 font-semibold uppercase tracking-wider">
-                  Active Ventures
+                <p className="text-xs text-gray-500 font-semibold">
+                  Collaboration
                 </p>
-                <p className="text-lg font-bold text-gray-900">
-                  410 Live Leads
-                </p>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
 
-      {/* Stats Section */}
-      <section className="bg-white border-y border-gray-100/60 py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            <div className="space-y-1">
-              <p className="text-3xl md:text-4xl font-extrabold tracking-tight text-gray-900">
-                14,200+
-              </p>
-              <p className="text-xs font-mono font-bold uppercase tracking-wider text-gray-400">
-                Collaborators Registered
-              </p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-3xl md:text-4xl font-extrabold tracking-tight text-gray-900">
-                420M+
-              </p>
-              <p className="text-xs font-mono font-bold uppercase tracking-wider text-gray-400">
-                Venture Funding Logged
-              </p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-3xl md:text-4xl font-extrabold tracking-tight text-gray-900">
-                89%
-              </p>
-              <p className="text-xs font-mono font-bold uppercase tracking-wider text-gray-400">
-                Match Satisfaction Index
-              </p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-3xl md:text-4xl font-extrabold tracking-tight text-gray-900">
-                550+
-              </p>
-              <p className="text-xs font-mono font-bold uppercase tracking-wider text-gray-400">
-                Successful Team Handshakes
-              </p>
+                <p className="font-bold text-gray-900">Team Workspaces</p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Sectors Grid */}
+      {/* Platform capabilities */}
+      <section className="bg-white border-y border-gray-100 py-12 px-4">
+        <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+          {[
+            "Verified Companies",
+            "Job Applications",
+            "Team Communication",
+            "Task Management",
+          ].map((label) => (
+            <div key={label} className="font-bold text-gray-800">
+              {label}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Features */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="text-center space-y-4 mb-16">
-          <p className="text-xs font-mono font-bold uppercase tracking-widest text-indigo-600">
-            The Domains
+        <div className="text-center space-y-4 mb-14">
+          <p className="text-xs font-bold uppercase tracking-widest text-indigo-600">
+            Platform Features
           </p>
-          <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-gray-900">
-            Core Technological Sectors
+
+          <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900">
+            Everything Your Team Needs
           </h2>
-          <p className="text-gray-500 max-w-lg mx-auto text-sm">
-            We curate verified syndicates across high-impact fields requiring
-            highly specific technical and product capabilities.
+
+          <p className="text-gray-500 max-w-xl mx-auto">
+            Manage recruitment and collaboration within a single platform.
           </p>
         </div>
 
@@ -248,72 +258,156 @@ export default function Landing() {
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-          className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6"
+          viewport={{ once: true }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
         >
-          {SECTORS.map((sector) => (
-            <motion.div
-              key={sector.id}
-              variants={itemVariants}
-              whileHover={{ y: -4, boxShadow: "0 10px 30px rgba(0,0,0,0.04)" }}
-              className="bg-white border border-gray-100 p-6 rounded-2xl text-left transition-all group cursor-pointer"
-            >
-              <div className="mb-4 bg-gray-50 p-3 rounded-xl inline-block group-hover:bg-gray-100/80 transition-colors">
-                {iconMap[sector.icon] || <Brain className="w-6 h-6" />}
-              </div>
-              <h4 className="font-bold text-gray-900 text-base group-hover:text-black transition-colors">
-                {sector.name}
-              </h4>
-            </motion.div>
-          ))}
+          {features.map((feature) => {
+            const Icon = feature.icon;
+
+            return (
+              <motion.div
+                key={feature.title}
+                variants={itemVariants}
+                whileHover={{ y: -4 }}
+                className="bg-white border border-gray-100 p-7 rounded-2xl shadow-sm"
+              >
+                <div className="inline-flex p-3 bg-indigo-50 text-indigo-600 rounded-xl mb-5">
+                  <Icon size={25} />
+                </div>
+
+                <h3 className="font-bold text-lg text-gray-900 mb-2">
+                  {feature.title}
+                </h3>
+
+                <p className="text-sm text-gray-500 leading-relaxed">
+                  {feature.description}
+                </p>
+              </motion.div>
+            );
+          })}
         </motion.div>
       </section>
 
-      {/* Trending Missions */}
+      {/* Account types */}
+      <section className="bg-gray-50 py-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-extrabold text-gray-900">
+              Built for Individuals and Companies
+            </h2>
+          </div>
 
-      {/* The Timeline / Process */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="text-center space-y-4 mb-20">
-          <p className="text-xs font-mono font-bold uppercase tracking-widest text-indigo-600">
-            Syndicate Workflow
-          </p>
-          <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-gray-900">
-            How StartupConnect Coordinates
-          </h2>
-          <p className="text-gray-500 max-w-lg mx-auto text-sm leading-relaxed">
-            A frictionless handshake cycle designed to eliminate standard hiring
-            delays and bring core developers and product owners together.
-          </p>
-        </div>
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="bg-white border border-gray-200 rounded-3xl p-8">
+              <Users className="text-indigo-600 mb-5" size={32} />
 
-        <div className="relative">
-          {/* Connector Line */}
-          <div className="hidden lg:block absolute top-[60px] left-[5%] right-[5%] h-0.5 bg-gray-100 z-0" />
+              <h3 className="text-2xl font-bold mb-3">For Individuals</h3>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 relative z-10">
-            {TIMELINE_STEPS.map((step, idx) => (
-              <div key={idx} className="text-left space-y-4 group">
-                <div className="flex items-center gap-4 lg:flex-col lg:items-start lg:gap-3">
-                  <div className="relative z-10 w-14 h-14 bg-white border-2 border-black rounded-full flex items-center justify-center font-extrabold text-lg text-black group-hover:bg-black group-hover:text-white transition-all duration-300 shadow-md">
-                    {step.step}
-                  </div>
-                  <div className="h-[2px] bg-indigo-100 flex-1 hidden md:block lg:hidden" />
-                </div>
-                <div className="space-y-1.5">
-                  <h4 className="font-extrabold text-gray-900 text-base">
-                    {step.title}
-                  </h4>
-                  <p className="text-xs text-gray-500 leading-relaxed">
-                    {step.description}
-                  </p>
-                </div>
-              </div>
-            ))}
+              <p className="text-gray-500 mb-6">
+                Build your professional profile, discover opportunities, apply
+                for jobs and collaborate with your team.
+              </p>
+
+              <Link
+                to="/jobs"
+                className="inline-flex items-center gap-2 font-semibold text-indigo-700"
+              >
+                Browse Opportunities
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+
+            <div className="bg-white border border-gray-200 rounded-3xl p-8">
+              <Building2 className="text-indigo-600 mb-5" size={32} />
+
+              <h3 className="text-2xl font-bold mb-3">For Companies</h3>
+
+              <p className="text-gray-500 mb-6">
+                Register your company, complete verification, recruit candidates
+                and manage your teams.
+              </p>
+
+              {!currentUser ? (
+                <Link
+                  to="/register/company"
+                  className="inline-flex items-center gap-2 font-semibold text-indigo-700"
+                >
+                  Register Company
+                  <ArrowRight size={16} />
+                </Link>
+              ) : currentUser.role === "company" ? (
+                <Link
+                  to="/company/dashboard"
+                  className="inline-flex items-center gap-2 font-semibold text-indigo-700"
+                >
+                  Company Dashboard
+                  <ArrowRight size={16} />
+                </Link>
+              ) : null}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Beautiful High Contrast CTA Block */}
+      {/* Workflow */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="text-center space-y-4 mb-16">
+          <p className="text-xs font-bold uppercase tracking-widest text-indigo-600">
+            Platform Workflow
+          </p>
+
+          <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900">
+            How IdeaDock Works
+          </h2>
+
+          <p className="text-gray-500 max-w-xl mx-auto">
+            From account registration to recruitment and teamwork.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          {workflow.map((step) => {
+            const Icon = step.icon;
+
+            return (
+              <div key={step.step} className="space-y-4">
+                <div className="w-14 h-14 bg-black text-white rounded-full flex items-center justify-center font-bold">
+                  {step.step}
+                </div>
+
+                <Icon size={25} className="text-indigo-600" />
+
+                <h3 className="font-extrabold text-gray-900">{step.title}</h3>
+
+                <p className="text-sm text-gray-500 leading-relaxed">
+                  {step.description}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Call to action */}
+      <section className="px-4 pb-20 max-w-7xl mx-auto">
+        <div className="bg-gray-900 text-white rounded-3xl p-10 md:p-16 text-center">
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-4">
+            Your Next Opportunity Starts Here
+          </h2>
+
+          <p className="text-gray-300 mb-8">
+            Connect with companies and build productive professional teams.
+          </p>
+
+          <Link
+            to={currentUser ? dashboardPath : "/register"}
+            className="inline-flex items-center gap-2 bg-white text-black px-7 py-3.5 rounded-full font-bold"
+          >
+            {currentUser ? "Go to Dashboard" : "Get Started"}
+            <ArrowRight size={18} />
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

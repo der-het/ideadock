@@ -78,7 +78,7 @@ export default function MyWorkspaces() {
           <p>Access your teams, conversations and assigned tasks.</p>
         </div>
 
-        <Link to="/companies" className="sc-company-button secondary">
+        <Link to="/company/dashboard" className="sc-company-button secondary">
           My companies
         </Link>
       </header>
@@ -142,7 +142,9 @@ export default function MyWorkspaces() {
         <div className="sc-company-empty">
           <h3>No workspaces found</h3>
 
-          <p>Join a startup team or create a workspace for your company.</p>
+          <p>
+            Join a professional team or create a workspace for your company.
+          </p>
 
           <Link to="/jobs" className="sc-company-button">
             Explore opportunities

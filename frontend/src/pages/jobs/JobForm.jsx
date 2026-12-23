@@ -6,7 +6,9 @@ import { getErrorMessage } from "../../services/api";
 
 import "../company/IndependentCompany.css";
 
-const EMPTY_STARTUPS = [];
+// ==================================================
+// HELPERS
+// ==================================================
 
 const getId = (value) => {
   if (!value) return "";
@@ -36,9 +38,7 @@ const dateInput = (value) => {
   return `${year}-${month}-${day}`;
 };
 
-const buildForm = (job, startupId) => ({
-  startupId: getId(job?.startup) || startupId || "",
-
+const buildForm = (job) => ({
   title: job?.title || "",
 
   description: job?.description || "",
@@ -62,26 +62,30 @@ const buildForm = (job, startupId) => ({
   deadline: dateInput(job?.deadline),
 });
 
+// ==================================================
+// JOB FORM
+// ==================================================
+
 export default function JobForm({
   job = null,
+
   company = null,
-  startups = EMPTY_STARTUPS,
+
   onSaved,
+
   onSuccess,
+
   onCancel,
+
   onClose,
 }) {
   const jobId = getId(job);
 
-  const companyId = getId(company);
-
-  const firstStartupId = getId(startups?.[0]);
+  const companyId = getId(company) || getId(job?.company);
 
   const isEditing = Boolean(jobId);
 
-  const isCompanyJob = Boolean(companyId);
-
-  const [form, setForm] = useState(() => buildForm(job, firstStartupId));
+  const [form, setForm] = useState(() => buildForm(job));
 
   const [saving, setSaving] = useState(false);
 
@@ -99,56 +103,56 @@ export default function JobForm({
 
   const previousJobId = useRef(jobId);
 
-  // Reset only when switching to a different job.
-  // Do not reset whenever the parent re-renders.
+  // Reset only when switching to another job.
+
   useEffect(() => {
     if (previousJobId.current !== jobId) {
       previousJobId.current = jobId;
 
-      setForm(buildForm(job, firstStartupId));
+      setForm(buildForm(job));
 
       setError("");
+
       setSuccess("");
+
       setFieldErrors({});
+
       setPublished(false);
     }
-  }, [jobId, job, firstStartupId]);
+  }, [jobId, job]);
 
-  // Set a default startup without clearing
-  // information already entered by the user.
-  useEffect(() => {
-    if (!isCompanyJob && !isEditing && firstStartupId) {
-      setForm((previous) => {
-        if (previous.startupId) {
-          return previous;
-        }
-
-        return {
-          ...previous,
-          startupId: firstStartupId,
-        };
-      });
-    }
-  }, [firstStartupId, isCompanyJob, isEditing]);
+  // ==================================================
+  // INPUT CHANGE
+  // ==================================================
 
   const handleChange = (event) => {
     const { name, value } = event.target;
 
     setForm((previous) => ({
       ...previous,
+
       [name]: value,
     }));
 
     setFieldErrors((previous) => ({
       ...previous,
+
       [name]: "",
     }));
 
     setError("");
   };
 
+  // ==================================================
+  // VALIDATE FORM
+  // ==================================================
+
   const validateForm = () => {
     const errors = {};
+
+    if (!companyId) {
+      errors.companyId = "An approved company profile is required.";
+    }
 
     if (!form.title.trim()) {
       errors.title = "Enter a job title.";
@@ -164,10 +168,6 @@ export default function JobForm({
 
     if (form.requirements.trim().length > 3000) {
       errors.requirements = "Requirements cannot exceed 3000 characters.";
-    }
-
-    if (!isEditing && !isCompanyJob && !form.startupId) {
-      errors.startupId = "Select an approved startup.";
     }
 
     const vacancies = Number(form.vacancies);
@@ -195,11 +195,18 @@ export default function JobForm({
 
     return {
       errors,
+
       vacancies,
+
       deadline,
+
       deadlineChanged,
     };
   };
+
+  // ==================================================
+  // SUBMIT FORM
+  // ==================================================
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -209,6 +216,7 @@ export default function JobForm({
     }
 
     setError("");
+
     setSuccess("");
 
     const { errors, vacancies, deadline, deadlineChanged } = validateForm();
@@ -259,11 +267,7 @@ export default function JobForm({
     }
 
     if (!isEditing) {
-      if (isCompanyJob) {
-        payload.companyId = companyId;
-      } else {
-        payload.startupId = form.startupId;
-      }
+      payload.companyId = companyId;
     }
 
     submittingRef.current = true;
@@ -300,8 +304,8 @@ export default function JobForm({
     }
 
     // Keep refresh errors separate from API errors.
-    // Prevent accidentally publishing a duplicate job
-    // if the listing refresh fails after creation.
+    // Prevent duplicate submissions when refreshing fails.
+
     try {
       const callback = onSaved || onSuccess;
 
@@ -315,6 +319,10 @@ export default function JobForm({
     }
   };
 
+  // ==================================================
+  // FIELD ERROR
+  // ==================================================
+
   const fieldError = (name) => {
     if (!fieldErrors[name]) {
       return null;
@@ -325,7 +333,9 @@ export default function JobForm({
         role="alert"
         style={{
           color: "#dc2626",
+
           display: "block",
+
           marginTop: 4,
         }}
       >
@@ -333,6 +343,10 @@ export default function JobForm({
       </small>
     );
   };
+
+  // ==================================================
+  // FORM UI
+  // ==================================================
 
   return (
     <section className="ic-panel">
@@ -342,13 +356,20 @@ export default function JobForm({
 
           <h2>{isEditing ? "Edit job listing" : "Publish job listing"}</h2>
 
-          {isCompanyJob && (
+          {companyId && (
             <p className="ic-muted">
-              Recruiting for {company?.name || "your company"}
+              Recruiting for{" "}
+              {company?.name || job?.company?.name || "your company"}
             </p>
           )}
         </div>
       </div>
+
+      {!companyId && (
+        <div className="ic-alert ic-alert-error">
+          An approved company profile is required before managing job listings.
+        </div>
+      )}
 
       <form
         ref={formRef}
@@ -357,27 +378,7 @@ export default function JobForm({
         noValidate
         aria-busy={saving}
       >
-        {!isCompanyJob && !isEditing && (
-          <label>
-            Approved startup *
-            <select
-              name="startupId"
-              value={form.startupId}
-              onChange={handleChange}
-              required
-              aria-invalid={Boolean(fieldErrors.startupId)}
-            >
-              <option value="">Select startup</option>
-
-              {startups.map((startup) => (
-                <option key={getId(startup)} value={getId(startup)}>
-                  {startup.startupName || startup.name}
-                </option>
-              ))}
-            </select>
-            {fieldError("startupId")}
-          </label>
-        )}
+        {/* JOB TITLE */}
 
         <label>
           Job title *
@@ -392,6 +393,8 @@ export default function JobForm({
           />
           {fieldError("title")}
         </label>
+
+        {/* DESCRIPTION */}
 
         <label>
           Job description *
@@ -408,6 +411,8 @@ export default function JobForm({
           {fieldError("description")}
         </label>
 
+        {/* REQUIREMENTS */}
+
         <label>
           Requirements
           <textarea
@@ -421,6 +426,8 @@ export default function JobForm({
           {fieldError("requirements")}
         </label>
 
+        {/* REQUIRED SKILLS */}
+
         <label>
           Required skills
           <input
@@ -433,6 +440,8 @@ export default function JobForm({
         </label>
 
         <div className="ic-form-grid">
+          {/* EMPLOYMENT TYPE */}
+
           <label>
             Employment type
             <select
@@ -454,6 +463,8 @@ export default function JobForm({
             </select>
           </label>
 
+          {/* WORK MODE */}
+
           <label>
             Work mode
             <select
@@ -469,6 +480,8 @@ export default function JobForm({
             </select>
           </label>
 
+          {/* LOCATION */}
+
           <label>
             Location
             <input
@@ -480,6 +493,8 @@ export default function JobForm({
             />
           </label>
 
+          {/* COMPENSATION */}
+
           <label>
             Compensation
             <input
@@ -490,6 +505,8 @@ export default function JobForm({
               placeholder="₹80,000 per month"
             />
           </label>
+
+          {/* VACANCIES */}
 
           <label>
             Vacancies *
@@ -507,6 +524,8 @@ export default function JobForm({
             {fieldError("vacancies")}
           </label>
 
+          {/* DEADLINE */}
+
           <label>
             Application deadline
             <input
@@ -520,12 +539,15 @@ export default function JobForm({
           </label>
         </div>
 
+        {/* ERROR MESSAGE */}
+
         {error && (
           <div
             className="ic-alert ic-alert-error"
             role="alert"
             style={{
               marginTop: 12,
+
               marginBottom: 12,
             }}
           >
@@ -533,11 +555,15 @@ export default function JobForm({
           </div>
         )}
 
+        {/* SUCCESS MESSAGE */}
+
         {success && (
           <div className="ic-alert ic-alert-success" role="status">
             {success}
           </div>
         )}
+
+        {/* SAVING MESSAGE */}
 
         {saving && (
           <p className="ic-muted" role="status">
@@ -547,11 +573,13 @@ export default function JobForm({
           </p>
         )}
 
+        {/* FORM ACTIONS */}
+
         <div className="ic-actions">
           <button
             className="ic-button"
             type="submit"
-            disabled={saving || published}
+            disabled={saving || published || !companyId}
           >
             {saving
               ? "Saving..."

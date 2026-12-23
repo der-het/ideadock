@@ -64,7 +64,7 @@ const fail = (res, error, fallback) => {
 const populateWorkspace = (query) => {
   return query
     .populate("company", "name logo companyType status verificationStatus")
-    .populate("startup", "startupName category status")
+
     .populate("owner", "name email avatar companyName")
     .populate("teamLeader", "name avatar title")
     .populate("reviewedBy", "name");
@@ -110,20 +110,12 @@ const getEligibleApplications = async (company, applicationIds) => {
       throw accessError("Application does not belong to your recruitment", 403);
     }
 
-    if (company.companyType === "independent") {
-      if (
-        !sameId(job.company, company._id) ||
-        !sameId(application.company, company._id)
-      ) {
-        throw accessError("Application belongs to another company", 403);
-      }
-    } else {
-      if (
-        !sameId(job.startup, company.startup) ||
-        !sameId(application.startup, company.startup)
-      ) {
-        throw accessError("Application belongs to another startup", 403);
-      }
+    if (
+      company.companyType !== "independent" ||
+      !sameId(job.company, company._id) ||
+      !sameId(application.company, company._id)
+    ) {
+      throw accessError("Application belongs to another company", 403);
     }
 
     await assertRecruitmentActive(job);
@@ -203,6 +195,7 @@ const requestWorkspace = async (req, res) => {
         const company = await Company.findOne({
           _id: companyId,
           owner: req.user._id,
+          companyType: "independent",
         });
 
         if (!company) {
@@ -228,7 +221,7 @@ const requestWorkspace = async (req, res) => {
 
         return Workspace.create({
           company: company._id,
-          startup: company.startup || null,
+
           owner: req.user._id,
           teamLeader: req.user._id,
           name: name.trim(),
@@ -254,6 +247,9 @@ const requestWorkspace = async (req, res) => {
 // MY WORKSPACES
 const getMyWorkspaces = async (req, res) => {
   try {
+    const companyIds = await Company.distinct("_id", {
+      companyType: "independent",
+    });
     const memberships = await WorkspaceMember.find({
       user: req.user._id,
       status: {
@@ -263,6 +259,7 @@ const getMyWorkspaces = async (req, res) => {
 
     const workspaces = await populateWorkspace(
       Workspace.find({
+        company: { $in: companyIds },
         $or: [
           { owner: req.user._id },
           {
@@ -940,6 +937,125 @@ const removeMember = async (req, res) => {
   }
 };
 
+// ADD ACCEPTED APPLICANT TO EXISTING WORKSPACE
+const addMember = async (req, res) => {
+  try {
+    const { applicationId } = req.body || {};
+
+    validateId(applicationId, "application ID");
+
+    const membership = await withWorkspaceLock(req.workspace._id, async () => {
+      const workspace = await Workspace.findOne({
+        _id: req.workspace._id,
+        owner: req.user._id,
+        status: "active",
+      });
+
+      if (!workspace) {
+        throw accessError("Active workspace not found", 404);
+      }
+
+      const company = await assertWorkspaceCompany(workspace);
+
+      const [application] = await getEligibleApplications(company, [
+        applicationId,
+      ]);
+
+      const existingMember = await WorkspaceMember.exists({
+        workspace: workspace._id,
+        user: application.applicant,
+      });
+
+      if (existingMember) {
+        throw accessError(
+          "This applicant already has a membership record in this workspace",
+          409,
+        );
+      }
+
+      // Reserve the accepted application before granting access.
+      const reserved = await JobApplication.updateOne(
+        {
+          _id: application._id,
+          company: company._id,
+          status: "accepted",
+          workspace: null,
+        },
+        {
+          $set: {
+            workspace: workspace._id,
+          },
+        },
+      );
+
+      if (reserved.modifiedCount !== 1) {
+        throw accessError("Applicant availability has changed", 409);
+      }
+
+      const membershipId = new mongoose.Types.ObjectId();
+
+      try {
+        await assertWorkspaceCompany(workspace);
+
+        const member = await WorkspaceMember.create({
+          _id: membershipId,
+          workspace: workspace._id,
+          user: application.applicant,
+          application: application._id,
+          role: "member",
+          status: "active",
+          membershipLocked: true,
+          joinedAt: new Date(),
+        });
+
+        return member;
+      } catch (error) {
+        // Check whether membership creation actually committed
+        // before releasing the application reservation.
+        try {
+          const committed = await WorkspaceMember.findById(membershipId);
+
+          if (committed) {
+            return committed;
+          }
+
+          await JobApplication.updateOne(
+            {
+              _id: application._id,
+              workspace: workspace._id,
+            },
+            {
+              $set: {
+                workspace: null,
+              },
+            },
+          );
+        } catch (rollbackError) {
+          console.error(
+            "MEMBER ENROLLMENT RECOVERY FAILED:",
+            application._id,
+            rollbackError,
+          );
+
+          throw accessError(
+            "Enrollment interrupted. Contact the administrator.",
+            500,
+          );
+        }
+
+        throw error;
+      }
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Applicant added to workspace successfully",
+      membership,
+    });
+  } catch (error) {
+    return fail(res, error, "Unable to add workspace member");
+  }
+};
 // ADMIN MEMBER LIST
 const getAdminMembers = async (req, res) => {
   try {
@@ -1131,6 +1247,7 @@ module.exports = {
   requestLeave,
   reviewLeave,
   removeMember,
+  addMember,
   getAdminMembers,
   adminRemoveMember,
   updateWorkspaceStatus,

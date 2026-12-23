@@ -4,19 +4,9 @@ const companySchema = new mongoose.Schema(
   {
     companyType: {
       type: String,
-      enum: ["startup", "independent"],
-      default: "startup",
+      enum: ["independent"],
+      default: "independent",
       index: true,
-    },
-
-    startup: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Startup",
-      default: null,
-
-      required: function () {
-        return this.companyType === "startup";
-      },
     },
 
     owner: {
@@ -67,9 +57,7 @@ const companySchema = new mongoose.Schema(
 
     companySize: {
       type: String,
-
       enum: ["", "1-10", "11-50", "51-200", "201-500", "501-1000", "1000+"],
-
       default: "",
     },
 
@@ -89,12 +77,8 @@ const companySchema = new mongoose.Schema(
 
     verificationStatus: {
       type: String,
-
       enum: ["pending", "approved", "rejected", "suspended"],
-
-      default: function () {
-        return this.companyType === "independent" ? "pending" : "approved";
-      },
+      default: "pending",
     },
 
     verifiedBy: {
@@ -120,46 +104,15 @@ const companySchema = new mongoose.Schema(
   },
 );
 
-// Ensure that startup-based companies have
-// a startup reference and independent companies
-// do not require one.
-companySchema.pre("validate", function () {
-  if (this.companyType === "independent") {
-    this.startup = null;
-  }
-});
-
-// One company per startup.
-// Independent companies are excluded.
-companySchema.index(
-  {
-    startup: 1,
-  },
-  {
-    unique: true,
-
-    partialFilterExpression: {
-      startup: {
-        $type: "objectId",
-      },
-    },
-
-    name: "unique_company_startup",
-  },
-);
-
-// One independent company per company account.
 companySchema.index(
   {
     owner: 1,
   },
   {
     unique: true,
-
     partialFilterExpression: {
       companyType: "independent",
     },
-
     name: "unique_independent_company_owner",
   },
 );

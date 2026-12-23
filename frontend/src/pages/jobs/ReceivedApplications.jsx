@@ -20,7 +20,10 @@ import {
 } from "../../services/jobService";
 
 import { getErrorMessage, getAssetUrl } from "../../services/api";
-
+import {
+  getMyWorkspaces,
+  addWorkspaceMember,
+} from "../../services/workspaceService";
 import "../company/IndependentCompany.css";
 
 const getId = (value) => String(value?._id || value?.id || value || "");
@@ -42,7 +45,7 @@ export default function ReceivedApplications() {
 
   const [applications, setApplications] = useState([]);
   const [jobs, setJobs] = useState([]);
-
+  const [workspaces, setWorkspaces] = useState([]);
   const [jobFilter, setJobFilter] = useState(
     searchParams.get("jobId") || "all",
   );
@@ -141,6 +144,77 @@ export default function ReceivedApplications() {
     }
   };
 
+  const handleAddMember = async (event, application) => {
+    event.preventDefault();
+
+    if (
+      busyId ||
+      loading ||
+      !isCompany ||
+      !canReview ||
+      application.status !== "accepted" ||
+      application.workspace
+    ) {
+      return;
+    }
+
+    const formData = new FormData(event.currentTarget);
+
+    const workspaceId = String(formData.get("workspaceId") || "");
+
+    const workspace = workspaces.find(
+      (item) =>
+        getId(item) === workspaceId &&
+        item.status === "active" &&
+        getId(item.owner) === getId(currentUser) &&
+        getId(item.company) === getId(application.company),
+    );
+
+    if (!workspace) {
+      setError("Please select a valid active workspace.");
+      return;
+    }
+
+    const applicantName = application.applicant?.name || "Applicant";
+
+    const confirmed = window.confirm(
+      `Add ${applicantName} to ${workspace.name}?`,
+    );
+
+    if (!confirmed) return;
+
+    setBusyId(application._id);
+    setError("");
+    setSuccess("");
+
+    try {
+      await addWorkspaceMember(workspaceId, application._id);
+
+      setApplications((previous) =>
+        previous.map((item) =>
+          getId(item) === getId(application)
+            ? {
+                ...item,
+                workspace: {
+                  _id: workspaceId,
+                  name: workspace.name,
+                  status: workspace.status,
+                },
+              }
+            : item,
+        ),
+      );
+
+      setSuccess(`${applicantName} added to ${workspace.name} successfully.`);
+
+      await loadData();
+    } catch (error) {
+      setError(getErrorMessage(error, "Unable to add applicant to workspace."));
+    } finally {
+      setBusyId("");
+    }
+  };
+
   const filtered = applications.filter((application) => {
     const applicant = application.applicant || {};
     const job = application.job || {};
@@ -216,7 +290,7 @@ export default function ReceivedApplications() {
           </button>
 
           <Link
-            to={isCompany ? "/company/dashboard" : "/companies"}
+            to={isCompany ? "/company/dashboard" : "/dashboard"}
             className="ic-button"
           >
             Manage company
@@ -361,7 +435,6 @@ export default function ReceivedApplications() {
                     {getJobCompanyName({
                       ...job,
                       company: job.company || application.company,
-                      startup: job.startup || application.startup,
                     })}
                   </p>
 
@@ -452,27 +525,115 @@ export default function ReceivedApplications() {
                 )}
 
                 {application.status === "accepted" && (
-                  <div
-                    className="ic-alert ic-alert-success"
-                    style={{ marginTop: 20 }}
-                  >
+                  <div style={{ marginTop: 24 }}>
                     {application.workspace ? (
-                      <>
-                        Assigned to a workspace.{" "}
+                      <div className="ic-alert ic-alert-success">
+                        <strong>Assigned to a workspace</strong>
+
+                        {application.workspace?.name && (
+                          <p>{application.workspace.name}</p>
+                        )}
+
                         <Link
+                          className="ic-text-link"
                           to={`/workspaces/${getId(application.workspace)}`}
                         >
                           View workspace
                         </Link>
-                      </>
+                      </div>
                     ) : (
                       <>
-                        Applicant accepted and available for workspace creation.{" "}
-                        <Link
-                          to={isCompany ? "/company/dashboard" : "/companies"}
-                        >
-                          Manage workspaces
-                        </Link>
+                        <div className="ic-alert ic-alert-success">
+                          Applicant accepted and ready for workspace enrollment.
+                        </div>
+
+                        {isCompany && canReview && (
+                          <>
+                            {workspaces.some(
+                              (workspace) =>
+                                workspace.status === "active" &&
+                                getId(workspace.owner) === getId(currentUser) &&
+                                getId(workspace.company) ===
+                                  getId(application.company),
+                            ) ? (
+                              <form
+                                className="ic-form"
+                                style={{ marginTop: 20 }}
+                                onSubmit={(event) =>
+                                  handleAddMember(event, application)
+                                }
+                              >
+                                <h3>Add to existing workspace</h3>
+
+                                <p className="ic-muted">
+                                  Select an active workspace to enroll this
+                                  applicant as a team member.
+                                </p>
+
+                                <label>
+                                  Select workspace
+                                  <select
+                                    name="workspaceId"
+                                    defaultValue=""
+                                    required
+                                    disabled={Boolean(busyId) || loading}
+                                  >
+                                    <option value="" disabled>
+                                      Choose a workspace
+                                    </option>
+
+                                    {workspaces
+                                      .filter(
+                                        (workspace) =>
+                                          workspace.status === "active" &&
+                                          getId(workspace.owner) ===
+                                            getId(currentUser) &&
+                                          getId(workspace.company) ===
+                                            getId(application.company),
+                                      )
+                                      .map((workspace) => (
+                                        <option
+                                          key={workspace._id}
+                                          value={workspace._id}
+                                        >
+                                          {workspace.name} — Slot{" "}
+                                          {workspace.slot}
+                                        </option>
+                                      ))}
+                                  </select>
+                                </label>
+
+                                <div className="ic-actions">
+                                  <button
+                                    type="submit"
+                                    className="ic-button"
+                                    disabled={Boolean(busyId) || loading}
+                                  >
+                                    <Users size={18} />
+
+                                    {busyId === application._id
+                                      ? "Adding member..."
+                                      : "Add to Workspace"}
+                                  </button>
+                                </div>
+                              </form>
+                            ) : (
+                              <div
+                                className="ic-alert"
+                                style={{ marginTop: 16 }}
+                              >
+                                <p>No active workspace is available.</p>
+
+                                <Link
+                                  className="ic-text-link"
+                                  to="/company/dashboard"
+                                >
+                                  Manage workspaces
+                                </Link>
+                              </div>
+                            )}
+                          </>
+                        )}
                       </>
                     )}
                   </div>

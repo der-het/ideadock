@@ -99,7 +99,7 @@ export default function ManageWorkspaces() {
     const text = [
       workspace.name,
       workspace.company?.name,
-      workspace.startup?.startupName,
+
       workspace.owner?.name,
       workspace.owner?.email,
     ]
@@ -212,14 +212,15 @@ export default function ManageWorkspaces() {
     }
   };
 
-  const getOccupiedSlots = (startupId) =>
-    workspaces.filter(
-      (workspace) =>
-        getId(workspace.startup) === startupId &&
-        workspace.occupiesSlot !== false &&
-        ["pending", "active", "suspended"].includes(workspace.status),
-    ).length;
+  const getOccupiedSlots = (companyId) => {
+    if (!companyId) return 0;
 
+    return workspaces.filter(
+      (workspace) =>
+        getId(workspace.company) === companyId &&
+        workspace.occupiesSlot === true,
+    ).length;
+  };
   const stats = [
     {
       label: "Total workspaces",
@@ -337,7 +338,7 @@ export default function ManageWorkspaces() {
 
               <tbody>
                 {visibleWorkspaces.map((workspace) => {
-                  const occupied = getOccupiedSlots(getId(workspace.startup));
+                  const occupied = getOccupiedSlots(getId(workspace.company));
 
                   return (
                     <tr key={workspace._id}>
@@ -347,11 +348,7 @@ export default function ManageWorkspaces() {
                         <small>Slot {workspace.slot}</small>
                       </td>
 
-                      <td>
-                        {workspace.company?.name ||
-                          workspace.startup?.startupName ||
-                          "Unavailable"}
-                      </td>
+                      <td>{workspace.company?.name || "Unavailable"}</td>
 
                       <td>
                         {workspace.owner?.name || "Unavailable"}
@@ -436,11 +433,6 @@ export default function ManageWorkspaces() {
             <div>
               <span>Company</span>
               <strong>{selected.company?.name || "Unavailable"}</strong>
-            </div>
-
-            <div>
-              <span>Startup</span>
-              <strong>{selected.startup?.startupName || "Unavailable"}</strong>
             </div>
 
             <div>

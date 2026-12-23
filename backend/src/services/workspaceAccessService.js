@@ -3,8 +3,11 @@ const mongoose = require("mongoose");
 const Workspace = require("../models/Workspace");
 const WorkspaceMember = require("../models/WorkspaceMember");
 const Company = require("../models/Company");
-const Startup = require("../models/Startup");
 const User = require("../models/User");
+
+// ========================================
+// COMMON HELPERS
+// ========================================
 
 const sameId = (first, second) => {
   if (!first || !second) return false;
@@ -20,44 +23,52 @@ const accessError = (message, statusCode = 403) => {
   return error;
 };
 
+// ========================================
+// COMPANY ACCESS VALIDATION
+// ========================================
+
 const assertCompanyActive = async (company, session = null) => {
-  if (!company || company.status !== "active") {
+  if (
+    !company ||
+    company.companyType !== "independent" ||
+    company.status !== "active"
+  ) {
     throw accessError("Company is unavailable or suspended");
   }
 
-  if (company.companyType === "independent") {
-    if (company.verificationStatus !== "approved") {
-      throw accessError("Company verification is required");
-    }
-
-    const owner = await User.exists({
-      _id: company.owner,
-      role: "company",
-      verificationStatus: "approved",
-    }).session(session);
-
-    if (!owner) {
-      throw accessError("Company account is not approved");
-    }
-
-    return company;
+  if (company.verificationStatus !== "approved") {
+    throw accessError("Company verification is required");
   }
 
-  const startup = await Startup.exists({
-    _id: company.startup,
-    user: company.owner,
-    status: "approved",
+  const owner = await User.exists({
+    _id: company.owner,
+    role: "company",
+    verificationStatus: "approved",
   }).session(session);
 
-  if (!startup) {
-    throw accessError("The linked startup is not approved");
+  if (!owner) {
+    throw accessError("Company account is not approved");
   }
 
   return company;
 };
 
+// ========================================
+// WORKSPACE COMPANY VALIDATION
+// ========================================
+
 const assertWorkspaceCompany = async (workspace, session = null) => {
-  const company = await Company.findById(workspace.company).session(session);
+  if (
+    !workspace ||
+    !workspace.company ||
+    !mongoose.isValidObjectId(workspace.company._id || workspace.company)
+  ) {
+    throw accessError("Workspace company is invalid");
+  }
+
+  const company = await Company.findById(
+    workspace.company._id || workspace.company,
+  ).session(session);
 
   await assertCompanyActive(company, session);
 
@@ -65,15 +76,12 @@ const assertWorkspaceCompany = async (workspace, session = null) => {
     throw accessError("Workspace ownership is invalid");
   }
 
-  if (
-    company.companyType !== "independent" &&
-    !sameId(company.startup, workspace.startup)
-  ) {
-    throw accessError("Workspace startup is invalid");
-  }
-
   return company;
 };
+
+// ========================================
+// WORKSPACE MEMBERSHIP AND PERMISSIONS
+// ========================================
 
 const getWorkspaceAccess = async (workspaceId, userId, session = null) => {
   if (
@@ -119,6 +127,10 @@ const getWorkspaceAccess = async (workspaceId, userId, session = null) => {
     myRole: isOwner ? "owner" : isLeader ? "leader" : "member",
   };
 };
+
+// ========================================
+// EXPORTS
+// ========================================
 
 module.exports = {
   sameId,

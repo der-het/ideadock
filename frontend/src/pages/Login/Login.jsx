@@ -82,7 +82,10 @@ export default function Login() {
             </h2>
             <p className="text-gray-500 text-sm leading-relaxed">
               Unlock your co-founder terminal to audit your requests, explore
-              recommended vectors, and bookmark listings.
+              <p>
+                Access professional opportunities, manage your applications, and
+                collaborate with your team.
+              </p>
             </p>
           </div>
 

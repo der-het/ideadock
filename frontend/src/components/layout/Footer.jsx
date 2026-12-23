@@ -1,66 +1,60 @@
 import { Github, Twitter, Linkedin, Heart } from "lucide-react";
-
 import { Link } from "react-router-dom";
-
 import { useApp } from "../../context/AppContext";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
-
   const { currentUser } = useApp();
 
   const isAdmin = currentUser?.role === "admin";
+  const isCompany = currentUser?.role === "company";
+
+  const companyApproved = currentUser?.verificationStatus === "approved";
 
   const platformLinks = [
-    {
-      label: "Home",
-      path: "/",
-    },
-    {
-      label: "About IDEADOCK",
-      path: "/about",
-    },
-    {
-      label: "Browse Ventures",
-      path: "/browse",
-    },
-    {
-      label: "Explore Jobs",
-      path: "/jobs",
-    },
+    { label: "Home", path: "/" },
+    { label: "About IDEADOCK", path: "/about" },
+    { label: "Explore Jobs", path: "/jobs" },
   ];
 
   const guestLinks = [
-    {
-      label: "Create Profile",
-      path: "/register",
-    },
-    {
-      label: "Login Access",
-      path: "/login",
-    },
+    { label: "Create Account", path: "/register" },
+    { label: "Sign In", path: "/login" },
   ];
 
   const memberLinks = [
+    { label: "My Dashboard", path: "/dashboard" },
+    { label: "My Applications", path: "/my-applications" },
+    { label: "My Workspaces", path: "/workspaces" },
+    { label: "My Profile", path: "/profile" },
+  ];
+
+  const companyLinks = [
     {
-      label: "My Dashboard",
-      path: "/dashboard",
+      label: "Company Dashboard",
+      path: "/company/dashboard",
     },
+
+    ...(companyApproved
+      ? [
+          {
+            label: "Manage Jobs",
+            path: "/my-jobs",
+          },
+          {
+            label: "Received Applications",
+            path: "/received-applications",
+          },
+          {
+            label: "My Workspaces",
+            path: "/workspaces",
+          },
+        ]
+      : []),
+
     {
-      label: "My Applications",
-      path: "/my-applications",
-    },
-    {
-      label: "My Companies",
-      path: "/companies",
-    },
-    {
-      label: "Manage Jobs",
-      path: "/my-jobs",
-    },
-    {
-      label: "My Workspaces",
-      path: "/workspaces",
+      label: "Account Settings",
+      path: "/profile",
     },
   ];
 
@@ -68,6 +62,10 @@ export default function Footer() {
     {
       label: "Admin Console",
       path: "/admin",
+    },
+    {
+      label: "Manage Companies",
+      path: "/admin/companies",
     },
     {
       label: "Manage Workspaces",
@@ -79,7 +77,9 @@ export default function Footer() {
     ? guestLinks
     : isAdmin
       ? adminLinks
-      : memberLinks;
+      : isCompany
+        ? companyLinks
+        : memberLinks;
 
   return (
     <footer className="bg-white border-t border-gray-100">
@@ -103,15 +103,13 @@ export default function Footer() {
             </Link>
 
             <p className="text-gray-500 text-sm max-w-sm mb-4 leading-relaxed">
-              Fostering synergies between deep-tech pioneers, skilled
-              architects, and visionary builders. Elevating collaborations to
-              drive real-world transformation.
+              Connecting talented individuals with verified companies through
+              professional recruitment and meaningful collaboration.
             </p>
 
             <p className="text-gray-500 text-sm max-w-sm mb-6 leading-relaxed">
-              Discover startup opportunities, recruit talented collaborators,
-              build your company, and work together in dedicated team
-              workspaces.
+              Discover job opportunities, recruit skilled professionals, manage
+              dedicated team workspaces, and achieve shared goals with IDEADOCK.
             </p>
 
             {/* SOCIAL ICONS */}
@@ -152,11 +150,11 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* ECOSYSTEM LINKS */}
+          {/* ACCOUNT LINKS */}
 
           <div>
             <h5 className="text-xs font-bold uppercase tracking-widest text-gray-900 mb-4 font-mono">
-              {currentUser ? "Your Ecosystem" : "Join Ecosystem"}
+              {currentUser ? "Your Account" : "Get Started"}
             </h5>
 
             <ul className="space-y-3 text-sm">
@@ -183,8 +181,8 @@ export default function Footer() {
 
           <p className="text-xs text-gray-400 flex items-center gap-1">
             Engineered with{" "}
-            <Heart className="w-3 h-3 text-red-500 fill-red-500" /> for
-            visionaries worldwide.
+            <Heart className="w-3 h-3 text-red-500 fill-red-500" /> for teams
+            worldwide.
           </p>
         </div>
       </div>

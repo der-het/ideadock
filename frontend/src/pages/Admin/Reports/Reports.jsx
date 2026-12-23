@@ -1,171 +1,399 @@
-import React, { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
+
 import {
-  FileBarChart,
-  Calendar,
-  Download,
-  TrendingUp,
-  ArrowUpRight,
-  TrendingDown,
   Users,
+  Building2,
   Briefcase,
-  Layers,
-} from 'lucide-react';
-import './Reports.css';
+  FileText,
+  LayoutDashboard,
+  Clock,
+  RefreshCw,
+  Download,
+  AlertCircle,
+  Loader2,
+} from "lucide-react";
 
-export default function Reports() {
-  const [timeframe, setTimeframe] = useState('This Month');
+import api, { getErrorMessage } from "../../../services/api";
 
-  const cards = [
-    { title: 'System Health', value: '99.98%', desc: 'Platform operational state', trend: 'Optimal', type: 'success' },
-    { title: 'Active Connections', value: '14,842', desc: 'Active peer interactions', trend: '+15.2%', type: 'success' },
-    { title: 'Investor Meetings', value: '438', desc: 'Scheduled matchmaking pitches', trend: '+8.4%', type: 'success' },
-    { title: 'Platform Flagged Rate', value: '0.8%', desc: 'Moderated community content', trend: '-2.4%', type: 'error' },
-  ];
+import "./Reports.css";
 
-  // Helper to generate coordinates for a SVG Line chart
-  const lineData = [10, 45, 30, 85, 45, 90, 110, 80, 140, 130, 180, 195];
-  const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  
-  const width = 800;
-  const height = 280;
-  const maxVal = Math.max(...lineData);
-  const minVal = Math.min(...lineData);
-  const range = maxVal - minVal || 1;
+const formatNumber = (value) => Number(value ?? 0).toLocaleString();
 
-  const points = lineData
-    .map((val, index) => {
-      const x = (index / (lineData.length - 1)) * (width - 80) + 40;
-      const y = height - ((val - minVal) / range) * (height - 80) - 40;
-      return `${x},${y}`;
-    })
-    .join(' ');
+function StatCard({ icon: Icon, label, value, description }) {
+  return (
+    <div className="id-report-stat">
+      <div className="id-report-icon">
+        <Icon size={21} />
+      </div>
+
+      <p className="id-report-stat-label">{label}</p>
+
+      <h3>{formatNumber(value)}</h3>
+
+      <p className="id-report-description">{description}</p>
+    </div>
+  );
+}
+
+function Breakdown({ title, description, items }) {
+  const total = items.reduce((sum, item) => sum + Number(item.value || 0), 0);
 
   return (
-    <div className="reports-page">
-      {/* Page Header */}
-      <div className="admin-page-header">
-        <div className="admin-page-title-box">
-          <h2 className="admin-page-title">Reports & Analytics</h2>
-          <p className="admin-page-subtitle">Track platform engagements, user acquisition curves, and server health logs.</p>
+    <section className="id-report-panel">
+      <h3>{title}</h3>
+
+      <p className="id-report-description">{description}</p>
+
+      <div className="id-report-breakdown">
+        {items.map((item) => {
+          const percentage =
+            total > 0 ? (Number(item.value || 0) / total) * 100 : 0;
+
+          return (
+            <div key={item.label} className="id-report-progress-row">
+              <div className="id-report-progress-label">
+                <span>{item.label}</span>
+
+                <strong>
+                  {formatNumber(item.value)} ({Math.round(percentage)}%)
+                </strong>
+              </div>
+
+              <div
+                className="id-report-progress-track"
+                role="progressbar"
+                aria-label={item.label}
+                aria-valuenow={Math.round(percentage)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div
+                  className={`id-report-progress-fill ${item.color}`}
+                  style={{
+                    width: `${percentage}%`,
+                  }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+export default function Reports() {
+  const [stats, setStats] = useState(null);
+  const [generatedAt, setGeneratedAt] = useState(null);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const requestRef = useRef(0);
+
+  const loadReports = useCallback(async () => {
+    const requestId = ++requestRef.current;
+
+    try {
+      setLoading(true);
+      setError("");
+
+      const { data } = await api.get("/reports/summary");
+
+      if (requestId !== requestRef.current) {
+        return;
+      }
+
+      if (!data?.success || !data?.stats) {
+        throw new Error(data?.message || "Invalid report response.");
+      }
+
+      setStats(data.stats);
+      setGeneratedAt(data.generatedAt);
+    } catch (err) {
+      if (requestId !== requestRef.current) {
+        return;
+      }
+
+      setError(getErrorMessage(err, "Unable to load platform reports."));
+    } finally {
+      if (requestId === requestRef.current) {
+        setLoading(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    loadReports();
+
+    return () => {
+      requestRef.current += 1;
+    };
+  }, [loadReports]);
+
+  const downloadReport = () => {
+    if (!stats) return;
+
+    const rows = [
+      ["Metric", "Value"],
+      ["Registered Individuals", stats.individuals],
+      ["Company Accounts", stats.companyAccounts],
+      ["Verified Company Accounts", stats.verifiedCompanies],
+      ["Pending Companies", stats.pendingCompanies],
+      ["Total Job Postings", stats.totalJobs],
+      ["Open Status Jobs", stats.openJobs],
+      ["Closed Jobs", stats.closedJobs],
+      ["Total Applications", stats.totalApplications],
+      ["Pending Applications", stats.pendingApplications],
+      ["Accepted Applications", stats.acceptedApplications],
+      ["Rejected Applications", stats.rejectedApplications],
+      ["Withdrawn Applications", stats.withdrawnApplications],
+      ["Active Workspaces", stats.activeWorkspaces],
+      ["Pending Workspaces", stats.pendingWorkspaces],
+      ["Suspended Workspaces", stats.suspendedWorkspaces],
+      ["Closed Workspaces", stats.closedWorkspaces],
+      ["Pending Approvals", stats.pendingApprovals],
+      ["Generated At", generatedAt],
+    ];
+
+    const csv = rows
+      .map((row) =>
+        row
+          .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
+          .join(","),
+      )
+      .join("\n");
+
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download = `ideadock-report-${new Date()
+      .toISOString()
+      .slice(0, 10)}.csv`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+    }, 1000);
+  };
+
+  const cards = stats
+    ? [
+        {
+          icon: Users,
+          label: "Registered Individuals",
+          value: stats.individuals,
+          description: "Individual platform accounts",
+        },
+        {
+          icon: Building2,
+          label: "Verified Companies",
+          value: stats.verifiedCompanies,
+          description: "Approved company accounts",
+        },
+        {
+          icon: Briefcase,
+          label: "Published Jobs",
+          value: stats.totalJobs,
+          description: "All independent company job records",
+        },
+        {
+          icon: FileText,
+          label: "Job Applications",
+          value: stats.totalApplications,
+          description: "Applications received by companies",
+        },
+        {
+          icon: LayoutDashboard,
+          label: "Active Workspaces",
+          value: stats.activeWorkspaces,
+          description: "Operational team workspaces",
+        },
+        {
+          icon: Clock,
+          label: "Pending Approvals",
+          value: stats.pendingApprovals,
+          description: "Company and workspace reviews",
+        },
+      ]
+    : [];
+
+  return (
+    <div className="id-reports">
+      {/* PAGE HEADER */}
+
+      <header className="id-report-header">
+        <div>
+          <span className="id-report-eyebrow">PLATFORM OVERVIEW</span>
+
+          <h1>Reports & Analytics</h1>
+
+          <p>Monitor recruitment, company accounts and workspace activity.</p>
         </div>
-        <div className="admin-header-actions">
-          <div className="timeframe-selector">
-            <Calendar size={14} className="timeframe-icon" />
-            <select value={timeframe} onChange={(e) => setTimeframe(e.target.value)}>
-              <option value="This Week">This Week</option>
-              <option value="This Month">This Month</option>
-              <option value="This Year">This Year</option>
-            </select>
-          </div>
-          <button className="btn-primary" onClick={() => alert('Downloading Analytical Report...')}>
-            <Download size={16} /> Download PDF
+
+        <div className="id-report-actions">
+          <button
+            type="button"
+            className="id-report-button secondary"
+            onClick={loadReports}
+            disabled={loading}
+          >
+            <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+            Refresh
+          </button>
+
+          <button
+            type="button"
+            className="id-report-button primary"
+            onClick={downloadReport}
+            disabled={loading || !stats || Boolean(error)}
+          >
+            <Download size={16} />
+            Export CSV
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Stats Widgets */}
-      <div className="reports-stats-grid">
-        {cards.map((card, idx) => (
-          <div className="report-stat-card" key={idx}>
-            <div className="stat-card-row">
-              <span className="stat-card-title">{card.title}</span>
-              <span className={`stat-card-trend-pill ${card.type === 'error' ? 'red' : 'green'}`}>
-                {card.trend}
-              </span>
-            </div>
-            <h3 className="stat-card-val">{card.value}</h3>
-            <p className="stat-card-desc">{card.desc}</p>
-          </div>
-        ))}
-      </div>
+      {/* ERROR STATE */}
 
-      {/* Main Analytical Chart & Progress */}
-      <div className="reports-dashboard-grid">
-        {/* Main Growth Curve Chart */}
-        <div className="chart-panel-card">
-          <div className="panel-header">
-            <h4 className="panel-title">User Growth Curve (Annual)</h4>
-            <span className="panel-subtitle">Acquisitions across entrepreneurs and venture capitals</span>
+      {error && (
+        <div className="id-report-error" role="alert">
+          <AlertCircle size={20} />
+
+          <div>
+            <strong>Unable to refresh reports</strong>
+            <p>{error}</p>
+
+            {stats && <p>Showing the last successful report.</p>}
           </div>
 
-          <div className="chart-canvas-wrapper">
-            <svg className="custom-report-chart" viewBox={`0 0 ${width} ${height}`} width="100%" height="100%">
-              {/* Grid Lines */}
-              {[0, 0.25, 0.5, 0.75, 1].map((ratio, idx) => {
-                const y = height - ratio * (height - 80) - 40;
-                return (
-                  <g key={idx}>
-                    <line x1="40" y1={y} x2={width - 40} y2={y} stroke="var(--color-surface-container-high)" strokeDasharray="4 4" />
-                    <text x="15" y={y + 4} fill="var(--color-on-surface-variant)" fontSize="10" fontWeight="600" opacity="0.7">
-                      {Math.round(ratio * maxVal)}
-                    </text>
-                  </g>
-                );
-              })}
-
-              {/* Chart Line Path */}
-              <polyline
-                fill="none"
-                stroke="var(--color-primary)"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points={points}
-              />
-
-              {/* Data Interactive circles */}
-              {lineData.map((val, idx) => {
-                const x = (idx / (lineData.length - 1)) * (width - 80) + 40;
-                const y = height - ((val - minVal) / range) * (height - 80) - 40;
-                return (
-                  <g key={idx} className="chart-dot-group">
-                    <circle cx={x} cy={y} r="5" fill="var(--color-surface)" stroke="var(--color-primary)" strokeWidth="3" />
-                    <title>{labels[idx]}: {val} Signups</title>
-                  </g>
-                );
-              })}
-
-              {/* X Axis Labels */}
-              {labels.map((lbl, idx) => {
-                const x = (idx / (labels.length - 1)) * (width - 80) + 40;
-                return (
-                  <text key={idx} x={x} y={height - 10} fill="var(--color-on-surface-variant)" fontSize="11" fontWeight="600" textAnchor="middle" opacity="0.8">
-                    {lbl}
-                  </text>
-                );
-              })}
-            </svg>
-          </div>
+          <button type="button" onClick={loadReports} disabled={loading}>
+            Retry
+          </button>
         </div>
+      )}
 
-        {/* Category Breakdown Panel */}
-        <div className="breakdown-panel-card">
-          <div className="panel-header">
-            <h4 className="panel-title">Sectors Volume Share</h4>
-            <span className="panel-subtitle">Platform submission ratio by sector</span>
+      {/* LOADING STATE */}
+
+      {loading && !stats && (
+        <div className="id-report-loading">
+          <Loader2 size={28} className="animate-spin" />
+
+          <p>Loading platform statistics...</p>
+        </div>
+      )}
+
+      {stats && (
+        <>
+          <div className="id-report-update">
+            <span>All-time platform statistics</span>
+
+            {generatedAt && (
+              <span>Updated: {new Date(generatedAt).toLocaleString()}</span>
+            )}
           </div>
 
-          <div className="breakdown-progress-list">
-            {[
-              { name: 'Fintech Platforms', percentage: 34, count: '436', color: 'var(--color-primary)' },
-              { name: 'Digital Health / Telehealth', percentage: 28, count: '359', color: 'var(--color-tertiary)' },
-              { name: 'Enterprise SaaS Services', percentage: 22, count: '282', color: 'var(--color-secondary)' },
-              { name: 'Sustainability & GreenTech', percentage: 11, count: '147', color: 'var(--color-success)' },
-              { name: 'Autonomous ML Systems', percentage: 5, count: '61', color: 'var(--color-warning)' },
-            ].map((sector, idx) => (
-              <div className="breakdown-progress-row" key={idx}>
-                <div className="row-labels">
-                  <span className="sector-name-label">{sector.name}</span>
-                  <span className="sector-count-label">{sector.count} ({sector.percentage}%)</span>
-                </div>
-                <div className="progress-bar-track">
-                  <div className="progress-bar-fill" style={{ width: `${sector.percentage}%`, backgroundColor: sector.color }} />
-                </div>
-              </div>
+          {/* STATISTICS */}
+
+          <div className="id-report-grid">
+            {cards.map((card) => (
+              <StatCard key={card.label} {...card} />
             ))}
           </div>
-        </div>
-      </div>
+
+          {/* STATUS BREAKDOWNS */}
+
+          <div className="id-report-panels">
+            <Breakdown
+              title="Application Status"
+              description="Distribution of candidate applications"
+              items={[
+                {
+                  label: "Pending",
+                  value: stats.pendingApplications,
+                  color: "amber",
+                },
+                {
+                  label: "Accepted",
+                  value: stats.acceptedApplications,
+                  color: "green",
+                },
+                {
+                  label: "Rejected",
+                  value: stats.rejectedApplications,
+                  color: "red",
+                },
+                {
+                  label: "Withdrawn",
+                  value: stats.withdrawnApplications,
+                  color: "gray",
+                },
+              ]}
+            />
+
+            <Breakdown
+              title="Workspace Status"
+              description="Distribution of tracked workspace states"
+              items={[
+                {
+                  label: "Active",
+                  value: stats.activeWorkspaces,
+                  color: "green",
+                },
+                {
+                  label: "Pending",
+                  value: stats.pendingWorkspaces,
+                  color: "amber",
+                },
+                {
+                  label: "Suspended",
+                  value: stats.suspendedWorkspaces,
+                  color: "red",
+                },
+                {
+                  label: "Closed",
+                  value: stats.closedWorkspaces,
+                  color: "gray",
+                },
+              ]}
+            />
+          </div>
+
+          {/* ADDITIONAL INFORMATION */}
+
+          <section className="id-report-panel">
+            <h3>Operational Summary</h3>
+
+            <p className="id-report-description">
+              Current company and recruitment records
+            </p>
+
+            <div className="id-report-summary">
+              {[
+                ["Total company accounts", stats.companyAccounts],
+                ["Companies awaiting verification", stats.pendingCompanies],
+                ["Jobs marked open", stats.openJobs],
+                ["Closed job postings", stats.closedJobs],
+                ["Workspaces awaiting approval", stats.pendingWorkspaces],
+              ].map(([label, value]) => (
+                <div key={label} className="id-report-summary-row">
+                  <span>{label}</span>
+
+                  <strong>{formatNumber(value)}</strong>
+                </div>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
     </div>
   );
 }

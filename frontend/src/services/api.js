@@ -1,12 +1,12 @@
 import axios from "axios";
 
-export const API_URL = (
+const API_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000/api"
 ).replace(/\/+$/, "");
 
 export const SERVER_URL = API_URL.replace(/\/api$/, "");
 
-export const TOKEN_KEY = "sc_token";
+const TOKEN_KEY = "sc_token";
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
 

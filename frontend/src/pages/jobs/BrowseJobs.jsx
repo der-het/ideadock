@@ -106,7 +106,10 @@ export default function BrowseJobs() {
         <h1>Find your next opportunity</h1>
 
         <p className="ic-muted">
-          Explore jobs, internships and opportunities from companies and startup
+          <p>
+            Explore jobs, internships and professional opportunities from
+            verified companies.
+          </p>
           teams.
         </p>
       </header>
@@ -305,7 +308,13 @@ export default function BrowseJobs() {
                     {job.compensation || "Compensation not specified"}
                   </strong>
 
-                  <Link className="ic-button" to={`/jobs/${job._id}`}>
+                  <Link
+                    to={`/jobs/${job._id}`}
+                    className="inline-flex items-center justify-center gap-2
+    rounded-xl bg-blue-600 px-6 py-3 font-semibold
+    !text-white hover:bg-blue-700 hover:!text-white
+    transition-colors"
+                  >
                     View opportunity
                     <ArrowRight size={16} />
                   </Link>

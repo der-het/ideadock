@@ -2,14 +2,20 @@ const mongoose = require("mongoose");
 
 const JobPosting = require("../models/JobPosting");
 const JobApplication = require("../models/JobApplication");
+const Company = require("../models/Company");
 
 const {
   sameId,
   createError,
+  getRecruitmentSource,
   assertRecruitmentActive,
   isJobAvailable,
   handleControllerError,
 } = require("../services/recruitmentService");
+
+// ==================================================
+// POPULATE APPLICATION
+// ==================================================
 
 const populateApplication = (query) => {
   return query
@@ -18,30 +24,28 @@ const populateApplication = (query) => {
       select:
         "title description employmentType workMode " +
         "location compensation vacancies acceptedCount " +
-        "status deadline company startup owner",
-      populate: [
-        {
-          path: "company",
-          select: "name logo website companyType",
-        },
-        {
-          path: "startup",
-          select: "startupName category",
-        },
-      ],
+        "status deadline company owner",
+      populate: {
+        path: "company",
+        select: "name logo website companyType",
+      },
     })
     .populate("company", "name logo website companyType")
-    .populate("startup", "startupName category")
     .populate("applicant", "name email avatar title bio skills location")
     .populate("reviewedBy", "name avatar")
     .populate("workspace", "name status");
 };
+
+// ==================================================
+// VALIDATION
+// ==================================================
 
 const validatePortfolio = (value) => {
   if (!value) return true;
 
   try {
     const url = new URL(value);
+
     return ["http:", "https:"].includes(url.protocol);
   } catch {
     return false;
@@ -56,12 +60,27 @@ const validateStatusFilter = (status) => {
   }
 };
 
+const requireIndividualAccount = (user) => {
+  if (!user || user.role !== "user") {
+    throw createError(
+      "Only individual accounts can manage personal applications",
+      403,
+    );
+  }
+};
+
+const getIndependentCompanyIds = () =>
+  Company.distinct("_id", {
+    companyType: "independent",
+  });
+
+// ==================================================
 // APPLY FOR JOB
+// ==================================================
+
 const applyForJob = async (req, res) => {
   try {
-    if (req.user.role !== "user") {
-      throw createError("Only individual accounts can apply for jobs", 403);
-    }
+    requireIndividualAccount(req.user);
 
     const { jobId, coverLetter, portfolioUrl = "" } = req.body;
 
@@ -112,11 +131,15 @@ const applyForJob = async (req, res) => {
 
     const application = await JobApplication.create({
       job: job._id,
-      company: job.company || null,
-      startup: job.startup || null,
+
+      company: job.company,
+
       applicant: req.user._id,
+
       coverLetter: coverLetter.trim(),
+
       portfolioUrl: portfolioUrl.trim(),
+
       status: "pending",
     });
 
@@ -126,7 +149,9 @@ const applyForJob = async (req, res) => {
 
     return res.status(201).json({
       success: true,
+
       message: "Application submitted successfully",
+
       application: populated,
     });
   } catch (error) {
@@ -134,15 +159,26 @@ const applyForJob = async (req, res) => {
   }
 };
 
+// ==================================================
 // INDIVIDUAL APPLICATIONS
+// ==================================================
+
 const getMyApplications = async (req, res) => {
   try {
+    requireIndividualAccount(req.user);
+
     const { status } = req.query;
 
     validateStatusFilter(status);
 
+    const companyIds = await getIndependentCompanyIds();
+
     const filter = {
       applicant: req.user._id,
+
+      company: {
+        $in: companyIds,
+      },
     };
 
     if (status && status !== "all") {
@@ -152,6 +188,7 @@ const getMyApplications = async (req, res) => {
     const applications = await populateApplication(
       JobApplication.find(filter).sort({
         createdAt: -1,
+        _id: -1,
       }),
     );
 
@@ -164,15 +201,22 @@ const getMyApplications = async (req, res) => {
   }
 };
 
+// ==================================================
 // RECEIVED APPLICATIONS
+// ==================================================
+
 const getReceivedApplications = async (req, res) => {
   try {
     const { jobId, companyId, status } = req.query;
 
     validateStatusFilter(status);
 
+    const source = await getRecruitmentSource(req.user, companyId);
+
     const jobFilter = {
       owner: req.user._id,
+
+      company: source.company,
     };
 
     if (jobId) {
@@ -183,17 +227,11 @@ const getReceivedApplications = async (req, res) => {
       jobFilter._id = jobId;
     }
 
-    if (companyId) {
-      if (!mongoose.isValidObjectId(companyId)) {
-        throw createError("Invalid company ID");
-      }
-
-      jobFilter.company = companyId;
-    }
-
     const jobs = await JobPosting.find(jobFilter).select("_id");
 
     const filter = {
+      company: source.company,
+
       job: {
         $in: jobs.map((job) => job._id),
       },
@@ -206,6 +244,7 @@ const getReceivedApplications = async (req, res) => {
     const applications = await populateApplication(
       JobApplication.find(filter).sort({
         createdAt: -1,
+        _id: -1,
       }),
     );
 
@@ -222,12 +261,18 @@ const getReceivedApplications = async (req, res) => {
   }
 };
 
+// ==================================================
 // RELEASE RESERVED VACANCY
+// ==================================================
+
 const releaseReservedVacancy = async (jobId) => {
   const result = await JobPosting.updateOne(
     {
       _id: jobId,
-      acceptedCount: { $gt: 0 },
+
+      acceptedCount: {
+        $gt: 0,
+      },
     },
     {
       $inc: {
@@ -241,14 +286,19 @@ const releaseReservedVacancy = async (jobId) => {
   }
 };
 
+// ==================================================
 // ACCEPT OR REJECT APPLICATION
 // Compatible with standalone MongoDB.
+// ==================================================
+
 const reviewApplication = async (req, res) => {
   let reservedJobId = null;
+
   let decisionCommitted = false;
 
   try {
     const { id } = req.params;
+
     const { status, decisionNote = "" } = req.body;
 
     if (!mongoose.isValidObjectId(id)) {
@@ -263,7 +313,13 @@ const reviewApplication = async (req, res) => {
       throw createError("Invalid decision note");
     }
 
-    const application = await JobApplication.findById(id);
+    const source = await getRecruitmentSource(req.user);
+
+    const application = await JobApplication.findOne({
+      _id: id,
+
+      company: source.company,
+    });
 
     if (!application) {
       throw createError("Application not found", 404);
@@ -271,11 +327,18 @@ const reviewApplication = async (req, res) => {
 
     const job = await JobPosting.findOne({
       _id: application.job,
+
       owner: req.user._id,
+
+      company: source.company,
     });
 
     if (!job) {
       throw createError("Application not found", 404);
+    }
+
+    if (!sameId(application.company, job.company)) {
+      throw createError("Invalid application company", 403);
     }
 
     if (application.status !== "pending") {
@@ -285,12 +348,18 @@ const reviewApplication = async (req, res) => {
     await assertRecruitmentActive(job);
 
     // Atomically reserve one available vacancy.
+
     if (status === "accepted") {
       const updatedJob = await JobPosting.findOneAndUpdate(
         {
           _id: job._id,
+
           owner: req.user._id,
+
+          company: source.company,
+
           status: "open",
+
           $expr: {
             $lt: ["$acceptedCount", "$vacancies"],
           },
@@ -312,25 +381,34 @@ const reviewApplication = async (req, res) => {
       reservedJobId = job._id;
     }
 
-    // Recheck recruitment permissions before committing.
+    // Recheck permissions before committing.
+
     await assertRecruitmentActive(job);
 
-    // Only one request can change a pending application.
+    // Only one request can review a pending application.
+
     const updatedApplication = await JobApplication.findOneAndUpdate(
       {
         _id: application._id,
+
+        company: source.company,
+
         status: "pending",
       },
       {
         $set: {
           status,
+
           decisionNote: decisionNote.trim(),
+
           reviewedBy: req.user._id,
+
           reviewedAt: new Date(),
         },
       },
       {
         returnDocument: "after",
+
         runValidators: true,
       },
     );
@@ -345,24 +423,29 @@ const reviewApplication = async (req, res) => {
 
     return res.status(200).json({
       success: true,
+
       message: `Application ${status}`,
+
       application: populated || updatedApplication,
     });
   } catch (error) {
-    // Compensate for a reserved vacancy when
-    // the application decision did not complete.
+    // Release reserved vacancy if the review failed.
+
     if (reservedJobId && !decisionCommitted) {
       try {
         await releaseReservedVacancy(reservedJobId);
       } catch (rollbackError) {
         console.error("APPLICATION VACANCY ROLLBACK FAILED:", {
           jobId: String(reservedJobId),
+
           applicationId: req.params.id,
+
           error: rollbackError.message,
         });
 
         return res.status(500).json({
           success: false,
+
           message:
             "Application review failed. " +
             "Vacancy count requires administrator review.",
@@ -374,18 +457,31 @@ const reviewApplication = async (req, res) => {
   }
 };
 
+// ==================================================
 // WITHDRAW APPLICATION
+// ==================================================
+
 const withdrawApplication = async (req, res) => {
   try {
+    requireIndividualAccount(req.user);
+
     if (!mongoose.isValidObjectId(req.params.id)) {
       throw createError("Invalid application ID");
     }
+
+    const companyIds = await getIndependentCompanyIds();
 
     const application = await populateApplication(
       JobApplication.findOneAndUpdate(
         {
           _id: req.params.id,
+
           applicant: req.user._id,
+
+          company: {
+            $in: companyIds,
+          },
+
           status: "pending",
         },
         {
@@ -395,6 +491,7 @@ const withdrawApplication = async (req, res) => {
         },
         {
           returnDocument: "after",
+
           runValidators: true,
         },
       ),
@@ -406,7 +503,9 @@ const withdrawApplication = async (req, res) => {
 
     return res.status(200).json({
       success: true,
+
       message: "Application withdrawn",
+
       application,
     });
   } catch (error) {
@@ -414,12 +513,22 @@ const withdrawApplication = async (req, res) => {
   }
 };
 
+// ==================================================
+// EXPORT CONTROLLERS
+// ==================================================
+
 module.exports = {
   applyForJob,
+
   createApplication: applyForJob,
+
   getMyApplications,
+
   getReceivedApplications,
+
   reviewApplication,
+
   updateApplicationStatus: reviewApplication,
+
   withdrawApplication,
 };

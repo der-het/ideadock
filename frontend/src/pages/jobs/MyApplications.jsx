@@ -210,7 +210,6 @@ export default function MyApplications() {
             const companyName = getJobCompanyName({
               ...job,
               company: job.company || application.company,
-              startup: job.startup || application.startup,
             });
 
             return (

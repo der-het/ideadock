@@ -270,7 +270,7 @@ export default function ManageUsers() {
               ) : (
                 filteredUsers.map((user) => {
                   const name = user.name || "Anonymous Member";
-                  const email = user.email || "no-email@startup.io";
+                  const email = user.email || "Not provided";
                   const role = user.role || "Member";
                   const joinedDate = user.createdAt
                     ? new Date(user.createdAt).toLocaleDateString("en-US", {
@@ -388,7 +388,7 @@ export default function ManageUsers() {
                 <input
                   type="email"
                   required
-                  placeholder="jordan@startup.io"
+                  placeholder="jordan@example.com"
                   value={formData.email}
                   onChange={(e) =>
                     setFormData({ ...formData, email: e.target.value })

@@ -212,7 +212,7 @@ const markPrivateMessagesRead = async (workspaceId, userId, senderId) => {
 
 module.exports = {
   getWorkspaceAccess,
-  validatePrivateAccess,
+
   createMessage,
   getMessageHistory,
   markPrivateMessagesRead,

@@ -54,7 +54,7 @@ export default function WorkspaceOverview({
           <div>
             <span>Company</span>
 
-            <strong>{workspace.company?.name || "Startup company"}</strong>
+            <strong>{workspace.company?.name || "Company"}</strong>
           </div>
 
           <div>
@@ -90,7 +90,7 @@ export default function WorkspaceOverview({
         >
           <strong>Team members</strong>
 
-          <span>View and manage your startup team.</span>
+          <span>View and manage your workspace team.</span>
         </button>
 
         <button className="sc-ws-quick-card" onClick={() => onNavigate("chat")}>

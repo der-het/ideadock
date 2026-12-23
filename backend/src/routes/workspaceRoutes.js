@@ -19,6 +19,7 @@ const {
   requestLeave,
   reviewLeave,
   removeMember,
+  addMember,
   getAdminMembers,
   adminRemoveMember,
   updateWorkspaceStatus,
@@ -51,6 +52,14 @@ router.get("/my", protect, getMyWorkspaces);
 // ---------------------------------------
 
 router.get("/:id", protect, workspaceProtect, getWorkspace);
+
+router.post(
+  "/:id/members",
+  protect,
+  workspaceProtect,
+  workspaceOwner,
+  addMember,
+);
 
 router.put(
   "/:id/leader",

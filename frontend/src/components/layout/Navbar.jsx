@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+﻿import React, { useEffect, useRef, useState } from "react";
 
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 
@@ -13,20 +13,17 @@ import {
 
 import { useApp } from "../../context/AppContext";
 import { getAssetUrl } from "../../services/api";
-
 import { getDashboardPath } from "../auth/RoleRoute";
 
 const visitorLinks = [
   { label: "Home", path: "/" },
   { label: "About", path: "/about" },
-  { label: "Ventures", path: "/browse" },
   { label: "Jobs", path: "/jobs" },
 ];
 
 const individualLinks = [
-  { label: "Ventures", path: "/browse" },
-  { label: "Jobs", path: "/jobs" },
   { label: "Dashboard", path: "/dashboard" },
+  { label: "Jobs", path: "/jobs" },
   { label: "My Applications", path: "/my-applications" },
   { label: "My Workspaces", path: "/workspaces" },
 ];
@@ -56,34 +53,38 @@ export default function Navbar() {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [founderOpen, setFounderOpen] = useState(false);
 
   const navRef = useRef(null);
 
   const role = currentUser?.role;
 
-  const links =
+  const companyApproved = currentUser?.verificationStatus === "approved";
+
+  const visibleLinks =
     role === "company"
-      ? companyLinks
+      ? companyApproved
+        ? companyLinks
+        : companyLinks.slice(0, 1)
       : role === "admin"
         ? adminLinks
         : role === "user"
           ? individualLinks
           : visitorLinks;
 
-  const companyApproved = currentUser?.verificationStatus === "approved";
+  const displayName =
+    role === "company"
+      ? currentUser?.companyName || currentUser?.name || "Company"
+      : currentUser?.name || currentUser?.fullName || "Account";
 
   useEffect(() => {
     setMobileOpen(false);
     setProfileOpen(false);
-    setFounderOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
     const handleOutside = (event) => {
       if (navRef.current && !navRef.current.contains(event.target)) {
         setProfileOpen(false);
-        setFounderOpen(false);
         setMobileOpen(false);
       }
     };
@@ -91,7 +92,6 @@ export default function Navbar() {
     const handleEscape = (event) => {
       if (event.key === "Escape") {
         setProfileOpen(false);
-        setFounderOpen(false);
         setMobileOpen(false);
       }
     };
@@ -109,13 +109,12 @@ export default function Navbar() {
 
   const handleLogout = () => {
     logout();
+
     setProfileOpen(false);
     setMobileOpen(false);
+
     navigate("/login", { replace: true });
   };
-
-  const visibleLinks =
-    role === "company" && !companyApproved ? companyLinks.slice(0, 1) : links;
 
   const dropdownLink =
     "block px-4 py-3 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600";
@@ -127,6 +126,8 @@ export default function Navbar() {
     >
       <div className="max-w-[1440px] mx-auto px-5 lg:px-8">
         <div className="h-[76px] flex items-center justify-between gap-5">
+          {/* LOGO */}
+
           <Link
             to={currentUser ? getDashboardPath(currentUser) : "/"}
             className="flex items-center gap-2 shrink-0"
@@ -134,50 +135,26 @@ export default function Navbar() {
             <img src="/logo.svg" alt="IDEADOCK" className="h-9 w-auto" />
           </Link>
 
-          <nav className="hidden xl:flex items-center gap-6">
-            {visibleLinks.map((link) => (
-              <NavLink
-                key={link.path}
-                to={link.path}
-                className={navClass}
-                end={link.path === "/"}
-              >
-                {link.label}
-              </NavLink>
-            ))}
+          {/* DESKTOP NAVIGATION */}
 
-            {role === "user" && (
-              <div className="relative">
-                <button
-                  className="flex items-center gap-1 text-sm font-semibold text-slate-600"
-                  onClick={() => {
-                    setFounderOpen(!founderOpen);
-                    setProfileOpen(false);
-                  }}
-                  aria-expanded={founderOpen}
+          <nav
+            aria-label="Main navigation"
+            className="hidden xl:flex items-center gap-6"
+          >
+            {!authLoading &&
+              visibleLinks.map((link) => (
+                <NavLink
+                  key={link.path}
+                  to={link.path}
+                  className={navClass}
+                  end={link.path === "/"}
                 >
-                  Founder
-                  <ChevronDown size={15} />
-                </button>
-
-                {founderOpen && (
-                  <div className="absolute top-full mt-4 right-0 w-56 rounded-xl border border-slate-200 bg-white shadow-lg overflow-hidden">
-                    <Link to="/companies" className={dropdownLink}>
-                      Startup companies
-                    </Link>
-
-                    <Link to="/my-jobs" className={dropdownLink}>
-                      Manage recruitment
-                    </Link>
-
-                    <Link to="/received-applications" className={dropdownLink}>
-                      Received applications
-                    </Link>
-                  </div>
-                )}
-              </div>
-            )}
+                  {link.label}
+                </NavLink>
+              ))}
           </nav>
+
+          {/* ACCOUNT CONTROLS */}
 
           <div className="flex items-center gap-3">
             {!authLoading && !currentUser && (
@@ -201,10 +178,11 @@ export default function Navbar() {
             {currentUser && (
               <div className="relative">
                 <button
+                  type="button"
                   className="flex items-center gap-3"
                   onClick={() => {
-                    setProfileOpen(!profileOpen);
-                    setFounderOpen(false);
+                    setProfileOpen((previous) => !previous);
+                    setMobileOpen(false);
                   }}
                   aria-expanded={profileOpen}
                   aria-label="Account menu"
@@ -225,9 +203,7 @@ export default function Navbar() {
 
                   <div className="hidden md:block text-left">
                     <p className="text-sm font-semibold text-slate-800 max-w-36 truncate">
-                      {role === "company"
-                        ? currentUser.companyName || currentUser.name
-                        : currentUser.name}
+                      {displayName}
                     </p>
 
                     <p className="text-xs text-slate-500 capitalize">
@@ -238,11 +214,13 @@ export default function Navbar() {
                   <ChevronDown size={15} className="text-slate-500" />
                 </button>
 
+                {/* ACCOUNT DROPDOWN */}
+
                 {profileOpen && (
                   <div className="absolute right-0 top-full mt-4 w-60 bg-white rounded-xl border border-slate-200 shadow-lg overflow-hidden">
                     <div className="p-4 border-b border-slate-100">
                       <p className="text-sm font-semibold truncate">
-                        {currentUser.name}
+                        {displayName}
                       </p>
 
                       <p className="text-xs text-slate-500 truncate">
@@ -253,21 +231,31 @@ export default function Navbar() {
                     <Link
                       to={getDashboardPath(currentUser)}
                       className={dropdownLink}
+                      onClick={() => setProfileOpen(false)}
                     >
                       Dashboard
                     </Link>
 
-                    <Link to="/profile" className={dropdownLink}>
+                    <Link
+                      to="/profile"
+                      className={dropdownLink}
+                      onClick={() => setProfileOpen(false)}
+                    >
                       Account settings
                     </Link>
 
                     {role === "user" && (
-                      <Link to="/my-applications" className={dropdownLink}>
+                      <Link
+                        to="/my-applications"
+                        className={dropdownLink}
+                        onClick={() => setProfileOpen(false)}
+                      >
                         My applications
                       </Link>
                     )}
 
                     <button
+                      type="button"
                       onClick={handleLogout}
                       className="flex items-center gap-2 w-full text-left px-4 py-3 text-sm text-red-600 border-t border-slate-100 hover:bg-red-50"
                     >
@@ -279,10 +267,13 @@ export default function Navbar() {
               </div>
             )}
 
+            {/* MOBILE TOGGLE */}
+
             <button
+              type="button"
               className="xl:hidden p-2 text-slate-700"
               onClick={() => {
-                setMobileOpen(!mobileOpen);
+                setMobileOpen((previous) => !previous);
                 setProfileOpen(false);
               }}
               aria-label="Toggle navigation"
@@ -293,37 +284,25 @@ export default function Navbar() {
           </div>
         </div>
 
+        {/* MOBILE NAVIGATION */}
+
         {mobileOpen && (
-          <nav className="xl:hidden flex flex-col gap-4 py-5 border-t border-slate-100">
-            {visibleLinks.map((link) => (
-              <NavLink
-                key={link.path}
-                to={link.path}
-                className={navClass}
-                end={link.path === "/"}
-              >
-                {link.label}
-              </NavLink>
-            ))}
-
-            {role === "user" && (
-              <>
-                <Link to="/companies" className="text-sm font-semibold">
-                  Startup companies
-                </Link>
-
-                <Link to="/my-jobs" className="text-sm font-semibold">
-                  Manage recruitment
-                </Link>
-
-                <Link
-                  to="/received-applications"
-                  className="text-sm font-semibold"
+          <nav
+            aria-label="Mobile navigation"
+            className="xl:hidden flex flex-col gap-4 py-5 border-t border-slate-100"
+          >
+            {!authLoading &&
+              visibleLinks.map((link) => (
+                <NavLink
+                  key={link.path}
+                  to={link.path}
+                  className={navClass}
+                  end={link.path === "/"}
+                  onClick={() => setMobileOpen(false)}
                 >
-                  Received applications
-                </Link>
-              </>
-            )}
+                  {link.label}
+                </NavLink>
+              ))}
 
             {!currentUser && !authLoading && (
               <>

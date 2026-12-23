@@ -29,10 +29,8 @@ import {
 // Public pages
 import Landing from "./pages/Landing/Landing.jsx";
 import About from "./pages/About/About.jsx";
-import BrowseStartups from "./pages/BrowseStartups/BrowseStartups.jsx";
-import StartupDetails from "./pages/StartupDetails/StartupDetails.jsx";
 
-// Individual account
+// Individual accounts
 import Dashboard from "./pages/Dashboard/Dashboard.jsx";
 import Profile from "./pages/Profile/Profile.jsx";
 
@@ -43,13 +41,9 @@ import MyApplications from "./pages/jobs/MyApplications.jsx";
 import MyJobs from "./pages/jobs/MyJobs.jsx";
 import ReceivedApplications from "./pages/jobs/ReceivedApplications.jsx";
 
-// Independent company accounts
+// Company accounts
 import CompanyRegister from "./pages/company/CompanyRegister.jsx";
 import CompanyDashboard from "./pages/company/CompanyDashboard.jsx";
-
-// Legacy startup companies
-import MyCompanies from "./pages/company/MyCompanies.jsx";
-import CompanyDetails from "./pages/company/CompanyDetails.jsx";
 
 // Workspaces
 import MyWorkspaces from "./pages/company/MyWorkspaces.jsx";
@@ -58,9 +52,7 @@ import WorkspaceDashboard from "./pages/workspace/WorkspaceDashboard.jsx";
 // Administration
 import AdminLayout from "./components/admin/AdminLayout/AdminLayout.jsx";
 import ManageUsers from "./pages/Admin/ManageUsers/ManageUsers.jsx";
-import ManageStartupIdeas from "./pages/Admin/ManageStartupIdeas/ManageStartupIdeas.jsx";
 import ManageCategories from "./pages/Admin/ManageCategories/ManageCategories.jsx";
-import ManageJoinRequests from "./pages/Admin/ManageJoinRequests/ManageJoinRequests.jsx";
 import Reports from "./pages/Admin/Reports/Reports.jsx";
 import ManageWorkspaces from "./pages/Admin/ManageWorkspaces.jsx";
 import ManageCompanies from "./pages/Admin/ManageCompanies.jsx";
@@ -109,21 +101,12 @@ function ApplicationRoutes() {
 
       <Routes>
         {/* Public pages */}
-
         <Route path="/" element={<Landing />} />
-
         <Route path="/about" element={<About />} />
-
-        <Route path="/browse" element={<BrowseStartups />} />
-
-        <Route path="/startup/:id" element={<StartupDetails />} />
-
         <Route path="/jobs" element={<BrowseJobs />} />
-
         <Route path="/jobs/:id" element={<JobDetails />} />
 
-        {/* Registration and login */}
-
+        {/* Authentication */}
         <Route element={<GuestOnlyRoute />}>
           <Route path="/login" element={<Login />} />
 
@@ -134,60 +117,44 @@ function ApplicationRoutes() {
           <Route path="/register/company" element={<CompanyRegister />} />
         </Route>
 
-        {/* Automatic account dashboard */}
-
+        {/* Account redirect */}
         <Route path="/account" element={<DashboardRedirect />} />
 
         {/* Individual accounts */}
-
         <Route element={<RoleRoute roles={["user"]} />}>
           <Route path="/dashboard" element={<Dashboard />} />
 
-          <Route path="/startup" element={<Dashboard />} />
-
           <Route path="/my-applications" element={<MyApplications />} />
-
-          {/* Preserve existing startup companies */}
-
-          <Route path="/companies" element={<MyCompanies />} />
-
-          <Route path="/companies/:id" element={<CompanyDetails />} />
         </Route>
 
-        {/* Independent company accounts */}
-
+        {/* Company accounts */}
         <Route element={<RoleRoute roles={["company"]} />}>
           <Route path="/company/dashboard" element={<CompanyDashboard />} />
-        </Route>
 
-        {/* Shared recruitment management */}
-
-        <Route element={<RoleRoute roles={["user", "company"]} />}>
           <Route path="/my-jobs" element={<MyJobs />} />
 
           <Route
             path="/received-applications"
             element={<ReceivedApplications />}
           />
+        </Route>
 
+        {/* Shared workspaces */}
+        <Route element={<RoleRoute roles={["user", "company"]} />}>
           <Route path="/workspaces" element={<MyWorkspaces />} />
 
           <Route path="/workspaces/:id" element={<WorkspaceDashboard />} />
         </Route>
 
         {/* Account settings */}
-
         <Route element={<RoleRoute />}>
           <Route path="/profile" element={<Profile />} />
         </Route>
 
         {/* Administrator */}
-
         <Route element={<RoleRoute roles={["admin"]} />}>
           <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<Navigate to="startups" replace />} />
-
-            <Route path="startups" element={<ManageStartupIdeas />} />
+            <Route index element={<Navigate to="companies" replace />} />
 
             <Route path="users" element={<ManageUsers />} />
 
@@ -195,11 +162,11 @@ function ApplicationRoutes() {
 
             <Route path="categories" element={<ManageCategories />} />
 
-            <Route path="requests" element={<ManageJoinRequests />} />
-
             <Route path="workspaces" element={<ManageWorkspaces />} />
 
             <Route path="reports" element={<Reports />} />
+
+            {/* Temporary compatibility redirect */}
           </Route>
         </Route>
 

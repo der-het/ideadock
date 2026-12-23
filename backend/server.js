@@ -1,4 +1,4 @@
-require("dotenv").config();
+﻿require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
@@ -13,8 +13,7 @@ const connectDB = require("./src/config/db");
 // Existing routes
 const authRoutes = require("./src/routes/authRoutes");
 const categoryRoutes = require("./src/routes/categoryRoutes");
-const startupRoutes = require("./src/routes/startupRoutes");
-const requestRoutes = require("./src/routes/requestRoutes");
+
 const adminRoutes = require("./src/routes/adminRoutes");
 
 // Recruitment routes
@@ -30,7 +29,7 @@ const messageRoutes = require("./src/routes/messageRoutes");
 
 // Task management routes
 const taskRoutes = require("./src/routes/taskRoutes");
-
+const reportRoutes = require("./src/routes/reportRoutes");
 // Socket handler
 const { initializeSocket } = require("./src/socket/socketHandler");
 
@@ -119,8 +118,7 @@ app.use(
 // Existing APIs
 app.use("/api/auth", authRoutes);
 app.use("/api/categories", categoryRoutes);
-app.use("/api/startups", startupRoutes);
-app.use("/api/requests", requestRoutes);
+
 app.use("/api/admin", adminRoutes);
 
 // Recruitment APIs
@@ -136,12 +134,12 @@ app.use("/api/messages", messageRoutes);
 
 // Task management API
 app.use("/api/tasks", taskRoutes);
-
+app.use("/api/reports", reportRoutes);
 // Root endpoint
 app.get("/", (req, res) => {
   res.json({
     success: true,
-    message: "StartupConnect API is running",
+    message: "IDEADOCK API is running",
   });
 });
 
@@ -208,7 +206,7 @@ const startServer = async () => {
     ]);
 
     server.listen(PORT, () => {
-      console.log(`StartupConnect running on port ${PORT}`);
+      console.log(`IDEADOCK running on port ${PORT}`);
 
       console.log("Socket.IO real-time messaging enabled");
 

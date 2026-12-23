@@ -9,13 +9,6 @@ const workspaceSchema = new mongoose.Schema(
       index: true,
     },
 
-    startup: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Startup",
-      default: null,
-      index: true,
-    },
-
     owner: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

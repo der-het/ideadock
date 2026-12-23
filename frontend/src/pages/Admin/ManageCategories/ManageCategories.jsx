@@ -1,78 +1,288 @@
-import React, { useState } from 'react';
-import {
-  FolderTree,
-  Plus,
-  Search,
-  FolderOpen,
-  Edit,
-  Trash,
-  Tag,
-  Check,
-  ChevronRight,
-  TrendingUp,
-} from 'lucide-react';
-import './ManageCategories.css';
+import { useEffect, useState, useCallback } from "react";
+
+import { Plus, Search, Edit, Trash, RefreshCw, X } from "lucide-react";
+
+import api, { getErrorMessage } from "../../../services/api";
+
+import "./ManageCategories.css";
+
+const EMPTY_FORM = {
+  name: "",
+  description: "",
+  subcategories: "",
+  isActive: true,
+};
 
 export default function ManageCategories() {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [categories, setCategories] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [form, setForm] = useState({ ...EMPTY_FORM });
+  const [editingId, setEditingId] = useState(null);
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const loadCategories = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const { data } = await api.get("/categories/admin/all");
+
+      setCategories(Array.isArray(data.categories) ? data.categories : []);
+    } catch (err) {
+      setError(getErrorMessage(err, "Unable to load categories"));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadCategories();
+  }, [loadCategories]);
+
+  const resetForm = () => {
+    setEditingId(null);
+    setForm({ ...EMPTY_FORM });
+  };
+
+  const updateField = (field, value) => {
+    setForm((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
+  };
+
+  const startEditing = (category) => {
+    setEditingId(category._id);
+
+    setForm({
+      name: category.name || "",
+      description: category.description || "",
+      subcategories: Array.isArray(category.subcategories)
+        ? category.subcategories.join(", ")
+        : "",
+      isActive: category.isActive !== false,
+    });
+
+    setError("");
+    setSuccess("");
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    if (saving) return;
+
+    setError("");
+    setSuccess("");
+
+    if (!form.name.trim()) {
+      setError("Category name is required");
+      return;
+    }
+
+    const payload = {
+      name: form.name.trim(),
+      description: form.description.trim(),
+      subcategories: [
+        ...new Set(
+          form.subcategories
+            .split(",")
+            .map((value) => value.trim())
+            .filter(Boolean),
+        ),
+      ],
+      isActive: form.isActive,
+    };
+
+    setSaving(true);
+
+    try {
+      if (editingId) {
+        await api.put(`/categories/${editingId}`, payload);
+
+        setSuccess("Category updated successfully");
+      } else {
+        await api.post("/categories", payload);
+
+        setSuccess("Category created successfully");
+      }
+
+      resetForm();
+      await loadCategories();
+    } catch (err) {
+      setError(getErrorMessage(err, "Unable to save category"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (category) => {
+    if (deletingId || saving) return;
+
+    const confirmed = window.confirm(`Delete "${category.name}"?`);
+
+    if (!confirmed) return;
+
+    setDeletingId(category._id);
+    setError("");
+    setSuccess("");
+
+    try {
+      await api.delete(`/categories/${category._id}`);
+
+      if (editingId === category._id) {
+        resetForm();
+      }
+
+      setSuccess("Category deleted successfully");
+
+      await loadCategories();
+    } catch (err) {
+      setError(getErrorMessage(err, "Unable to delete category"));
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const activeCount = categories.filter(
+    (category) => category.isActive !== false,
+  ).length;
+
+  const subcategoryCount = categories.reduce(
+    (total, category) =>
+      total +
+      (Array.isArray(category.subcategories)
+        ? category.subcategories.length
+        : 0),
+    0,
+  );
 
   const stats = [
-    { title: 'Total Categories', value: '18', type: 'primary' },
-    { title: 'Subcategories', value: '74', type: 'secondary' },
-    { title: 'Most Popular', value: 'Fintech (34%)', type: 'accent' },
-    { title: 'Growth Rate', value: '+14% MoM', type: 'success' },
+    {
+      title: "Total Categories",
+      value: categories.length,
+      type: "primary",
+    },
+    {
+      title: "Subcategories",
+      value: subcategoryCount,
+      type: "secondary",
+    },
+    {
+      title: "Active Categories",
+      value: activeCount,
+      type: "success",
+    },
+    {
+      title: "Inactive Categories",
+      value: categories.length - activeCount,
+      type: "accent",
+    },
   ];
 
-  const categoriesData = [
-    { id: 1, name: 'Fintech', slug: 'fintech', startupsCount: 436, status: 'Active', color: '#004ac6' },
-    { id: 2, name: 'Healthtech', slug: 'healthtech', startupsCount: 359, status: 'Active', color: '#943700' },
-    { id: 3, name: 'SaaS', slug: 'saas', startupsCount: 282, status: 'Active', color: '#505f76' },
-    { id: 4, name: 'Sustainability', slug: 'sustainability', startupsCount: 147, status: 'Active', color: '#10b981' },
-    { id: 5, name: 'AI/ML', slug: 'ai-ml', startupsCount: 94, status: 'Active', color: '#f59e0b' },
-    { id: 6, name: 'Edtech', slug: 'edtech', startupsCount: 61, status: 'Inactive', color: '#eceef0' },
-  ];
+  const query = searchTerm.trim().toLowerCase();
 
-  const filteredCategories = categoriesData.filter((cat) =>
-    cat.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredCategories = categories.filter((category) => {
+    const searchable = [
+      category.name,
+      category.description,
+      ...(Array.isArray(category.subcategories) ? category.subcategories : []),
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+    return searchable.includes(query);
+  });
 
   return (
     <div className="manage-categories-page">
-      {/* Page Header */}
+      {/* Header */}
       <div className="admin-page-header">
         <div className="admin-page-title-box">
           <h2 className="admin-page-title">Manage Categories</h2>
-          <p className="admin-page-subtitle">Organize and map global sectors for startups, investor feeds, and user profiles.</p>
+
+          <p className="admin-page-subtitle">
+            Create, organize and manage platform categories.
+          </p>
         </div>
+
         <div className="admin-header-actions">
-          <button className="btn-primary" onClick={() => alert('New Category Modal Opened!')}>
-            <Plus size={16} /> New Category
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={loadCategories}
+            disabled={loading || saving}
+          >
+            <RefreshCw size={16} />
+            Refresh
+          </button>
+
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={saving}
+            onClick={() => {
+              resetForm();
+              setError("");
+              setSuccess("");
+            }}
+          >
+            <Plus size={16} />
+            New Category
           </button>
         </div>
       </div>
 
-      {/* Grid of Stats Cards */}
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+        >
+          {error}
+        </div>
+      )}
+
+      {success && (
+        <div
+          role="status"
+          className="mb-4 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
+        >
+          {success}
+        </div>
+      )}
+
+      {/* Real statistics */}
       <div className="categories-stats-grid">
-        {stats.map((stat, idx) => (
-          <div className="category-stat-card" key={idx}>
+        {stats.map((stat) => (
+          <div className="category-stat-card" key={stat.title}>
             <span className="category-stat-title">{stat.title}</span>
-            <span className={`category-stat-value ${stat.type}`}>{stat.value}</span>
+
+            <span className={`category-stat-value ${stat.type}`}>
+              {loading || error ? "—" : stat.value}
+            </span>
           </div>
         ))}
       </div>
 
-      {/* Main Column Split */}
       <div className="categories-split-layout">
-        {/* Left Column: List table */}
+        {/* Category table */}
         <div className="categories-table-card">
           <div className="categories-toolbar">
             <div className="toolbar-search-box">
               <Search size={16} className="toolbar-search-icon" />
+
               <input
                 type="text"
                 placeholder="Search categories..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(event) => setSearchTerm(event.target.value)}
               />
             </div>
           </div>
@@ -82,89 +292,188 @@ export default function ManageCategories() {
               <thead>
                 <tr>
                   <th>Category Name</th>
-                  <th>Slug Identifier</th>
-                  <th style={{ textAlign: 'center' }}>Active Startups</th>
+                  <th>Description</th>
+                  <th>Subcategories</th>
                   <th>Status</th>
-                  <th style={{ textAlign: 'right' }}>Actions</th>
+                  <th style={{ textAlign: "right" }}>Actions</th>
                 </tr>
               </thead>
+
               <tbody>
-                {filteredCategories.length === 0 ? (
+                {loading ? (
                   <tr>
-                    <td colSpan="5" className="table-empty-row">
-                      No categories found matching your query.
+                    <td colSpan={5} className="table-empty-row">
+                      Loading categories...
+                    </td>
+                  </tr>
+                ) : filteredCategories.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="table-empty-row">
+                      {error
+                        ? "Unable to load categories."
+                        : "No categories found."}
                     </td>
                   </tr>
                 ) : (
-                  filteredCategories.map((cat) => (
-                    <tr key={cat.id}>
-                      <td>
-                        <div className="category-cell">
-                          <div className="category-color-dot" style={{ backgroundColor: cat.color }} />
-                          <span className="category-name-text">{cat.name}</span>
-                        </div>
-                      </td>
-                      <td>
-                        <span className="category-slug-code">/{cat.slug}</span>
-                      </td>
-                      <td style={{ textAlign: 'center', fontWeight: '700' }}>
-                        {cat.startupsCount}
-                      </td>
-                      <td>
-                        <span className={`category-status-pill ${cat.status.toLowerCase()}`}>
-                          {cat.status}
-                        </span>
-                      </td>
-                      <td>
-                        <div className="row-action-buttons">
-                          <button className="row-icon-btn" title="Edit Category" onClick={() => alert(`Editing category ${cat.name}`)}>
-                            <Edit size={14} />
-                          </button>
-                          <button className="row-icon-btn delete" title="Delete Category" onClick={() => alert(`Deleting category ${cat.name}`)}>
-                            <Trash size={14} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
+                  filteredCategories.map((category) => {
+                    const active = category.isActive !== false;
+
+                    return (
+                      <tr key={category._id}>
+                        <td>
+                          <div className="category-cell">
+                            <div
+                              className="category-color-dot"
+                              style={{
+                                backgroundColor: active ? "#10b981" : "#94a3b8",
+                              }}
+                            />
+
+                            <span className="category-name-text">
+                              {category.name}
+                            </span>
+                          </div>
+                        </td>
+
+                        <td>{category.description || "—"}</td>
+
+                        <td>{category.subcategories?.length || 0}</td>
+
+                        <td>
+                          <span
+                            className={`category-status-pill ${
+                              active ? "active" : "inactive"
+                            }`}
+                          >
+                            {active ? "Active" : "Inactive"}
+                          </span>
+                        </td>
+
+                        <td>
+                          <div className="row-action-buttons">
+                            <button
+                              type="button"
+                              className="row-icon-btn"
+                              title="Edit category"
+                              disabled={saving || !!deletingId}
+                              onClick={() => startEditing(category)}
+                            >
+                              <Edit size={14} />
+                            </button>
+
+                            <button
+                              type="button"
+                              className="row-icon-btn delete"
+                              title="Delete category"
+                              disabled={saving || !!deletingId}
+                              onClick={() => handleDelete(category)}
+                            >
+                              <Trash size={14} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
           </div>
         </div>
 
-        {/* Right Column: Add Category Form Mini-Widget */}
+        {/* Category form */}
         <div className="categories-form-card">
-          <h4 className="card-heading">Quick Add Category</h4>
-          <form className="quick-category-form" onSubmit={(e) => { e.preventDefault(); alert('Category added!'); }}>
+          <h4 className="card-heading">
+            {editingId ? "Edit Category" : "Create Category"}
+          </h4>
+
+          <form className="quick-category-form" onSubmit={handleSubmit}>
             <div className="form-field">
-              <label>Category Title</label>
-              <input type="text" placeholder="e.g. Cleantech" required />
+              <label htmlFor="category-name">Category Name</label>
+
+              <input
+                id="category-name"
+                type="text"
+                value={form.name}
+                placeholder="e.g. Information Technology"
+                onChange={(event) => updateField("name", event.target.value)}
+                required
+                disabled={saving}
+              />
             </div>
 
             <div className="form-field">
-              <label>Slug Identifier</label>
-              <input type="text" placeholder="e.g. cleantech" required />
+              <label htmlFor="category-description">Description</label>
+
+              <textarea
+                id="category-description"
+                className="w-full rounded-lg border border-gray-200 p-3 text-sm"
+                rows={4}
+                value={form.description}
+                onChange={(event) =>
+                  updateField("description", event.target.value)
+                }
+                disabled={saving}
+              />
             </div>
 
             <div className="form-field">
-              <label>Theme Color Tag</label>
-              <div className="color-selectors-group">
-                {['#004ac6', '#943700', '#505f76', '#10b981', '#f59e0b', '#ba1a1a'].map((col) => (
-                  <button
-                    type="button"
-                    key={col}
-                    className="color-picker-btn"
-                    style={{ backgroundColor: col }}
-                    onClick={() => alert(`Picked color: ${col}`)}
-                  />
-                ))}
-              </div>
+              <label htmlFor="category-subcategories">Subcategories</label>
+
+              <textarea
+                id="category-subcategories"
+                className="w-full rounded-lg border border-gray-200 p-3 text-sm"
+                rows={4}
+                value={form.subcategories}
+                placeholder="Web Development, AI, Cybersecurity"
+                onChange={(event) =>
+                  updateField("subcategories", event.target.value)
+                }
+                disabled={saving}
+              />
+
+              <small>Separate subcategories using commas.</small>
             </div>
 
-            <button type="submit" className="btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
-              Create Category
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={form.isActive}
+                onChange={(event) =>
+                  updateField("isActive", event.target.checked)
+                }
+                disabled={saving}
+              />
+              Active category
+            </label>
+
+            <button
+              type="submit"
+              className="btn-primary"
+              style={{
+                width: "100%",
+                justifyContent: "center",
+              }}
+              disabled={saving || !!deletingId}
+            >
+              {saving
+                ? "Saving..."
+                : editingId
+                  ? "Update Category"
+                  : "Create Category"}
             </button>
+
+            {editingId && (
+              <button
+                type="button"
+                className="row-icon-btn"
+                onClick={resetForm}
+                disabled={saving}
+              >
+                <X size={16} />
+                Cancel
+              </button>
+            )}
           </form>
         </div>
       </div>

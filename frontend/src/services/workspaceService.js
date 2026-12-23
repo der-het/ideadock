@@ -2,30 +2,6 @@ import api from "./api";
 
 // Company operations
 
-export const createCompany = async (details) => {
-  const { data } = await api.post("/companies", details);
-
-  return data.company;
-};
-
-export const getMyCompanies = async () => {
-  const { data } = await api.get("/companies/my");
-
-  return data.companies;
-};
-
-export const getCompanyById = async (id) => {
-  const { data } = await api.get(`/companies/${id}`);
-
-  return data;
-};
-
-export const updateCompany = async (id, details) => {
-  const { data } = await api.put(`/companies/${id}`, details);
-
-  return data.company;
-};
-
 // Workspace operations
 
 export const requestWorkspace = async (details) => {
@@ -74,6 +50,15 @@ export const removeMember = async (workspaceId, userId) => {
   const { data } = await api.delete(
     `/workspaces/${workspaceId}/members/${userId}`,
   );
+
+  return data;
+};
+
+// Add an accepted applicant to an existing workspace
+export const addWorkspaceMember = async (workspaceId, applicationId) => {
+  const { data } = await api.post(`/workspaces/${workspaceId}/members`, {
+    applicationId,
+  });
 
   return data;
 };

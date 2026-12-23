@@ -1,9 +1,12 @@
 const mongoose = require("mongoose");
 
 const JobPosting = require("../models/JobPosting");
-const Startup = require("../models/Startup");
 const Company = require("../models/Company");
 const User = require("../models/User");
+
+// ==================================================
+// COMMON HELPERS
+// ==================================================
 
 const validId = (id) => typeof id === "string" && mongoose.isValidObjectId(id);
 
@@ -14,7 +17,9 @@ const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const createError = (status, message) => {
   const error = new Error(message);
+
   error.status = status;
+
   return error;
 };
 
@@ -34,6 +39,10 @@ const parseSkills = (skills) => {
     ),
   ];
 };
+
+// ==================================================
+// ERROR HANDLING
+// ==================================================
 
 const handleError = (res, error) => {
   console.error("Job controller error:", error);
@@ -58,9 +67,9 @@ const handleError = (res, error) => {
   });
 };
 
-// --------------------------------------------------
+// ==================================================
 // POPULATE JOB INFORMATION
-// --------------------------------------------------
+// ==================================================
 
 const populateJob = (query) =>
   query
@@ -68,20 +77,35 @@ const populateJob = (query) =>
       "company",
       "name description website logo industry location companySize companyType status verificationStatus",
     )
-    .populate("startup", "startupName description category status")
     .populate("owner", "name avatar title");
 
-// --------------------------------------------------
+// ==================================================
+// VERIFY COMPANY ACCOUNT
+// ==================================================
+
+const requireVerifiedCompanyAccount = (user) => {
+  if (
+    !user ||
+    user.role !== "company" ||
+    user.verificationStatus !== "approved"
+  ) {
+    throw createError(403, "Verified company account required");
+  }
+};
+
+// ==================================================
 // VERIFY INDEPENDENT COMPANY
-// --------------------------------------------------
+// ==================================================
 
 const getVerifiedCompany = async (companyId, ownerId) => {
-  if (!validId(String(companyId || ""))) {
+  const id = String(companyId?._id || companyId || "");
+
+  if (!validId(id)) {
     throw createError(400, "A valid company ID is required");
   }
 
   const company = await Company.findOne({
-    _id: companyId,
+    _id: id,
     companyType: "independent",
   });
 
@@ -113,68 +137,21 @@ const getVerifiedCompany = async (companyId, ownerId) => {
   return company;
 };
 
-// --------------------------------------------------
-// VERIFY LEGACY STARTUP
-// --------------------------------------------------
-
-const getApprovedStartup = async (startupId, ownerId) => {
-  if (!validId(String(startupId || ""))) {
-    throw createError(400, "A valid startup ID is required");
-  }
-
-  const startup = await Startup.findById(startupId);
-
-  if (!startup) {
-    throw createError(404, "Startup not found");
-  }
-
-  if (!sameId(startup.user, ownerId)) {
-    throw createError(403, "Only the startup owner can manage recruitment");
-  }
-
-  if (startup.status !== "approved") {
-    throw createError(403, "Startup must be approved first");
-  }
-
-  return startup;
-};
-
-// --------------------------------------------------
-// CHECK EXISTING JOB RECRUITMENT SOURCE
-// --------------------------------------------------
+// ==================================================
+// CHECK JOB RECRUITMENT SOURCE
+// ==================================================
 
 const assertJobSourceActive = async (job) => {
-  if (job.company) {
-    const company = await Company.findById(job.company);
-
-    if (
-      !company ||
-      company.status !== "active" ||
-      company.verificationStatus !== "approved" ||
-      !sameId(company.owner, job.owner)
-    ) {
-      throw createError(403, "Job company is unavailable");
-    }
-
-    if (company.companyType === "independent") {
-      await getVerifiedCompany(company._id, job.owner);
-      return;
-    }
-
-    if (
-      company.companyType !== "startup" ||
-      !sameId(company.startup, job.startup)
-    ) {
-      throw createError(403, "Invalid recruitment source");
-    }
+  if (!job || !job.company || !job.owner) {
+    throw createError(403, "Job company is unavailable");
   }
 
-  await getApprovedStartup(job.startup, job.owner);
+  return getVerifiedCompany(job.company, job.owner);
 };
 
-// --------------------------------------------------
+// ==================================================
 // VALIDATE VACANCIES
-// --------------------------------------------------
+// ==================================================
 
 const validateVacancies = (value) => {
   const vacancies = Number(value);
@@ -186,9 +163,9 @@ const validateVacancies = (value) => {
   return vacancies;
 };
 
-// --------------------------------------------------
+// ==================================================
 // VALIDATE DEADLINE
-// --------------------------------------------------
+// ==================================================
 
 const validateDeadline = (value) => {
   if (!value) return null;
@@ -202,16 +179,42 @@ const validateDeadline = (value) => {
   return deadline;
 };
 
-// --------------------------------------------------
+// ==================================================
+// GET OWNED JOB
+// ==================================================
+
+const getOwnedJob = async (req) => {
+  requireVerifiedCompanyAccount(req.user);
+
+  if (!validId(req.params.id)) {
+    throw createError(400, "Invalid job ID");
+  }
+
+  const job = await JobPosting.findOne({
+    _id: req.params.id,
+    owner: req.user._id,
+  });
+
+  if (!job) {
+    throw createError(404, "Job not found or access denied");
+  }
+
+  await assertJobSourceActive(job);
+
+  return job;
+};
+
+// ==================================================
 // CREATE JOB
 // POST /api/jobs
-// --------------------------------------------------
+// ==================================================
 
 const createJob = async (req, res) => {
   try {
+    requireVerifiedCompanyAccount(req.user);
+
     const {
       companyId,
-      startupId,
       title,
       description,
       requirements,
@@ -233,63 +236,39 @@ const createJob = async (req, res) => {
       throw createError(400, "Job title and description are required");
     }
 
-    let company = null;
-    let startup = null;
-
-    // Independent company recruitment.
-    if (req.user.role === "company") {
-      if (req.user.verificationStatus !== "approved") {
-        throw createError(403, "Company verification is required");
-      }
-
-      if (startupId) {
-        throw createError(
-          400,
-          "Independent companies do not require a startup",
-        );
-      }
-
-      company = await getVerifiedCompany(companyId, req.user._id);
-    }
-
-    // Existing founder recruitment.
-    else if (req.user.role === "user") {
-      if (companyId) {
-        throw createError(400, "Founder recruitment requires a startup");
-      }
-
-      startup = await getApprovedStartup(startupId, req.user._id);
-    }
-
-    // Other accounts cannot publish jobs.
-    else {
-      throw createError(403, "Recruitment account required");
-    }
+    const company = await getVerifiedCompany(companyId, req.user._id);
 
     const vacancyCount = validateVacancies(vacancies ?? 1);
+
     const applicationDeadline = validateDeadline(deadline);
 
     const job = await JobPosting.create({
-      company: company ? company._id : null,
-      startup: startup ? startup._id : null,
+      company: company._id,
+
       owner: req.user._id,
 
       title: title.trim(),
+
       description: description.trim(),
 
       requirements: requirements || "",
+
       skills: parseSkills(skills),
 
       employmentType: employmentType || "full-time",
+
       workMode: workMode || "remote",
 
       location: location || "",
+
       compensation: compensation || "",
 
       vacancies: vacancyCount,
+
       acceptedCount: 0,
 
       deadline: applicationDeadline,
+
       status: "open",
     });
 
@@ -307,100 +286,50 @@ const createJob = async (req, res) => {
   }
 };
 
-// --------------------------------------------------
+// ==================================================
 // PUBLIC JOB LISTINGS
 // GET /api/jobs
-// --------------------------------------------------
+// ==================================================
 
 const getJobs = async (req, res) => {
   try {
-    const { search, companyId, startupId, employmentType, workMode } =
-      req.query;
+    const { search, companyId, employmentType, workMode } = req.query;
 
     if (companyId && !validId(companyId)) {
       throw createError(400, "Invalid company ID");
     }
 
-    if (startupId && !validId(startupId)) {
-      throw createError(400, "Invalid startup ID");
-    }
+    // Find approved company accounts.
 
-    if (companyId && startupId) {
-      throw createError(400, "Filter by company or startup, not both");
-    }
-
-    // Approved startup sources.
-    const approvedStartups = await Startup.find({
-      status: "approved",
-      ...(startupId ? { _id: startupId } : {}),
-    }).select("_id user");
-
-    // Approved independent company owners.
     const approvedCompanyOwnerIds = await User.distinct("_id", {
       role: "company",
       verificationStatus: "approved",
     });
 
-    // Approved independent companies.
+    // Find active and verified companies.
+
     const approvedCompanies = await Company.find({
       companyType: "independent",
+
       status: "active",
+
       verificationStatus: "approved",
-      owner: { $in: approvedCompanyOwnerIds },
+
+      owner: {
+        $in: approvedCompanyOwnerIds,
+      },
+
       ...(companyId ? { _id: companyId } : {}),
     }).select("_id owner");
 
-    const sourceConditions = [];
+    // Match each company with its actual owner.
 
-    // Include legacy startup jobs.
-    if (!companyId) {
-      for (const startup of approvedStartups) {
-        sourceConditions.push({
-          startup: startup._id,
-          company: null,
-          owner: startup.user,
-        });
-      }
+    const sourceConditions = approvedCompanies.map((company) => ({
+      company: company._id,
+      owner: company.owner,
+    }));
 
-      const startupIds = approvedStartups.map((startup) => startup._id);
-
-      const startupOwners = new Map(
-        approvedStartups.map((startup) => [
-          String(startup._id),
-          String(startup.user),
-        ]),
-      );
-
-      const legacyCompanies = await Company.find({
-        companyType: "startup",
-        startup: { $in: startupIds },
-        status: "active",
-        verificationStatus: "approved",
-      }).select("_id startup owner");
-
-      for (const company of legacyCompanies) {
-        if (
-          startupOwners.get(String(company.startup)) === String(company.owner)
-        ) {
-          sourceConditions.push({
-            company: company._id,
-            startup: company.startup,
-            owner: company.owner,
-          });
-        }
-      }
-    }
-
-    // Include independent company jobs.
-    if (!startupId) {
-      for (const company of approvedCompanies) {
-        sourceConditions.push({
-          company: company._id,
-          startup: null,
-          owner: company.owner,
-        });
-      }
-    }
+    // Pagination.
 
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
 
@@ -420,6 +349,8 @@ const getJobs = async (req, res) => {
       });
     }
 
+    // Only display available job listings.
+
     const filter = {
       status: "open",
 
@@ -432,10 +363,19 @@ const getJobs = async (req, res) => {
           $or: sourceConditions,
         },
         {
-          $or: [{ deadline: null }, { deadline: { $gt: new Date() } }],
+          $or: [
+            { deadline: null },
+            {
+              deadline: {
+                $gt: new Date(),
+              },
+            },
+          ],
         },
       ],
     };
+
+    // Employment type filter.
 
     if (employmentType) {
       if (typeof employmentType !== "string") {
@@ -444,6 +384,8 @@ const getJobs = async (req, res) => {
 
       filter.employmentType = employmentType;
     }
+
+    // Work mode filter.
 
     if (workMode) {
       if (typeof workMode !== "string") {
@@ -454,23 +396,30 @@ const getJobs = async (req, res) => {
     }
 
     // Search jobs, skills and company names.
+
     if (typeof search === "string" && search.trim()) {
       const regex = new RegExp(escapeRegex(search.trim().slice(0, 100)), "i");
 
-      const matchingCompanies = await Company.distinct("_id", { name: regex });
-
-      const matchingStartups = await Startup.distinct("_id", {
-        startupName: regex,
+      const matchingCompanies = await Company.distinct("_id", {
+        companyType: "independent",
+        name: regex,
       });
 
       filter.$and.push({
         $or: [
           { title: regex },
+
           { description: regex },
+
           { skills: regex },
+
           { location: regex },
-          { company: { $in: matchingCompanies } },
-          { startup: { $in: matchingStartups } },
+
+          {
+            company: {
+              $in: matchingCompanies,
+            },
+          },
         ],
       });
     }
@@ -478,7 +427,10 @@ const getJobs = async (req, res) => {
     const [jobs, total] = await Promise.all([
       populateJob(
         JobPosting.find(filter)
-          .sort({ createdAt: -1 })
+          .sort({
+            createdAt: -1,
+            _id: -1,
+          })
           .skip((page - 1) * limit)
           .limit(limit),
       ),
@@ -488,10 +440,15 @@ const getJobs = async (req, res) => {
 
     return res.status(200).json({
       success: true,
+
       count: jobs.length,
+
       total,
+
       page,
+
       totalPages: Math.ceil(total / limit),
+
       jobs,
     });
   } catch (error) {
@@ -499,10 +456,10 @@ const getJobs = async (req, res) => {
   }
 };
 
-// --------------------------------------------------
+// ==================================================
 // PUBLIC JOB DETAILS
 // GET /api/jobs/:id
-// --------------------------------------------------
+// ==================================================
 
 const getJobById = async (req, res) => {
   try {
@@ -537,26 +494,45 @@ const getJobById = async (req, res) => {
   }
 };
 
-// --------------------------------------------------
-// OWNER'S JOBS
+// ==================================================
+// COMPANY'S JOBS
 // GET /api/jobs/my
-// --------------------------------------------------
+// ==================================================
 
 const getMyJobs = async (req, res) => {
   try {
-    if (!["user", "company"].includes(req.user.role)) {
-      throw createError(403, "Recruitment account required");
+    requireVerifiedCompanyAccount(req.user);
+
+    const company = await Company.findOne({
+      owner: req.user._id,
+
+      companyType: "independent",
+
+      status: "active",
+
+      verificationStatus: "approved",
+    });
+
+    if (!company) {
+      throw createError(403, "Approved company profile not found");
     }
 
     const jobs = await populateJob(
       JobPosting.find({
+        company: company._id,
+
         owner: req.user._id,
-      }).sort({ createdAt: -1 }),
+      }).sort({
+        createdAt: -1,
+        _id: -1,
+      }),
     );
 
     return res.status(200).json({
       success: true,
+
       count: jobs.length,
+
       jobs,
     });
   } catch (error) {
@@ -564,27 +540,14 @@ const getMyJobs = async (req, res) => {
   }
 };
 
-// --------------------------------------------------
+// ==================================================
 // UPDATE JOB
 // PUT /api/jobs/:id
-// --------------------------------------------------
+// ==================================================
 
 const updateJob = async (req, res) => {
   try {
-    if (!validId(req.params.id)) {
-      throw createError(400, "Invalid job ID");
-    }
-
-    const job = await JobPosting.findOne({
-      _id: req.params.id,
-      owner: req.user._id,
-    });
-
-    if (!job) {
-      throw createError(404, "Job not found or access denied");
-    }
-
-    await assertJobSourceActive(job);
+    const job = await getOwnedJob(req);
 
     const updates = {};
 
@@ -598,6 +561,8 @@ const updateJob = async (req, res) => {
       "compensation",
       "status",
     ];
+
+    // Only allow approved fields to be updated.
 
     for (const field of allowedFields) {
       if (req.body[field] !== undefined) {
@@ -617,16 +582,23 @@ const updateJob = async (req, res) => {
       throw createError(400, "Job description is required");
     }
 
+    // Update required skills.
+
     if (req.body.skills !== undefined) {
       updates.skills = parseSkills(req.body.skills);
     }
+
+    // Update vacancies.
 
     if (req.body.vacancies !== undefined) {
       updates.vacancies = validateVacancies(req.body.vacancies);
     }
 
+    // Update application deadline.
+
     if (req.body.deadline !== undefined) {
       const incoming = req.body.deadline;
+
       const existing = job.deadline;
 
       const unchanged =
@@ -638,6 +610,8 @@ const updateJob = async (req, res) => {
         updates.deadline = validateDeadline(incoming);
       }
     }
+
+    // Prevent reopening expired jobs.
 
     if (updates.status === "open") {
       const effectiveDeadline =
@@ -651,21 +625,34 @@ const updateJob = async (req, res) => {
       }
     }
 
+    // Return the existing record when nothing changed.
+
     if (!Object.keys(updates).length) {
       const populatedJob = await populateJob(JobPosting.findById(job._id));
 
       return res.status(200).json({
         success: true,
+
         message: "No changes required",
+
         job: populatedJob,
       });
     }
 
+    // Prevent conflicting updates.
+
     const filter = {
       _id: job._id,
+
+      company: job.company,
+
       owner: req.user._id,
+
       updatedAt: job.updatedAt,
     };
+
+    // Vacancies cannot be lower than
+    // the accepted application count.
 
     if (updates.vacancies !== undefined) {
       filter.acceptedCount = {
@@ -676,9 +663,14 @@ const updateJob = async (req, res) => {
     const updatedJob = await populateJob(
       JobPosting.findOneAndUpdate(
         filter,
-        { $set: updates },
+
+        {
+          $set: updates,
+        },
+
         {
           returnDocument: "after",
+
           runValidators: true,
         },
       ),
@@ -693,7 +685,9 @@ const updateJob = async (req, res) => {
 
     return res.status(200).json({
       success: true,
+
       message: "Job updated successfully",
+
       job: updatedJob,
     });
   } catch (error) {
@@ -701,34 +695,34 @@ const updateJob = async (req, res) => {
   }
 };
 
-// --------------------------------------------------
+// ==================================================
 // CLOSE JOB
 // DELETE /api/jobs/:id
-// --------------------------------------------------
+// ==================================================
 
 const closeJob = async (req, res) => {
   try {
-    if (!validId(req.params.id)) {
-      throw createError(400, "Invalid job ID");
-    }
-
-    if (!["user", "company"].includes(req.user.role)) {
-      throw createError(403, "Recruitment account required");
-    }
+    const existingJob = await getOwnedJob(req);
 
     const job = await populateJob(
       JobPosting.findOneAndUpdate(
         {
-          _id: req.params.id,
+          _id: existingJob._id,
+
+          company: existingJob.company,
+
           owner: req.user._id,
         },
+
         {
           $set: {
             status: "closed",
           },
         },
+
         {
           returnDocument: "after",
+
           runValidators: true,
         },
       ),
@@ -740,7 +734,9 @@ const closeJob = async (req, res) => {
 
     return res.status(200).json({
       success: true,
+
       message: "Job closed successfully",
+
       job,
     });
   } catch (error) {
@@ -748,9 +744,9 @@ const closeJob = async (req, res) => {
   }
 };
 
-// --------------------------------------------------
+// ==================================================
 // EXPORT CONTROLLERS
-// --------------------------------------------------
+// ==================================================
 
 module.exports = {
   createJob,
