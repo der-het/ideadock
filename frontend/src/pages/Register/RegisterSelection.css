@@ -1,0 +1,157 @@
+.rs-page {
+  min-height: 100vh;
+  padding: 45px 24px 60px;
+  background: #f8fafc;
+  color: #172033;
+}
+
+.rs-brand {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 50px;
+  color: #2563eb;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-decoration: none;
+}
+
+.rs-heading {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.rs-heading > span {
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.rs-heading h1 {
+  margin: 12px 0;
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 750;
+  letter-spacing: -1.5px;
+}
+
+.rs-heading p {
+  color: #64748b;
+  font-size: 15px;
+}
+
+.rs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.rs-card {
+  display: flex;
+  flex-direction: column;
+  padding: 35px;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  background: white;
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.rs-card:hover {
+  border-color: #2563eb;
+  transform: translateY(-3px);
+}
+
+.rs-icon {
+  display: grid;
+  place-items: center;
+  width: 65px;
+  height: 65px;
+  margin-bottom: 22px;
+  border-radius: 15px;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.rs-card h2 {
+  font-size: 25px;
+  font-weight: 750;
+  margin: 0 0 10px;
+}
+
+.rs-card > p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.rs-features {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+  margin: 30px 0;
+  padding-top: 25px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.rs-features > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.rs-features svg {
+  flex-shrink: 0;
+  color: #2563eb;
+}
+
+.rs-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding: 15px 18px;
+  border-radius: 9px;
+  background: #2563eb;
+  color: white;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.rs-button:hover {
+  background: #1d4ed8;
+}
+
+.rs-login {
+  margin: 30px 0 0;
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.rs-login a {
+  color: #2563eb;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+@media (max-width: 680px) {
+  .rs-grid {
+    grid-template-columns: 1fr;
+    max-width: 450px;
+  }
+
+  .rs-card {
+    padding: 25px;
+  }
+
+  .rs-brand {
+    margin-bottom: 30px;
+  }
+}

@@ -1,182 +1,346 @@
-// src/components/layout/Navbar.jsx
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+
+import {
+  Menu,
+  X,
+  ChevronDown,
+  UserRound,
+  LogOut,
+  Building2,
+} from "lucide-react";
+
 import { useApp } from "../../context/AppContext";
-import { LogOut, Rocket, ShieldCheck } from "lucide-react";
+import { getAssetUrl } from "../../services/api";
+
+import { getDashboardPath } from "../auth/RoleRoute";
+
+const visitorLinks = [
+  { label: "Home", path: "/" },
+  { label: "About", path: "/about" },
+  { label: "Ventures", path: "/browse" },
+  { label: "Jobs", path: "/jobs" },
+];
+
+const individualLinks = [
+  { label: "Ventures", path: "/browse" },
+  { label: "Jobs", path: "/jobs" },
+  { label: "Dashboard", path: "/dashboard" },
+  { label: "My Applications", path: "/my-applications" },
+  { label: "My Workspaces", path: "/workspaces" },
+];
+
+const companyLinks = [
+  { label: "Dashboard", path: "/company/dashboard" },
+  { label: "Manage Jobs", path: "/my-jobs" },
+  { label: "Applicants", path: "/received-applications" },
+  { label: "Workspaces", path: "/workspaces" },
+];
+
+const adminLinks = [
+  { label: "Home", path: "/" },
+  { label: "Admin Panel", path: "/admin" },
+];
+
+const navClass = ({ isActive }) =>
+  `text-sm font-semibold transition-colors ${
+    isActive ? "text-blue-600" : "text-slate-600 hover:text-blue-600"
+  }`;
 
 export default function Navbar() {
-  const { currentUser, user, logout } = useApp();
-  const location = useLocation();
+  const { currentUser, authLoading, logout } = useApp();
+
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const activeUser = currentUser || user;
-  const userName = activeUser?.name || activeUser?.fullName || "Collaborator";
-  const isAdmin = activeUser?.role === "admin";
-  const isAdminPath = location.pathname.startsWith("/admin");
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [founderOpen, setFounderOpen] = useState(false);
 
-  const getAvatarUrl = (path) => {
-    if (!path || path.trim() === "") {
-      return `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(
-        userName,
-      )}`;
-    }
-    if (path.startsWith("http") || path.startsWith("blob:")) return path;
-    return `http://localhost:5000${path}`;
-  };
+  const navRef = useRef(null);
 
-  const avatarUrl = getAvatarUrl(activeUser?.avatar);
-  const isActive = (path) => location.pathname === path;
+  const role = currentUser?.role;
+
+  const links =
+    role === "company"
+      ? companyLinks
+      : role === "admin"
+        ? adminLinks
+        : role === "user"
+          ? individualLinks
+          : visitorLinks;
+
+  const companyApproved = currentUser?.verificationStatus === "approved";
+
+  useEffect(() => {
+    setMobileOpen(false);
+    setProfileOpen(false);
+    setFounderOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const handleOutside = (event) => {
+      if (navRef.current && !navRef.current.contains(event.target)) {
+        setProfileOpen(false);
+        setFounderOpen(false);
+        setMobileOpen(false);
+      }
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        setProfileOpen(false);
+        setFounderOpen(false);
+        setMobileOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutside);
+
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
 
   const handleLogout = () => {
     logout();
-    navigate("/");
+    setProfileOpen(false);
+    setMobileOpen(false);
+    navigate("/login", { replace: true });
   };
 
+  const visibleLinks =
+    role === "company" && !companyApproved ? companyLinks.slice(0, 1) : links;
+
+  const dropdownLink =
+    "block px-4 py-3 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600";
+
   return (
-    <header className="bg-white border-b border-gray-100 sticky top-0 z-40">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        {/* Logo */}
-        <Link className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center">
-            <img
-              src="../../../public/logo.svg"
-              alt="IDEADOCK Logo"
-              className="w-full h-full object-contain"
-            />
-          </div>
+    <header
+      ref={navRef}
+      className="sticky top-0 z-50 bg-white border-b border-slate-200"
+    >
+      <div className="max-w-[1440px] mx-auto px-5 lg:px-8">
+        <div className="h-[76px] flex items-center justify-between gap-5">
+          <Link
+            to={currentUser ? getDashboardPath(currentUser) : "/"}
+            className="flex items-center gap-2 shrink-0"
+          >
+            <img src="/logo.svg" alt="IDEADOCK" className="h-9 w-auto" />
+          </Link>
 
-          <span className="font-extrabold text-lg text-gray-900 tracking-tight">
-            IDEADOCK
-          </span>
-        </Link>
+          <nav className="hidden xl:flex items-center gap-6">
+            {visibleLinks.map((link) => (
+              <NavLink
+                key={link.path}
+                to={link.path}
+                className={navClass}
+                end={link.path === "/"}
+              >
+                {link.label}
+              </NavLink>
+            ))}
 
-        {/* Dynamic Navigation Links based on Login & Route Status */}
-        <nav className="flex items-center gap-1 sm:gap-2">
-          {!activeUser ? (
-            <>
-              <Link
-                to="/"
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  isActive("/")
-                    ? "bg-gray-100 text-black font-extrabold"
-                    : "text-gray-500 hover:text-black hover:bg-gray-50"
-                }`}
-              >
-                Home
-              </Link>
-              <Link
-                to="/about"
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  isActive("/about")
-                    ? "bg-gray-100 text-black font-extrabold"
-                    : "text-gray-500 hover:text-black hover:bg-gray-50"
-                }`}
-              >
-                About
-              </Link>
-            </>
-          ) : isAdminPath ? (
-            /* Inside Admin Route: Show Admin Mode Badge */
-            <span className="bg-black text-white px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-xs">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              Admin Console Mode
-            </span>
-          ) : isAdmin ? (
-            /* Admin User Links */
-            <>
-              <Link
-                to="/admin"
-                className="px-4 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200"
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                Admin Panel
-              </Link>
-            </>
-          ) : (
-            /* Standard Logged In User Links */
-            <>
-              <Link
-                to="/browse"
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  isActive("/browse")
-                    ? "bg-gray-100 text-black font-extrabold"
-                    : "text-gray-500 hover:text-black hover:bg-gray-50"
-                }`}
-              >
-                Browse Ventures
-              </Link>
+            {role === "user" && (
+              <div className="relative">
+                <button
+                  className="flex items-center gap-1 text-sm font-semibold text-slate-600"
+                  onClick={() => {
+                    setFounderOpen(!founderOpen);
+                    setProfileOpen(false);
+                  }}
+                  aria-expanded={founderOpen}
+                >
+                  Founder
+                  <ChevronDown size={15} />
+                </button>
 
-              <Link
-                to="/dashboard"
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  isActive("/dashboard")
-                    ? "bg-gray-100 text-black font-extrabold"
-                    : "text-gray-500 hover:text-black hover:bg-gray-50"
-                }`}
-              >
-                Dashboard
-              </Link>
+                {founderOpen && (
+                  <div className="absolute top-full mt-4 right-0 w-56 rounded-xl border border-slate-200 bg-white shadow-lg overflow-hidden">
+                    <Link to="/companies" className={dropdownLink}>
+                      Startup companies
+                    </Link>
 
-              <Link
-                to="/profile"
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  isActive("/deshboard")
-                    ? "bg-gray-100 text-black font-extrabold"
-                    : "text-gray-500 hover:text-black hover:bg-gray-50"
-                }`}
-              >
-                My Profile
-              </Link>
-            </>
-          )}
-        </nav>
+                    <Link to="/my-jobs" className={dropdownLink}>
+                      Manage recruitment
+                    </Link>
 
-        {/* User Actions */}
-        <div className="flex items-center gap-3">
-          {activeUser ? (
-            <div className="flex items-center gap-3 pl-3 border-l border-gray-200">
-              <div
-                className={`flex items-center gap-2.5 ${
-                  !isAdmin ? "cursor-pointer" : ""
-                }`}
-                onClick={() => {
-                  if (!isAdmin) {
-                    navigate("/profile");
-                  }
-                }}
-              >
-                <img
-                  src={avatarUrl}
-                  alt={userName}
-                  className="w-8 h-8 rounded-full border border-gray-200 object-cover bg-gray-50 shrink-0"
-                />
-                <div className="text-left hidden sm:block">
-                  <p className="text-xs font-bold text-gray-900 leading-none">
-                    {userName}
-                  </p>
-                  <p className="text-[10px] text-gray-400 font-mono mt-0.5">
-                    {activeUser.role || "Collaborator"}
-                  </p>
-                </div>
+                    <Link to="/received-applications" className={dropdownLink}>
+                      Received applications
+                    </Link>
+                  </div>
+                )}
               </div>
+            )}
+          </nav>
 
-              <button
-                type="button"
-                onClick={handleLogout}
-                title="Sign Out"
-                className="p-1.5 text-gray-400 hover:text-red-600 rounded-lg transition-colors cursor-pointer"
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
-            </div>
-          ) : (
-            <Link
-              to="/login"
-              className="bg-black text-white px-5 py-2 rounded-full text-xs font-bold hover:bg-gray-800 transition-all shadow-xs"
+          <div className="flex items-center gap-3">
+            {!authLoading && !currentUser && (
+              <div className="hidden sm:flex items-center gap-3">
+                <Link
+                  to="/login"
+                  className="text-sm font-semibold text-slate-700 px-3 py-2"
+                >
+                  Sign in
+                </Link>
+
+                <Link
+                  to="/register"
+                  className="rounded-lg bg-blue-600 text-white px-5 py-3 text-sm font-semibold hover:bg-blue-700"
+                >
+                  Get started
+                </Link>
+              </div>
+            )}
+
+            {currentUser && (
+              <div className="relative">
+                <button
+                  className="flex items-center gap-3"
+                  onClick={() => {
+                    setProfileOpen(!profileOpen);
+                    setFounderOpen(false);
+                  }}
+                  aria-expanded={profileOpen}
+                  aria-label="Account menu"
+                >
+                  <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center overflow-hidden">
+                    {currentUser.avatar ? (
+                      <img
+                        src={getAssetUrl(currentUser.avatar)}
+                        alt=""
+                        className="w-full h-full object-cover"
+                      />
+                    ) : role === "company" ? (
+                      <Building2 size={20} />
+                    ) : (
+                      <UserRound size={20} />
+                    )}
+                  </div>
+
+                  <div className="hidden md:block text-left">
+                    <p className="text-sm font-semibold text-slate-800 max-w-36 truncate">
+                      {role === "company"
+                        ? currentUser.companyName || currentUser.name
+                        : currentUser.name}
+                    </p>
+
+                    <p className="text-xs text-slate-500 capitalize">
+                      {role === "user" ? "Individual" : role}
+                    </p>
+                  </div>
+
+                  <ChevronDown size={15} className="text-slate-500" />
+                </button>
+
+                {profileOpen && (
+                  <div className="absolute right-0 top-full mt-4 w-60 bg-white rounded-xl border border-slate-200 shadow-lg overflow-hidden">
+                    <div className="p-4 border-b border-slate-100">
+                      <p className="text-sm font-semibold truncate">
+                        {currentUser.name}
+                      </p>
+
+                      <p className="text-xs text-slate-500 truncate">
+                        {currentUser.email}
+                      </p>
+                    </div>
+
+                    <Link
+                      to={getDashboardPath(currentUser)}
+                      className={dropdownLink}
+                    >
+                      Dashboard
+                    </Link>
+
+                    <Link to="/profile" className={dropdownLink}>
+                      Account settings
+                    </Link>
+
+                    {role === "user" && (
+                      <Link to="/my-applications" className={dropdownLink}>
+                        My applications
+                      </Link>
+                    )}
+
+                    <button
+                      onClick={handleLogout}
+                      className="flex items-center gap-2 w-full text-left px-4 py-3 text-sm text-red-600 border-t border-slate-100 hover:bg-red-50"
+                    >
+                      <LogOut size={16} />
+                      Sign out
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <button
+              className="xl:hidden p-2 text-slate-700"
+              onClick={() => {
+                setMobileOpen(!mobileOpen);
+                setProfileOpen(false);
+              }}
+              aria-label="Toggle navigation"
+              aria-expanded={mobileOpen}
             >
-              Sign In
-            </Link>
-          )}
+              {mobileOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </div>
+
+        {mobileOpen && (
+          <nav className="xl:hidden flex flex-col gap-4 py-5 border-t border-slate-100">
+            {visibleLinks.map((link) => (
+              <NavLink
+                key={link.path}
+                to={link.path}
+                className={navClass}
+                end={link.path === "/"}
+              >
+                {link.label}
+              </NavLink>
+            ))}
+
+            {role === "user" && (
+              <>
+                <Link to="/companies" className="text-sm font-semibold">
+                  Startup companies
+                </Link>
+
+                <Link to="/my-jobs" className="text-sm font-semibold">
+                  Manage recruitment
+                </Link>
+
+                <Link
+                  to="/received-applications"
+                  className="text-sm font-semibold"
+                >
+                  Received applications
+                </Link>
+              </>
+            )}
+
+            {!currentUser && !authLoading && (
+              <>
+                <Link to="/login" className="text-sm font-semibold">
+                  Sign in
+                </Link>
+
+                <Link
+                  to="/register"
+                  className="bg-blue-600 text-white rounded-lg px-4 py-3 text-sm font-semibold text-center"
+                >
+                  Create account
+                </Link>
+              </>
+            )}
+          </nav>
+        )}
       </div>
     </header>
   );

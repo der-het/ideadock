@@ -1,70 +1,93 @@
-// backend/src/routes/authRoutes.js
-
 const express = require("express");
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
+const crypto = require("crypto");
 
 const router = express.Router();
 
 const {
   registerUser,
   loginUser,
+  getMe,
   updateProfile,
   changePassword,
 } = require("../controllers/authController");
 
-// ======================================================
-// Upload Directory
-// ======================================================
+const { protect } = require("../middleware/authMiddleware");
 
+// Upload directory
 const uploadDir = path.join(__dirname, "../../uploads");
 
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-// ======================================================
-// Multer Configuration
-// ======================================================
+// Allowed image formats
+const allowedTypes = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+};
 
+// Multer storage
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, uploadDir);
   },
 
   filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const uniqueName = crypto.randomUUID();
 
-    cb(null, "avatar-" + uniqueSuffix + path.extname(file.originalname));
+    cb(null, `avatar-${uniqueName}${allowedTypes[file.mimetype]}`);
   },
 });
 
 const upload = multer({
   storage,
+
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+    files: 1,
+  },
+
+  fileFilter: (req, file, cb) => {
+    if (!allowedTypes[file.mimetype]) {
+      return cb(new Error("Only JPG, PNG and WEBP images are allowed"));
+    }
+
+    cb(null, true);
+  },
 });
 
-// ======================================================
-// Authentication Routes
-// ======================================================
-
-// Register
+// Public routes
 router.post("/register", registerUser);
-
-// Login
 router.post("/login", loginUser);
 
-// ======================================================
-// Profile
-// ======================================================
+// Protected routes
+router.get("/me", protect, getMe);
 
-// Update profile + avatar
-router.put("/profile", upload.single("avatar"), updateProfile);
+router.put("/profile", protect, upload.single("avatar"), updateProfile);
 
-// ======================================================
-// Change Password
-// ======================================================
+router.put("/change-password", protect, changePassword);
 
-router.put("/change-password", changePassword);
+// Upload error handler
+router.use((error, req, res, next) => {
+  if (error instanceof multer.MulterError) {
+    return res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+
+  if (error.message === "Only JPG, PNG and WEBP images are allowed") {
+    return res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+
+  next(error);
+});
 
 module.exports = router;

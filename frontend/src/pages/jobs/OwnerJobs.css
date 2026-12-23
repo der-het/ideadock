@@ -1,0 +1,239 @@
+.sc-owner-form {
+  margin: 24px 0;
+}
+
+.sc-owner-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sc-owner-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sc-owner-field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sc-owner-field small {
+  font-size: 12px;
+  color: var(--jobs-muted);
+}
+
+.sc-owner-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.sc-owner-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.sc-owner-stat {
+  background: var(--jobs-surface);
+  border: 1px solid var(--jobs-border);
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.sc-owner-stat span {
+  display: block;
+  color: var(--jobs-muted);
+  font-size: 13px;
+}
+
+.sc-owner-stat strong {
+  display: block;
+  font-size: 30px;
+  margin-top: 10px;
+  font-weight: 700;
+}
+
+.sc-owner-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin: 30px 0 20px;
+}
+
+.sc-owner-toolbar h2 {
+  font-size: 21px;
+  margin: 0;
+}
+
+.sc-owner-toolbar select {
+  max-width: 260px;
+}
+
+.sc-owner-status {
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.sc-owner-status.open {
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.sc-owner-status.closed {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.sc-owner-progress {
+  margin: 6px 0;
+}
+
+.sc-owner-progress > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--jobs-muted);
+  margin-bottom: 8px;
+}
+
+.sc-owner-progress progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--jobs-border);
+  accent-color: #16a34a;
+}
+
+.sc-owner-progress progress::-webkit-progress-bar {
+  background: var(--jobs-border);
+  border-radius: 8px;
+}
+
+.sc-owner-progress progress::-webkit-progress-value {
+  background: #16a34a;
+  border-radius: 8px;
+}
+
+.sc-owner-progress progress::-moz-progress-bar {
+  background: #16a34a;
+  border-radius: 8px;
+}
+
+.sc-owner-card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.sc-candidate-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.sc-candidate-profile h2 {
+  overflow-wrap: anywhere;
+}
+
+.sc-candidate-avatar {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 22px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.sc-candidate-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sc-candidate-profile small {
+  color: var(--jobs-muted);
+  font-size: 12px;
+}
+
+.sc-candidate-job {
+  padding: 12px 14px;
+  margin: 18px 0;
+  background: rgba(128, 128, 128, 0.06);
+  border: 1px solid var(--jobs-border);
+  border-radius: 8px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.sc-candidate-heading {
+  font-size: 15px;
+  margin-top: 24px;
+  margin-bottom: 10px;
+}
+
+.sc-jobs-error .sc-jobs-button {
+  margin-left: 12px;
+}
+
+@media (max-width: 900px) {
+  .sc-owner-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .sc-owner-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sc-owner-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sc-owner-toolbar select {
+    max-width: none;
+  }
+
+  .sc-owner-stat {
+    padding: 16px;
+  }
+
+  .sc-owner-stat strong {
+    font-size: 25px;
+  }
+
+  .sc-candidate-avatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .sc-candidate-profile {
+    gap: 10px;
+  }
+
+  .sc-candidate-profile h2 {
+    font-size: 16px;
+  }
+}

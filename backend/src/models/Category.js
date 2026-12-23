@@ -1,4 +1,3 @@
-// backend/src/models/Category.js
 const mongoose = require("mongoose");
 
 const categorySchema = new mongoose.Schema(
@@ -8,10 +7,27 @@ const categorySchema = new mongoose.Schema(
       required: [true, "Please add a category name"],
       unique: true,
       trim: true,
+      maxlength: 100,
     },
+
     description: {
       type: String,
       default: "",
+      trim: true,
+      maxlength: 1000,
+    },
+
+    subcategories: [
+      {
+        type: String,
+        trim: true,
+        maxlength: 100,
+      },
+    ],
+
+    isActive: {
+      type: Boolean,
+      default: true,
     },
   },
   {

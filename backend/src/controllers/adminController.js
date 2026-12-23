@@ -393,7 +393,7 @@ const updateJoinRequestStatus = async (req, res) => {
           $inc: { seatsNeeded: -1 },
         },
         {
-          new: true,
+          returnDocument: "after",
         },
       );
 

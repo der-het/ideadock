@@ -1,17 +1,27 @@
-// backend/src/routes/categoryRoutes.js
 const express = require("express");
+
 const router = express.Router();
+
+const { adminProtect } = require("../middleware/authMiddleware");
+
 const {
   getCategories,
+  getAdminCategories,
   createCategory,
   updateCategory,
   deleteCategory,
 } = require("../controllers/categoryController");
 
-// Get all categories & Create new category
-router.route("/").get(getCategories).post(createCategory);
+// Public categories
+router.get("/", getCategories);
 
-// Update & Delete category by ID
-router.route("/:id").put(updateCategory).delete(deleteCategory);
+// Admin categories
+router.get("/admin/all", adminProtect, getAdminCategories);
+
+router.post("/", adminProtect, createCategory);
+
+router.put("/:id", adminProtect, updateCategory);
+
+router.delete("/:id", adminProtect, deleteCategory);
 
 module.exports = router;

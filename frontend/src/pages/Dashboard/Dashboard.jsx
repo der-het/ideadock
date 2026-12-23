@@ -1,9 +1,13 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useApp } from "../../context/AppContext.jsx";
 import {
-  Sparkles,
-  ArrowRight,
+  Building2,
+  Briefcase,
+  ClipboardList,
+  LayoutDashboard,
+  Search,
+  Users,
   FileEdit,
   Send,
   Inbox,
@@ -11,15 +15,13 @@ import {
   Radar,
   ArrowUpRight,
 } from "lucide-react";
-import axios from "axios";
+import api from "../../services/api";
 import "./Dashboard.css";
-
-const API_URL = "http://localhost:5000/api";
 
 export default function Dashboard() {
   const navigate = useNavigate();
 
-  const { currentUser, user, bookmarks = [], startups = [] } = useApp();
+  const { currentUser, user, authLoading } = useApp();
 
   // =====================================================
   // ACTIVE USER
@@ -64,7 +66,7 @@ export default function Dashboard() {
 
     const fetchUserRequests = async () => {
       try {
-        const res = await axios.get(`${API_URL}/requests/user/${userId}`);
+        const res = await api.get(`/requests/user/${userId}`);
 
         const reqs = res.data.requests || res.data.data || res.data;
 
@@ -100,7 +102,7 @@ export default function Dashboard() {
       try {
         setRadarLoading(true);
 
-        const res = await axios.get(`${API_URL}/startups`);
+        const res = await api.get("/startups");
 
         const data = res.data.startups || res.data.data || res.data;
 
@@ -134,49 +136,17 @@ export default function Dashboard() {
   // =====================================================
 
   useEffect(() => {
-    if (!activeUser) {
+    if (!authLoading && !activeUser) {
       navigate("/login", {
         replace: true,
       });
     }
-  }, [activeUser, navigate]);
+  }, [activeUser, navigate, authLoading]);
 
   // =====================================================
   // RECOMMENDATIONS
   // Existing data kept from old Dashboard
   // =====================================================
-
-  const recommendations = useMemo(() => {
-    return [
-      {
-        id: "eco-logistics",
-        title: "Eco-conscious Logistics",
-        category: "Green Energy",
-        match: "94% Match",
-        description:
-          "Multi-modal green freight matching ledger using real-time solar tracking nodes.",
-        tag: "Recommended Vector",
-      },
-      {
-        id: "safecloud-ai",
-        title: "SafeCloud AI",
-        category: "Cyber Security",
-        match: "88% Match",
-        description:
-          "Autonomous zero-knowledge threat containment pipelines for medical servers.",
-        tag: "Fresh Opportunity",
-      },
-      {
-        id: "neuralflow-work",
-        title: "NeuralFlow Workplace",
-        category: "AI & Neural Networks",
-        match: "81% Match",
-        description:
-          "Decentralized spatial audio channels mapped with live collaboration canvases.",
-        tag: "Fast Scaling",
-      },
-    ];
-  }, []);
 
   const userName = activeUser?.name || activeUser?.fullName || "Builder";
 
@@ -259,8 +229,8 @@ export default function Dashboard() {
             </h1>
 
             <p className="dashboard-subtitle">
-              Your co-founder matching matrix is fully synchronized. Review
-              recommendations and pitch logs.
+              Manage your ventures, recruitment, applications and team
+              workspaces.
             </p>
           </div>
 
@@ -273,6 +243,49 @@ export default function Dashboard() {
         {/* =================================================
             VENTURE RADAR
         ================================================= */}
+
+        <section className="dashboard-ecosystem" aria-label="Your ecosystem">
+          <h2>Your ecosystem</h2>
+          <div className="dashboard-ecosystem-grid">
+            {[
+              [
+                "My Companies",
+                "/companies",
+                Building2,
+                "Manage your companies",
+              ],
+              ["Manage Jobs", "/my-jobs", Briefcase, "Recruit your team"],
+              [
+                "My Applications",
+                "/my-applications",
+                ClipboardList,
+                "Track your applications",
+              ],
+              [
+                "My Workspaces",
+                "/workspaces",
+                LayoutDashboard,
+                "Chat, tasks and teamwork",
+              ],
+              ["Explore Jobs", "/jobs", Search, "Discover opportunities"],
+              [
+                "Received Applications",
+                "/received-applications",
+                Users,
+                "Review candidates",
+              ],
+            ].map(([label, path, Icon, description]) => (
+              <Link key={path} to={path} className="dashboard-ecosystem-link">
+                <Icon size={22} />
+                <div>
+                  <strong>{label}</strong>
+                  <p>{description}</p>
+                </div>
+                <ArrowUpRight size={16} />
+              </Link>
+            ))}
+          </div>
+        </section>
 
         <section className="venture-radar-card">
           <div className="venture-radar-header">
@@ -460,10 +473,13 @@ export default function Dashboard() {
                         request.ventureName ||
                         "Venture Project";
 
-                      const whatsappNumber = request.startup?.whatsappNumber;
+                      const whatsappNumber =
+                        status === "approved"
+                          ? request.startup?.whatsappNumber
+                          : null;
 
                       const whatsappLink = whatsappNumber
-                        ? `https://wa.me/${whatsappNumber.replace(
+                        ? `https://wa.me/${String(whatsappNumber).replace(
                             /[^0-9]/g,
                             "",
                           )}`

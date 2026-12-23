@@ -1,30 +1,40 @@
-// backend/src/routes/adminRoutes.js
 const express = require("express");
+
 const router = express.Router();
+
+const { adminProtect } = require("../middleware/authMiddleware");
+
 const {
   getAdminStats,
   getAllUsers,
   updateUser,
   deleteUser,
-  // 1. Import startup controllers
   getAdminStartups,
   createAdminStartup,
   deleteAdminStartup,
   getAdminJoinRequests,
   updateJoinRequestStatus,
-} = require("../controllers/adminController.js");
+} = require("../controllers/adminController");
 
-// Get overall stats for Admin Dashboard
+// Protect every admin route
+router.use(adminProtect);
+
+// Dashboard
 router.get("/stats", getAdminStats);
 
-// User Management Routes
+// User management
 router.get("/users", getAllUsers);
-router.get("/join-requests", getAdminJoinRequests);
+
 router.route("/users/:id").put(updateUser).delete(deleteUser);
-router.put("/join-requests/:id", updateJoinRequestStatus);
-// 2. Startup Management Routes (Missing ones causing 404!)
+
+// Startup management
 router.route("/startups").get(getAdminStartups).post(createAdminStartup);
 
 router.delete("/startups/:id", deleteAdminStartup);
+
+// Existing join request management
+router.get("/join-requests", getAdminJoinRequests);
+
+router.put("/join-requests/:id", updateJoinRequestStatus);
 
 module.exports = router;

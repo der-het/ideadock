@@ -20,7 +20,6 @@ export default function Register() {
   // Form states
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -36,7 +35,7 @@ export default function Register() {
         text: "text-gray-400",
         percent: 0,
       };
-    if (password.length < 6)
+    if (password.length < 8)
       return {
         label: "Weak",
         color: "bg-rose-500",
@@ -70,8 +69,13 @@ export default function Register() {
     e.preventDefault();
     setError("");
 
-    if (!fullName || !email || !password) {
+    if (!fullName.trim() || !email.trim() || !password) {
       setError("Please fill in all required fields.");
+      return;
+    }
+
+    if (password.length < 8 || new TextEncoder().encode(password).length > 72) {
+      setError("Use at least 8 characters and no more than 72 UTF-8 bytes.");
       return;
     }
 
@@ -84,41 +88,25 @@ export default function Register() {
       setIsSubmitting(true);
       // Map 'fullName' to 'name' so backend req.body validation passes
       const res = await register({
-        name: fullName,
-        email,
-        phone,
+        name: fullName.trim(),
+        email: email.trim(),
         password,
       });
 
       if (res.success) {
-        navigate("/dashboard");
+        navigate("/dashboard", { replace: true });
       } else {
         setError(res.message || "Registration failed. Please try again.");
       }
     } catch (err) {
-      setError("Connection error. Please try again later.");
+      setError(
+        err.response?.data?.message ||
+          err.message ||
+          "Connection error. Please try again later.",
+      );
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  // Social registration flow
-  const handleSocialLogin = async (provider) => {
-    setError("");
-    setIsSubmitting(true);
-    const res = await register({
-      name: `${provider} Builder`,
-      email: `${provider.toLowerCase()}@startupconnect.io`,
-      phone: "+1 (555) 0192",
-      password: "social_default_pass",
-    });
-
-    if (res.success) {
-      navigate("/dashboard");
-    } else {
-      setError(res.message || `${provider} registration failed.`);
-    }
-    setIsSubmitting(false);
   };
 
   return (
@@ -180,25 +168,11 @@ export default function Register() {
               </label>
               <input
                 type="email"
+                autoComplete="email"
                 required
                 placeholder="sarah.jenkins@designers.io"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                disabled={isSubmitting}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-hidden text-sm transition-colors bg-gray-50/50 disabled:opacity-50"
-              />
-            </div>
-
-            {/* Phone Number */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-gray-700 uppercase tracking-wider font-mono">
-                Phone Number
-              </label>
-              <input
-                type="tel"
-                placeholder="+1 (555) 0124"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
                 disabled={isSubmitting}
                 className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-hidden text-sm transition-colors bg-gray-50/50 disabled:opacity-50"
               />
@@ -219,8 +193,10 @@ export default function Register() {
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
+                  minLength={8}
+                  autoComplete="new-password"
                   required
-                  placeholder="At least 6 characters"
+                  placeholder="At least 8 characters"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={isSubmitting}

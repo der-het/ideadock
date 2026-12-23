@@ -1,26 +1,97 @@
-import {
-  Brain,
-  ArrowUpRight,
-  Github,
-  Twitter,
-  Linkedin,
-  Heart,
-} from "lucide-react";
+import { Github, Twitter, Linkedin, Heart } from "lucide-react";
+
 import { Link } from "react-router-dom";
+
+import { useApp } from "../../context/AppContext";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
+  const { currentUser } = useApp();
+
+  const isAdmin = currentUser?.role === "admin";
+
+  const platformLinks = [
+    {
+      label: "Home",
+      path: "/",
+    },
+    {
+      label: "About IDEADOCK",
+      path: "/about",
+    },
+    {
+      label: "Browse Ventures",
+      path: "/browse",
+    },
+    {
+      label: "Explore Jobs",
+      path: "/jobs",
+    },
+  ];
+
+  const guestLinks = [
+    {
+      label: "Create Profile",
+      path: "/register",
+    },
+    {
+      label: "Login Access",
+      path: "/login",
+    },
+  ];
+
+  const memberLinks = [
+    {
+      label: "My Dashboard",
+      path: "/dashboard",
+    },
+    {
+      label: "My Applications",
+      path: "/my-applications",
+    },
+    {
+      label: "My Companies",
+      path: "/companies",
+    },
+    {
+      label: "Manage Jobs",
+      path: "/my-jobs",
+    },
+    {
+      label: "My Workspaces",
+      path: "/workspaces",
+    },
+  ];
+
+  const adminLinks = [
+    {
+      label: "Admin Console",
+      path: "/admin",
+    },
+    {
+      label: "Manage Workspaces",
+      path: "/admin/workspaces",
+    },
+  ];
+
+  const ecosystemLinks = !currentUser
+    ? guestLinks
+    : isAdmin
+      ? adminLinks
+      : memberLinks;
+
   return (
     <footer className="bg-white border-t border-gray-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
-          {/* Brand block */}
-          <div className="md:col-span-2">
-            <Link className="flex items-center gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-12">
+          {/* BRAND BLOCK */}
+
+          <div className="sm:col-span-2">
+            <Link to="/" className="flex items-center gap-2.5 mb-4">
               <div className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center">
                 <img
-                  src="../../../public/logo.svg"
+                  src="/logo.svg"
                   alt="IDEADOCK Logo"
                   className="w-full h-full object-contain"
                 />
@@ -30,84 +101,86 @@ export default function Footer() {
                 IDEADOCK
               </span>
             </Link>
-            <p className="text-gray-500 text-sm max-w-sm mb-6 leading-relaxed">
+
+            <p className="text-gray-500 text-sm max-w-sm mb-4 leading-relaxed">
               Fostering synergies between deep-tech pioneers, skilled
               architects, and visionary builders. Elevating collaborations to
               drive real-world transformation.
             </p>
+
+            <p className="text-gray-500 text-sm max-w-sm mb-6 leading-relaxed">
+              Discover startup opportunities, recruit talented collaborators,
+              build your company, and work together in dedicated team
+              workspaces.
+            </p>
+
+            {/* SOCIAL ICONS */}
+
             <div className="flex items-center gap-3">
-              <a
-                href="#"
-                className="p-2 text-gray-400 hover:text-black hover:bg-gray-50 rounded-lg transition-all"
-                title="Twitter"
-              >
+              <span className="p-2 text-gray-400 rounded-lg" title="Twitter">
                 <Twitter className="w-4 h-4" />
-              </a>
-              <a
-                href="#"
-                className="p-2 text-gray-400 hover:text-black hover:bg-gray-50 rounded-lg transition-all"
-                title="LinkedIn"
-              >
+              </span>
+
+              <span className="p-2 text-gray-400 rounded-lg" title="LinkedIn">
                 <Linkedin className="w-4 h-4" />
-              </a>
-              <a
-                href="#"
-                className="p-2 text-gray-400 hover:text-black hover:bg-gray-50 rounded-lg transition-all"
-                title="GitHub"
-              >
+              </span>
+
+              <span className="p-2 text-gray-400 rounded-lg" title="GitHub">
                 <Github className="w-4 h-4" />
-              </a>
+              </span>
             </div>
           </div>
 
-          {/* Quick links */}
+          {/* PLATFORM LINKS */}
 
-          {/* Resources */}
           <div>
             <h5 className="text-xs font-bold uppercase tracking-widest text-gray-900 mb-4 font-mono">
-              Join Ecosystem
+              Explore Platform
             </h5>
+
             <ul className="space-y-3 text-sm">
-              <li>
-                <Link
-                  to="/register"
-                  className="text-gray-500 hover:text-black transition-colors"
-                >
-                  Create Profile
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/login"
-                  className="text-gray-500 hover:text-black transition-colors"
-                >
-                  Login Access
-                </Link>
-              </li>
-              <li>
-                <a
-                  href="#"
-                  className="text-gray-500 hover:text-black transition-colors"
-                >
-                  Security Guild
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#"
-                  className="text-gray-500 hover:text-black transition-colors"
-                >
-                  Terms of Syndicate
-                </a>
-              </li>
+              {platformLinks.map((item) => (
+                <li key={item.path}>
+                  <Link
+                    to={item.path}
+                    className="text-gray-500 hover:text-black transition-colors"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* ECOSYSTEM LINKS */}
+
+          <div>
+            <h5 className="text-xs font-bold uppercase tracking-widest text-gray-900 mb-4 font-mono">
+              {currentUser ? "Your Ecosystem" : "Join Ecosystem"}
+            </h5>
+
+            <ul className="space-y-3 text-sm">
+              {ecosystemLinks.map((item) => (
+                <li key={item.path}>
+                  <Link
+                    to={item.path}
+                    className="text-gray-500 hover:text-black transition-colors"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
 
+        {/* FOOTER BOTTOM */}
+
         <div className="border-t border-gray-100 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-gray-400 font-medium font-mono">
-            &copy; {currentYear} StartupConnect. Fully integrated client build.
+            &copy; {currentYear} IDEADOCK. All rights reserved.
           </p>
+
           <p className="text-xs text-gray-400 flex items-center gap-1">
             Engineered with{" "}
             <Heart className="w-3 h-3 text-red-500 fill-red-500" /> for

@@ -20,7 +20,6 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -41,34 +40,26 @@ export default function Login() {
 
     try {
       setIsSubmitting(true);
-      const res = await login(email, password);
+      const res = await login(email.trim(), password);
 
       if (res.success) {
-        navigate("/dashboard");
+        navigate(res.user?.role === "admin" ? "/admin" : "/dashboard", {
+          replace: true,
+        });
       } else {
         setError(
           res.message || "Authentication failed. Check your credentials.",
         );
       }
     } catch (err) {
-      setError("Connection error. Please try again later.");
+      setError(
+        err.response?.data?.message ||
+          err.message ||
+          "Connection error. Please try again later.",
+      );
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleSocialLogin = async (provider) => {
-    setError("");
-    setIsSubmitting(true);
-    const mockEmail = `${provider.toLowerCase()}@startupconnect.io`;
-    const res = await login(mockEmail, "social_auth");
-
-    if (res.success) {
-      navigate("/dashboard");
-    } else {
-      setError(res.message || `${provider} authentication failed.`);
-    }
-    setIsSubmitting(false);
   };
 
   return (
@@ -114,6 +105,7 @@ export default function Login() {
               </label>
               <input
                 type="email"
+                autoComplete="email"
                 required
                 placeholder="sarah.jenkins@designers.io"
                 value={email}
@@ -133,6 +125,7 @@ export default function Login() {
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
                   required
                   placeholder="••••••••"
                   value={password}
@@ -151,25 +144,6 @@ export default function Login() {
                     <Eye className="w-4 h-4" />
                   )}
                 </button>
-              </div>
-            </div>
-
-            {/* Remember me */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <input
-                  id="remember"
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="h-4 w-4 rounded-xs border-gray-300 text-black focus:ring-black"
-                />
-                <label
-                  htmlFor="remember"
-                  className="text-xs text-gray-500 select-none cursor-pointer"
-                >
-                  Remember terminal state
-                </label>
               </div>
             </div>
 

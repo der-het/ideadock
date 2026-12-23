@@ -1,551 +1,579 @@
-import { createContext, useContext, useState, useEffect } from "react";
-import axios from "axios";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+} from "react";
 
-// =====================================================
-// BASE API URL
-// =====================================================
+import api, { getToken, setToken, getErrorMessage } from "../services/api";
 
-const API_URL = "http://localhost:5000/api";
+import * as authService from "../services/authService";
 
-const AppContext = createContext();
+import { disconnectSocket } from "../services/socketService";
 
-// =====================================================
-// APP PROVIDER
-// =====================================================
+const AppContext = createContext(null);
+
+const normalizeUser = (user) => {
+  if (!user) return null;
+
+  const id = user._id || user.id;
+
+  if (!id) return null;
+
+  return {
+    ...user,
+    _id: id,
+    id,
+    role: user.role || "user",
+    companyName: user.companyName || "",
+    verificationStatus:
+      user.verificationStatus || (user.role === "company" ? "pending" : null),
+  };
+};
+
+const getArray = (data, keys = []) => {
+  if (Array.isArray(data)) {
+    return data;
+  }
+
+  for (const key of keys) {
+    if (Array.isArray(data?.[key])) {
+      return data[key];
+    }
+  }
+
+  return [];
+};
+
+const getId = (value) => String(value?._id || value?.id || value || "");
 
 export function AppProvider({ children }) {
-  // =====================================================
-  // CURRENT USER
-  // =====================================================
-
-  const [currentUser, setCurrentUser] = useState(() => {
-    const saved = sessionStorage.getItem("sc_user");
-
-    return saved ? JSON.parse(saved) : null;
-  });
-
-  // =====================================================
-  // STARTUPS
-  // =====================================================
+  const [currentUser, setCurrentUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authError, setAuthError] = useState("");
 
   const [startups, setStartups] = useState([]);
-
-  // =====================================================
-  // JOIN REQUESTS
-  // =====================================================
-
   const [joinRequests, setJoinRequests] = useState([]);
+  const [bookmarks, setBookmarks] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  // =====================================================
-  // BOOKMARKS
-  // =====================================================
+  const sessionVersion = useRef(0);
+  const startupVersion = useRef(0);
+  const requestVersion = useRef(0);
 
-  const [bookmarks, setBookmarks] = useState(() => {
-    const saved = sessionStorage.getItem("sc_bookmarks");
+  const userRef = useRef(null);
 
-    return saved ? JSON.parse(saved) : [];
-  });
+  const currentUserId = getId(currentUser);
 
-  // =====================================================
-  // LOADING
-  // =====================================================
+  const clearUserState = useCallback(() => {
+    sessionVersion.current += 1;
+    requestVersion.current += 1;
 
-  const [loading, setLoading] = useState(false);
+    userRef.current = null;
 
-  // =====================================================
-  // SYNC USER WITH SESSION STORAGE
-  // =====================================================
+    setCurrentUser(null);
+    setJoinRequests([]);
+    setBookmarks([]);
+    setAuthLoading(false);
+    setAuthError("");
 
-  useEffect(() => {
-    if (currentUser) {
-      sessionStorage.setItem("sc_user", JSON.stringify(currentUser));
-    } else {
-      sessionStorage.removeItem("sc_user");
+    sessionStorage.removeItem("sc_user");
+    sessionStorage.removeItem("sc_bookmarks");
+  }, []);
+
+  const storeUser = useCallback((rawUser) => {
+    const user = normalizeUser(rawUser);
+
+    if (!user) {
+      throw new Error("Invalid user information.");
     }
-  }, [currentUser]);
 
-  // =====================================================
-  // SYNC BOOKMARKS WITH SESSION STORAGE
-  // =====================================================
+    const previousId = getId(userRef.current);
+    const nextId = getId(user);
 
-  useEffect(() => {
-    sessionStorage.setItem("sc_bookmarks", JSON.stringify(bookmarks));
-  }, [bookmarks]);
-
-  // =====================================================
-  // 1. FETCH ALL STARTUPS
-  // =====================================================
-
-  const fetchStartups = async () => {
-    try {
-      setLoading(true);
-
-      const res = await axios.get(`${API_URL}/startups`);
-
-      const data = res.data.data || res.data.startups || res.data || [];
-
-      setStartups(Array.isArray(data) ? data : []);
-    } catch (err) {
-      console.error("Error fetching startups:", err.response?.data || err);
-
-      setStartups([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // =====================================================
-  // 2. FETCH USER JOIN REQUESTS
-  // =====================================================
-
-  const fetchUserRequests = async (userId) => {
-    try {
-      if (!userId) {
-        setJoinRequests([]);
-        return;
-      }
-
-      console.log("Fetching requests from backend for user:", userId);
-
-      const res = await axios.get(`${API_URL}/requests/user/${userId}`);
-
-      console.log("Backend requests response:", res.data);
-
-      const requests = res.data.data || res.data.joinRequests || res.data || [];
-
-      setJoinRequests(Array.isArray(requests) ? requests : []);
-    } catch (err) {
-      console.error("Error fetching requests:", err.response?.data || err);
-
+    if (previousId !== nextId) {
       setJoinRequests([]);
-    }
-  };
-
-  // =====================================================
-  // 3. AUTOMATIC DATA SYNCHRONIZATION
-  // =====================================================
-  //
-  // This keeps frontend data synchronized with MongoDB.
-  //
-  // It refreshes:
-  // 1. When the app/user loads
-  // 2. When user returns to the browser tab
-  // 3. When browser window gets focus
-  // 4. Every 10 seconds
-  //
-  // This fixes situations like:
-  //
-  // Admin approves request
-  //        ↓
-  // MongoDB updated
-  //        ↓
-  // User Dashboard refreshes data
-  //        ↓
-  // Pending → Approved
-  //
-  // =====================================================
-
-  useEffect(() => {
-    let isSyncing = false;
-
-    const syncData = async () => {
-      // Prevent multiple simultaneous requests
-      if (isSyncing) {
-        return;
-      }
-
-      isSyncing = true;
 
       try {
-        // -------------------------------------------------
-        // REFRESH STARTUPS
-        // -------------------------------------------------
+        const saved = JSON.parse(
+          localStorage.getItem(`sc_bookmarks_${nextId}`) || "[]",
+        );
 
-        await fetchStartups();
+        setBookmarks(Array.isArray(saved) ? saved : []);
+      } catch {
+        setBookmarks([]);
+      }
+    }
 
-        // -------------------------------------------------
-        // REFRESH CURRENT USER'S JOIN REQUESTS
-        // -------------------------------------------------
+    userRef.current = user;
 
-        const userId = currentUser?._id || currentUser?.id;
+    setCurrentUser(user);
 
-        if (userId) {
-          await fetchUserRequests(userId);
-        } else {
-          setJoinRequests([]);
+    sessionStorage.setItem("sc_user", JSON.stringify(user));
+
+    return user;
+  }, []);
+
+  const refreshSession = useCallback(
+    async (showLoading = false) => {
+      const token = getToken();
+      const version = ++sessionVersion.current;
+
+      if (!token) {
+        clearUserState();
+        return null;
+      }
+
+      if (showLoading || !userRef.current) {
+        setAuthLoading(true);
+      }
+
+      setAuthError("");
+
+      try {
+        const response = await authService.getCurrentUser();
+
+        if (version !== sessionVersion.current || token !== getToken()) {
+          return null;
         }
-      } catch (err) {
-        console.error("Error synchronizing app data:", err);
+
+        return storeUser(response.user || response);
+      } catch (error) {
+        if (version !== sessionVersion.current) {
+          return null;
+        }
+
+        const status = error.response?.status;
+
+        if (status === 401 || status === 403) {
+          authService.logout();
+          clearUserState();
+        } else {
+          setAuthError(
+            getErrorMessage(error, "Unable to verify your session."),
+          );
+        }
+
+        return null;
       } finally {
-        isSyncing = false;
+        if (version === sessionVersion.current) {
+          setAuthLoading(false);
+        }
+      }
+    },
+    [clearUserState, storeUser],
+  );
+
+  useEffect(() => {
+    refreshSession(true);
+
+    const handleSessionChanged = () => {
+      refreshSession(false);
+    };
+
+    const handleSessionExpired = () => {
+      disconnectSocket();
+      clearUserState();
+    };
+
+    const handleStorage = (event) => {
+      if (event.key === "sc_token" || event.key === null) {
+        disconnectSocket();
+        clearUserState();
+        refreshSession(true);
       }
     };
 
-    // -----------------------------------------------------
-    // INITIAL SYNC
-    // -----------------------------------------------------
+    window.addEventListener("sc:session-changed", handleSessionChanged);
 
-    syncData();
+    window.addEventListener("sc:session-expired", handleSessionExpired);
 
-    // -----------------------------------------------------
-    // REFRESH WHEN TAB BECOMES VISIBLE
-    // -----------------------------------------------------
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
-        console.log("Tab became visible - refreshing data...");
-
-        syncData();
-      }
-    };
-
-    // -----------------------------------------------------
-    // REFRESH WHEN WINDOW GETS FOCUS
-    // -----------------------------------------------------
-
-    const handleFocus = () => {
-      console.log("Window focused - refreshing data...");
-
-      syncData();
-    };
-
-    // -----------------------------------------------------
-    // ADD EVENT LISTENERS
-    // -----------------------------------------------------
-
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    window.addEventListener("focus", handleFocus);
-
-    // -----------------------------------------------------
-    // AUTOMATIC REFRESH EVERY 10 SECONDS
-    // -----------------------------------------------------
-
-    const interval = setInterval(() => {
-      console.log("Automatic data refresh...");
-
-      syncData();
-    }, 10000);
-
-    // -----------------------------------------------------
-    // CLEANUP
-    // -----------------------------------------------------
+    window.addEventListener("storage", handleStorage);
 
     return () => {
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      sessionVersion.current += 1;
 
-      window.removeEventListener("focus", handleFocus);
+      window.removeEventListener("sc:session-changed", handleSessionChanged);
 
-      clearInterval(interval);
+      window.removeEventListener("sc:session-expired", handleSessionExpired);
+
+      window.removeEventListener("storage", handleStorage);
     };
-  }, [currentUser]);
+  }, [refreshSession, clearUserState]);
 
-  // =====================================================
-  // 4. AUTH - LOGIN
-  // =====================================================
+  const fetchStartups = useCallback(async (showLoading = true) => {
+    const version = ++startupVersion.current;
+
+    if (showLoading) {
+      setLoading(true);
+    }
+
+    try {
+      const { data } = await api.get("/startups");
+
+      const records = getArray(data, ["data", "startups"]);
+
+      if (version === startupVersion.current) {
+        setStartups(records);
+      }
+
+      return records;
+    } catch (error) {
+      console.error("Unable to fetch startups:", error.message);
+
+      return [];
+    } finally {
+      if (version === startupVersion.current) {
+        setLoading(false);
+      }
+    }
+  }, []);
+
+  const fetchUserRequests = useCallback(async (userId) => {
+    const user = userRef.current;
+    const id = userId || getId(user);
+    const token = getToken();
+
+    if (!id || !token || user?.role !== "user") {
+      setJoinRequests([]);
+      return [];
+    }
+
+    const version = ++requestVersion.current;
+
+    try {
+      const { data } = await api.get(`/requests/user/${id}`);
+
+      const records = getArray(data, ["data", "joinRequests", "requests"]);
+
+      if (version === requestVersion.current && token === getToken()) {
+        setJoinRequests(records);
+      }
+
+      return records;
+    } catch (error) {
+      console.error("Unable to fetch requests:", error.message);
+
+      return [];
+    }
+  }, []);
+
+  const syncData = useCallback(
+    async (showLoading = false) => {
+      const user = userRef.current;
+
+      const operations = [fetchStartups(showLoading)];
+
+      if (user?.role === "user") {
+        operations.push(fetchUserRequests(getId(user)));
+      }
+
+      return Promise.all(operations);
+    },
+    [fetchStartups, fetchUserRequests],
+  );
+
+  useEffect(() => {
+    if (authLoading) return;
+
+    syncData(true);
+
+    const handleRefresh = () => {
+      if (document.visibilityState === "visible") {
+        syncData(false);
+
+        if (userRef.current?.role === "company") {
+          refreshSession(false);
+        }
+      }
+    };
+
+    const interval = window.setInterval(handleRefresh, 15000);
+
+    window.addEventListener("focus", handleRefresh);
+
+    document.addEventListener("visibilitychange", handleRefresh);
+
+    return () => {
+      window.clearInterval(interval);
+
+      window.removeEventListener("focus", handleRefresh);
+
+      document.removeEventListener("visibilitychange", handleRefresh);
+
+      startupVersion.current += 1;
+      requestVersion.current += 1;
+    };
+  }, [authLoading, currentUserId, syncData, refreshSession]);
+
+  const establishSession = useCallback(
+    (data) => {
+      if (!data?.token || !data?.user) {
+        throw new Error("Invalid authentication response.");
+      }
+
+      disconnectSocket();
+
+      sessionVersion.current += 1;
+      requestVersion.current += 1;
+
+      setToken(data.token);
+
+      const user = storeUser(data.user);
+
+      setAuthLoading(false);
+      setAuthError("");
+
+      window.dispatchEvent(new Event("sc:session-changed"));
+
+      return {
+        success: true,
+        user,
+      };
+    },
+    [storeUser],
+  );
 
   const login = async (email, password) => {
     try {
-      const res = await axios.post(`${API_URL}/auth/login`, {
-        email,
-        password,
-      });
+      const credentials =
+        typeof email === "object" ? email : { email, password };
 
-      const user = res.data.user || res.data;
+      const { data } = await api.post("/auth/login", credentials);
 
-      setCurrentUser(user);
-
-      return {
-        success: true,
-        user,
-      };
-    } catch (err) {
-      const message = err.response?.data?.message || "Login failed";
-
+      return establishSession(data);
+    } catch (error) {
       return {
         success: false,
-        message,
+        message: getErrorMessage(error, "Unable to sign in."),
       };
     }
   };
 
-  // =====================================================
-  // 5. AUTH - REGISTER
-  // =====================================================
-
-  const register = async (userData) => {
+  const register = async (details) => {
     try {
-      const res = await axios.post(`${API_URL}/auth/register`, userData);
-
-      const user = res.data.user || res.data;
-
-      setCurrentUser(user);
-
-      return {
-        success: true,
-        user,
+      const payload = {
+        ...details,
+        accountType: details.accountType === "company" ? "company" : "user",
       };
-    } catch (err) {
-      const message = err.response?.data?.message || "Registration failed";
 
+      delete payload.role;
+      delete payload.verificationStatus;
+      delete payload.verificationNote;
+      delete payload.confirmPassword;
+      delete payload._id;
+      delete payload.id;
+
+      const { data } = await api.post("/auth/register", payload);
+
+      return establishSession(data);
+    } catch (error) {
       return {
         success: false,
-        message,
+        message: getErrorMessage(error, "Unable to register account."),
       };
     }
   };
 
-  // =====================================================
-  // 6. AUTH - LOGOUT
-  // =====================================================
-
-  const logout = () => {
-    setCurrentUser(null);
-
-    setJoinRequests([]);
-
-    setBookmarks([]);
-
-    sessionStorage.removeItem("sc_user");
-
-    sessionStorage.removeItem("sc_bookmarks");
-
-    sessionStorage.clear();
-  };
-
-  // =====================================================
-  // 7. SUBMIT JOIN REQUEST
-  // =====================================================
+  const logout = useCallback(() => {
+    authService.logout();
+    clearUserState();
+  }, [clearUserState]);
 
   const submitJoinRequest = async (startupId, roleId, roleTitle, note = "") => {
+    const user = userRef.current;
+
+    if (!user || user.role !== "user" || !getToken()) {
+      return {
+        success: false,
+        message: "An individual account is required.",
+      };
+    }
+
     try {
-      // -------------------------------------------------
-      // GET CURRENT USER ID
-      // -------------------------------------------------
-
-      const userId = currentUser?._id || currentUser?.id;
-
-      // -------------------------------------------------
-      // CHECK LOGIN
-      // -------------------------------------------------
-
-      if (!userId) {
-        return {
-          success: false,
-          message: "Please login first.",
-        };
-      }
-
-      // -------------------------------------------------
-      // REQUEST PAYLOAD
-      // -------------------------------------------------
-
       const payload = {
-        userId,
         startupId,
         roleRequested: roleTitle,
         message: note,
       };
 
-      console.log("Submitting join request:", payload);
+      if (roleId) {
+        payload.roleId = roleId;
+      }
 
-      // -------------------------------------------------
-      // SEND REQUEST TO BACKEND
-      // -------------------------------------------------
+      const { data } = await api.post("/requests", payload);
 
-      const res = await axios.post(`${API_URL}/requests`, payload);
-
-      console.log("Join request created by backend:", res.data);
-
-      // -------------------------------------------------
-      // REFRESH ACTUAL DATA FROM BACKEND
-      // -------------------------------------------------
-
-      await fetchUserRequests(userId);
-
-      // -------------------------------------------------
-      // RETURN SUCCESS
-      // -------------------------------------------------
+      await fetchUserRequests(getId(user));
 
       return {
         success: true,
-        data: res.data.joinRequest || res.data.data || res.data,
+        data,
       };
-    } catch (err) {
-      console.error(
-        "Error submitting join request:",
-        err.response?.data || err,
-      );
-
+    } catch (error) {
       return {
         success: false,
-        message: err.response?.data?.message || "Failed to submit request",
+        message: getErrorMessage(error, "Unable to submit request."),
       };
     }
   };
 
-  // =====================================================
-  // 8. UPDATE USER PROFILE
-  // =====================================================
-
-  const updateProfile = async (updatedProfile) => {
+  const updateProfile = async (details) => {
     try {
-      const userId = currentUser?._id || currentUser?.id;
+      const blockedFields = [
+        "userId",
+        "_id",
+        "id",
+        "role",
+        "password",
+        "accountType",
+        "verificationStatus",
+        "verificationNote",
+        "companyName",
+      ];
 
       let payload;
 
-      // -------------------------------------------------
-      // FORM DATA
-      // -------------------------------------------------
+      if (details instanceof FormData) {
+        payload = new FormData();
 
-      if (updatedProfile instanceof FormData) {
-        payload = updatedProfile;
-
-        if (!payload.has("userId")) {
-          payload.append("userId", userId);
+        for (const [key, value] of details.entries()) {
+          if (!blockedFields.includes(key)) {
+            payload.append(key, value);
+          }
         }
+      } else {
+        payload = { ...details };
+
+        blockedFields.forEach((field) => {
+          delete payload[field];
+        });
       }
 
-      // -------------------------------------------------
-      // NORMAL OBJECT
-      // -------------------------------------------------
-      else {
-        payload = {
-          userId,
-          ...updatedProfile,
+      const token = getToken();
+
+      const { data } = await api.put("/auth/profile", payload);
+
+      if (token !== getToken()) {
+        return {
+          success: false,
+          message: "Session changed.",
         };
       }
 
-      // -------------------------------------------------
-      // UPDATE PROFILE API
-      // -------------------------------------------------
-
-      const res = await axios.put(`${API_URL}/auth/profile`, payload);
-
-      const user = res.data.user || res.data;
-
-      setCurrentUser(user);
+      const user = storeUser({
+        ...userRef.current,
+        ...(data.user || data.data || data),
+      });
 
       return {
         success: true,
         user,
       };
-    } catch (err) {
-      console.error("Error updating profile:", err.response?.data || err);
-
+    } catch (error) {
       return {
         success: false,
-        message: err.response?.data?.message || "Update failed",
+        message: getErrorMessage(error, "Unable to update profile."),
       };
     }
   };
 
-  // =====================================================
-  // 9. TOGGLE BOOKMARK
-  // =====================================================
+  const changePassword = async (currentPassword, newPassword) => {
+    try {
+      const data = await authService.changePassword(
+        currentPassword,
+        newPassword,
+      );
+
+      return {
+        success: true,
+        message: data.message || "Password changed successfully.",
+      };
+    } catch (error) {
+      return {
+        success: false,
+        message: getErrorMessage(error, "Unable to change password."),
+      };
+    }
+  };
 
   const toggleBookmark = (startupId) => {
-    setBookmarks((prev) => {
-      const safeBookmarks = Array.isArray(prev) ? prev : [];
+    const id = getId(startupId);
+    const userId = getId(userRef.current);
 
-      // -------------------------------------------------
-      // REMOVE BOOKMARK
-      // -------------------------------------------------
+    if (!userId || !id) return;
 
-      if (safeBookmarks.includes(startupId)) {
-        return safeBookmarks.filter((id) => id !== startupId);
-      }
+    setBookmarks((previous) => {
+      const exists = previous.some((item) => getId(item) === id);
 
-      // -------------------------------------------------
-      // ADD BOOKMARK
-      // -------------------------------------------------
-
-      return [...safeBookmarks, startupId];
+      return exists
+        ? previous.filter((item) => getId(item) !== id)
+        : [...previous, id];
     });
   };
 
-  // =====================================================
-  // APP CONTEXT PROVIDER
-  // =====================================================
+  useEffect(() => {
+    if (!currentUserId) return;
 
-  return (
-    <AppContext.Provider
-      value={{
-        // -------------------------------------------------
-        // USER
-        // -------------------------------------------------
+    localStorage.setItem(
+      `sc_bookmarks_${currentUserId}`,
+      JSON.stringify(bookmarks),
+    );
 
-        currentUser,
+    sessionStorage.setItem("sc_bookmarks", JSON.stringify(bookmarks));
+  }, [bookmarks, currentUserId]);
 
-        // -------------------------------------------------
-        // DATA
-        // -------------------------------------------------
+  const value = {
+    currentUser,
+    user: currentUser,
+    currentUserId,
 
-        startups,
-        joinRequests,
-        bookmarks,
+    authLoading,
+    authError,
 
-        // -------------------------------------------------
-        // LOADING
-        // -------------------------------------------------
+    isAuthenticated: Boolean(currentUser),
+    isAdmin: currentUser?.role === "admin",
+    isCompany: currentUser?.role === "company",
+    isIndividual: currentUser?.role === "user",
 
-        loading,
+    isVerifiedCompany:
+      currentUser?.role === "company" &&
+      currentUser?.verificationStatus === "approved",
 
-        // -------------------------------------------------
-        // BOOKMARK
-        // -------------------------------------------------
+    startups,
+    joinRequests,
+    bookmarks,
+    loading,
 
-        toggleBookmark,
+    login,
+    register,
+    logout,
+    refreshSession,
 
-        // -------------------------------------------------
-        // JOIN REQUESTS
-        // -------------------------------------------------
+    updateProfile,
+    changePassword,
 
-        submitJoinRequest,
-        fetchUserRequests,
+    toggleBookmark,
+    submitJoinRequest,
 
-        // -------------------------------------------------
-        // PROFILE
-        // -------------------------------------------------
+    fetchStartups,
+    fetchUserRequests,
+    syncData,
+    setJoinRequests,
+  };
 
-        updateProfile,
-
-        // -------------------------------------------------
-        // AUTHENTICATION
-        // -------------------------------------------------
-
-        login,
-        register,
-        logout,
-
-        // -------------------------------------------------
-        // STARTUP
-        // -------------------------------------------------
-
-        fetchStartups,
-
-        // -------------------------------------------------
-        // STATE SETTER
-        // -------------------------------------------------
-
-        setJoinRequests,
-      }}
-    >
-      {children}
-    </AppContext.Provider>
-  );
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
-
-// =====================================================
-// USE APP HOOK
-// =====================================================
 
 export function useApp() {
   const context = useContext(AppContext);
 
   if (!context) {
-    throw new Error("useApp must be used within an AppProvider");
+    throw new Error("useApp must be used inside AppProvider.");
   }
 
   return context;
 }
+
+export default AppContext;

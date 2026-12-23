@@ -1,45 +1,57 @@
-// backend/src/middleware/authMiddleware.js
+const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
-// Middleware to verify user exists and is an Admin
-const adminProtect = async (req, res, next) => {
+const protect = async (req, res, next) => {
   try {
-    // Read userId passed via headers or query/body
-    const userId =
-      req.headers["x-user-id"] || req.body?.userId || req.query?.userId;
+    const authorization = req.headers.authorization;
 
-    if (!userId) {
+    if (!authorization?.startsWith("Bearer ")) {
       return res.status(401).json({
         success: false,
-        message: "Not authorized, no user ID provided",
+        message: "Authentication required",
       });
     }
 
-    const user = await User.findById(userId);
+    const token = authorization.split(" ")[1];
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
+
+    const user = await User.findById(decoded.id).select("-password");
 
     if (!user) {
-      return res.status(404).json({
+      return res.status(401).json({
         success: false,
-        message: "User not found",
-      });
-    }
-
-    if (user.role !== "admin") {
-      return res.status(403).json({
-        success: false,
-        message: "Access denied: Admin privileges required",
+        message: "User no longer exists",
       });
     }
 
     req.user = user;
     next();
   } catch (error) {
-    res.status(500).json({
+    return res.status(401).json({
       success: false,
-      message: "Authorization check failed",
-      error: error.message,
+      message: "Invalid or expired token",
     });
   }
 };
 
-module.exports = { adminProtect };
+const adminProtect = [
+  protect,
+  (req, res, next) => {
+    if (req.user.role !== "admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Admin privileges required",
+      });
+    }
+
+    next();
+  },
+];
+
+module.exports = {
+  protect,
+  adminProtect,
+};

@@ -858,3 +858,61 @@
     align-items: flex-start;
   }
 }
+
+/* Ecosystem shortcuts */
+.dashboard-ecosystem {
+  margin-bottom: 30px;
+}
+.dashboard-ecosystem h2 {
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0 0 14px;
+}
+.dashboard-ecosystem-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.dashboard-ecosystem-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid #eef0f4;
+  border-radius: 16px;
+  color: #111827;
+  text-decoration: none;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+.dashboard-ecosystem-link:hover {
+  border-color: #4f46e5;
+  transform: translateY(-2px);
+}
+.dashboard-ecosystem-link > svg {
+  flex-shrink: 0;
+  color: #4f46e5;
+}
+.dashboard-ecosystem-link > svg:last-child {
+  margin-left: auto;
+  color: #6b7280;
+}
+.dashboard-ecosystem-link strong {
+  font-size: 13px;
+}
+.dashboard-ecosystem-link p {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: #6b7280;
+}
+@media (max-width: 900px) {
+  .dashboard-ecosystem-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .dashboard-ecosystem-grid {
+    grid-template-columns: 1fr;
+  }
+}
